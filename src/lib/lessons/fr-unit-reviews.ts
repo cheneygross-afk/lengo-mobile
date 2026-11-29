@@ -87,3 +87,23 @@ export function buildFrenchUnitReview(
   };
   return buildUnitReview(profile, unit, writing);
 }
+
+/** The check that closes a unit of the new French course (fr-redesign):
+ * the same build as a unit review, made from the new unit's lessons. */
+export function buildFrenchUnitCheck(levelCode: Exclude<FrenchLevelCode, "Culture">, unit: { number: number; title: string; lessons: Lesson[] }): Lesson | null {
+  const slug = `fr-${levelCode.toLowerCase()}-unit-${unit.number}-check`;
+  const profile: ReviewProfile = {
+    level: `FR-${levelCode}` as Lesson["level"],
+    slug,
+    seed: `FR-new:${levelCode}:${unit.number}`,
+    copy: { ...COPY, respondOnly: true, title: (n) => `Unit ${n} check`, summary: (_unit, quiz) => `Listen, speak and ${quiz ? "take a short quiz" : "translate three sentences"} with what this unit taught.` },
+    targetAnswerDirection: "en-es",
+    prose: false,
+    glossOk: usableEnglish,
+    tooClose: (a, b) => tooClose(a, b),
+    quiz: QUIZ_LEVELS.has(levelCode),
+    translationDirection: "en-es",
+    strict: false,
+  };
+  return buildUnitReview(profile, { ...unit, lessons: unit.lessons.filter((l) => !l.unitReview) }, undefined);
+}

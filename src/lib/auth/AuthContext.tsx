@@ -23,6 +23,8 @@ type AuthState = {
   /** Reads the plan again (after an Apple purchase or restore). */
   reloadAccess: () => Promise<void>;
   signOut: () => Promise<void>;
+  /** Reloads lessonsCourses now (e.g. right after the survey's free months go on). */
+  refreshAccess: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -91,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut: async () => {
         await supabase.auth.signOut();
       },
+      refreshAccess: loadAccess,
     }),
     [session, loading, lessonsCourses, loadAccess]
   );

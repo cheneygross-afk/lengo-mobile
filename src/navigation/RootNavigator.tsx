@@ -10,6 +10,7 @@ import SignupScreen from "@/screens/SignupScreen";
 import HomeScreen from "@/screens/HomeScreen";
 import LessonListScreen from "@/screens/LessonListScreen";
 import SpanishLevelsScreen from "@/screens/SpanishLevelsScreen";
+import NewCourseScreen from "@/screens/NewCourseScreen";
 import FrenchLevelsScreen from "@/screens/FrenchLevelsScreen";
 import GermanLevelsScreen from "@/screens/GermanLevelsScreen";
 import JapaneseLevelsScreen from "@/screens/JapaneseLevelsScreen";
@@ -20,6 +21,7 @@ import ChinesePlacementScreen from "@/screens/ChinesePlacementScreen";
 import SettingsScreen from "@/screens/SettingsScreen";
 import NotesScreen from "@/screens/NotesScreen";
 import MyWritingsScreen from "@/screens/MyWritingsScreen";
+import FeedbackSurveyScreen from "@/screens/FeedbackSurveyScreen";
 import OnboardingScreen from "@/screens/OnboardingScreen";
 import LessonRunnerScreen from "@/screens/LessonRunnerScreen";
 import ReviewListScreen from "@/screens/ReviewListScreen";
@@ -140,6 +142,7 @@ function AppNavigator() {
     >
       <AppStack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
       <AppStack.Screen name="SpanishLevels" component={SpanishLevelsScreen} options={{ title: "Spanish" }} />
+      <AppStack.Screen name="NewCourse" component={NewCourseScreen} options={{ title: "Spanish course" }} />
       <AppStack.Screen name="FrenchLevels" component={FrenchLevelsScreen} options={{ title: "French" }} />
       <AppStack.Screen name="GermanLevels" component={GermanLevelsScreen} options={{ title: "German" }} />
       <AppStack.Screen name="PortugueseLevels" component={PortugueseLevelsScreen} options={{ title: "Portuguese" }} />
@@ -154,6 +157,7 @@ function AppNavigator() {
       <AppStack.Screen name="Settings" component={SettingsScreen} options={{ title: "Settings" }} />
       <AppStack.Screen name="Notes" component={NotesScreen} options={{ title: "My notes" }} />
       <AppStack.Screen name="MyWritings" component={MyWritingsScreen} options={{ title: "My writings" }} />
+      <AppStack.Screen name="FeedbackSurvey" component={FeedbackSurveyScreen} options={{ title: "Feedback survey" }} />
       <AppStack.Screen name="Onboarding" component={OnboardingScreen} options={{ title: "Welcome" }} />
       <AppStack.Screen
         name="LessonRunner"

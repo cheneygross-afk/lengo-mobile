@@ -47,7 +47,7 @@ export function speaksSpanish(l: Lesson): boolean {
   return SPANISH_LEVELS.has(l.level) && !keepsAuthoredOrder(l) && !l.unitReview && !/exit-ticket/.test(l.slug);
 }
 
-type Source = {
+export type Source = {
   es: string;
   /** The English to say it from; absent for a Spanish cue or read-aloud. */
   en?: string;
@@ -74,7 +74,7 @@ const unquote = (t: string) => t.replace(/^[«"“]\s*/, "").replace(/\s*[»"”
 const cleanAlts = (alts: string[], es: string) => alts.map((a) => unquote(stripNote(a))).filter((a) => a && a !== es && !/[/[\]_→]/.test(a));
 
 /** A sentence said from its English meaning. */
-function fromEnglish(es: string, en: string | undefined, alts: string[], why?: string): Source | null {
+export function fromEnglish(es: string, en: string | undefined, alts: string[], why?: string): Source | null {
   const s = stripNote(es);
   const e = en === undefined ? undefined : stripNote(en);
   if (usableEs(s, 120) && usableEn(e, s)) return { es: s, en: e, alts: cleanAlts(alts, s), why, key: norm(s) };
@@ -92,7 +92,7 @@ function fromEnglish(es: string, en: string | undefined, alts: string[], why?: s
   return null;
 }
 
-function englishSource(e: Exercise): Source | null {
+export function englishSource(e: Exercise): Source | null {
   if (e.type === "translate" && e.direction === "en-es") {
     const prompt = e.prompt ?? "";
     if (!TRANSLATE_TASK.test(prompt) && (SPANISH_TASK.test(prompt) || CORRECT_TASK.test(prompt))) return null;
@@ -173,7 +173,7 @@ function exampleSources(l: Lesson): Source[] {
   return roundRobin(bySection);
 }
 
-function roundRobin<T>(lists: T[][]): T[] {
+export function roundRobin<T>(lists: T[][]): T[] {
   const out: T[] = [];
   for (let i = 0; lists.some((list) => i < list.length); i++) for (const list of lists) if (i < list.length) out.push(list[i]);
   return out;
@@ -226,6 +226,9 @@ export function withSpeakingPractice(l: Lesson, pickCore: (l: Lesson) => Set<Exe
   if (need <= 0) return l;
 
   const used = new Set(authored.map((e) => norm(e.type === "speak" ? e.text : "")));
+  // New course: a sentence the lesson plays as a listening question isn't
+  // also said from its English (that would give the answer away).
+  if (l.heard) for (const e of all) if (e.type === "dictation" || e.type === "listen-choose") used.add(norm(e.audio));
   const core = pickCore(l);
   const left: Source[] = [];
   const shown: Source[] = [];

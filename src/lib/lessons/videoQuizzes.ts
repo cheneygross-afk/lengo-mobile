@@ -55,6 +55,7 @@ import {
   type LessonVideo,
 } from "./lessonVideos";
 import type { SpanishLevelPath } from "./levels";
+import { MORE_VIDEO_QUIZZES } from "./videoQuizzesMore";
 
 export type VideoQuizQuestion = {
   question: string;
@@ -73,7 +74,7 @@ export type VideoQuiz = {
   checkedBy?: string;
 };
 
-export const VIDEO_QUIZZES: Record<string, VideoQuiz> = {
+const BASE_VIDEO_QUIZZES: Record<string, VideoQuiz> = {
   "3G5dIfIrQAE": {
     questions: [
       {
@@ -3131,6 +3132,8 @@ export const READY_MIN_AVERAGE = 0.8;
 
 export const QUIZ_MIN_QUESTIONS = 3;
 export const QUIZ_MAX_QUESTIONS = 8;
+
+export const VIDEO_QUIZZES: Record<string, VideoQuiz> = { ...BASE_VIDEO_QUIZZES, ...MORE_VIDEO_QUIZZES };
 
 export function quizFor(videoId: string): VideoQuiz | undefined {
   const quiz = VIDEO_QUIZZES[videoId];

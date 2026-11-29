@@ -36,6 +36,22 @@ export const TOPIC_LABELS: Record<InterestTopic, string> = {
   festivals: "Festivals & traditions",
   animals: "Animals & pets",
 };
+/** The same, in Spanish (lesson screens from Intermediate up). */
+export const TOPIC_LABELS_ES: Record<InterestTopic, string> = {
+  food: "Comida y cocina",
+  sports: "Deporte y ejercicio",
+  travel: "Viajes y lugares",
+  arts: "Música, cine y arte",
+  work: "Trabajo y negocios",
+  "daily-life": "Familia, amigos y vida diaria",
+  history: "Historia",
+  science: "Ciencia y naturaleza",
+  tech: "Tecnología y videojuegos",
+  health: "Salud y bienestar",
+  festivals: "Fiestas y tradiciones",
+  animals: "Animales y mascotas",
+};
+
 export const TOPIC_EMOJI: Record<InterestTopic, string> = { food: "🍳", sports: "⚽", travel: "✈️", arts: "🎬", work: "💼", "daily-life": "🏡", history: "🏛️", science: "🔬", tech: "🎮", health: "🧘", festivals: "🎉", animals: "🐾" };
 
 export const LEARNING_REASONS = ["travel", "work", "family", "school", "heritage", "fun"] as const;
