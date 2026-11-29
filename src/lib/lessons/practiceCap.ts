@@ -22,6 +22,7 @@ import type { Exercise, Lesson } from "./types";
 import { keepsAuthoredOrder, stageOf, type Stage } from "./lessonFlow";
 import { carryWhole } from "./questionCap";
 import { speaksSpanish, speakTarget, withSpeakingPractice } from "./speaking";
+import { isListening, listenTarget, withListeningPractice, type OtherLanguage } from "./listening";
 
 export const MAX_CORE_QUESTIONS = 20;
 export const ROUND_MIN = 4;
@@ -90,7 +91,8 @@ function capLessonUncached(lesson: Lesson, max: number): CappedLesson {
   const order = lesson.exercises.map((exercise, index) => ({ exercise, index, stage: stageOf(exercise) }));
   if (!keepsAuthoredOrder(lesson)) order.sort((a, b) => rank[a.stage] - rank[b.stage] || a.index - b.index);
   const picked = new Set(spread(order.length, room).map((i) => order[i].index));
-  if (speaksSpanish(lesson)) keepSpeaking(lesson, sections, picked, max);
+  if (speaksSpanish(lesson) || lesson.spoken) keepSpeaking(lesson, sections, picked, max);
+  if (lesson.heard) keepListening(lesson, sections, picked, max);
   const exercises = lesson.exercises.filter((_, i) => picked.has(i));
   // Left-out practice, easiest first, after any left-out checkpoints.
   for (const p of order) if (!picked.has(p.index)) extras.push(p.exercise);
@@ -112,13 +114,43 @@ function keepSpeaking(lesson: Lesson, sections: Lesson["sections"], picked: Set<
     const typeCount = new Map<string, number>();
     for (const i of picked) typeCount.set(ex[i].type, (typeCount.get(ex[i].type) ?? 0) + 1);
     const victims = [...picked]
-      .filter((i) => ex[i].type !== "speak" && ex[i].type !== "write")
+      .filter((i) => ex[i].type !== "speak" && ex[i].type !== "write" && !(lesson.heard && isListening(ex[i])))
       .sort((a, b) => rank[stageOf(ex[a])] - rank[stageOf(ex[b])] || (typeCount.get(ex[b].type) ?? 0) - (typeCount.get(ex[a].type) ?? 0) || b - a);
     if (!victims.length) break;
     picked.delete(victims[0]);
     picked.add(add);
     have++;
   }
+}
+
+/** New Spanish course: one question in five is heard (listening.ts). Like
+ * keepSpeaking: left-out heard items take the place of picked recognition
+ * questions, which become extra practice; spoken and written ones stay. */
+function keepListening(lesson: Lesson, sections: Lesson["sections"], picked: Set<number>, max: number) {
+  const inCheckpoints = sections.reduce((n, s) => n + (s.checkpoint?.filter(isListening).length ?? 0), 0);
+  const ex = lesson.exercises;
+  let have = inCheckpoints + [...picked].filter((i) => isListening(ex[i])).length;
+  const target = listenTarget(Math.min(max, sections.reduce((n, s) => n + (s.checkpoint?.length ?? 0), 0) + ex.length));
+  const waiting = ex.map((e, i) => i).filter((i) => isListening(ex[i]) && !picked.has(i));
+  for (const add of waiting) {
+    if (have >= target) break;
+    const typeCount = new Map<string, number>();
+    for (const i of picked) typeCount.set(ex[i].type, (typeCount.get(ex[i].type) ?? 0) + 1);
+    const victims = [...picked]
+      .filter((i) => ex[i].type !== "speak" && ex[i].type !== "write" && !isListening(ex[i]))
+      .sort((a, b) => rank[stageOf(ex[a])] - rank[stageOf(ex[b])] || (typeCount.get(ex[b].type) ?? 0) - (typeCount.get(ex[a].type) ?? 0) || b - a);
+    if (!victims.length) break;
+    picked.delete(victims[0]);
+    picked.add(add);
+    have++;
+  }
+}
+
+/** A new Spanish course lesson with its heard questions (listening.ts),
+ * using the cap's pick so sentences it leaves out are heard first. */
+export function withListening(lesson: Lesson, level: string, other?: OtherLanguage): Lesson {
+  const pickCore = (l: Lesson) => new Set(coreQuestions(capLessonUncached(l, MAX_CORE_QUESTIONS).core));
+  return carryWhole(lesson, withListeningPractice(lesson, level, pickCore, other));
 }
 
 /** Every Spanish lesson with its spoken questions (speaking.ts), using

@@ -38,12 +38,10 @@ const DIRS = {
   // website's rebuilt HSK 3.0 course is web-only for now (like the rebuilt
   // Japanese course). The app keeps its own copies of the earlier Chinese
   // beta, edited here.
-  // The redesigned Spanish course (concept steps, warm-ups, read-and-write
-  // tasks by interest). Preview-only on the website until all six levels
-  // pass the checks; synced so the app is ready for the switch.
-  "src/lib/lessons/es-redesign": [
-    "load.ts", // the website's admin preview loader (reads the website's data folder)
-  ],
+  // The new Spanish course isn't synced: the app downloads it as the
+  // website builds it, every lesson with its warm-up, unit checks, Read and
+  // write and "Just for you" (lessons/newCourse.ts; the website's
+  // scripts/build-app-new-courses.ts), so it's always the website's.
   "src/lib/stories": [],
   "src/lib/readings": [],
   "src/lib/grammar": [],

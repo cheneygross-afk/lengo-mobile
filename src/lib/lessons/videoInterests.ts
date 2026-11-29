@@ -102,3 +102,21 @@ export function videoForUnit(levelPath: SpanishLevelPath, topic: InterestTopic, 
   }
   return null;
 }
+
+/** A video on `topic` for one lesson of the new course: videos with a quiz
+ * (videoQuizzes.ts) first, then the rest, at the lesson's level or the
+ * nearest one; `n` (the lesson's place in its unit) moves through them so
+ * lessons in a row offer different videos. */
+export function videoForLesson(levelPath: SpanishLevelPath, topic: InterestTopic, n: number, hasQuiz: (id: string) => boolean): LessonVideo | null {
+  const at = LEVELS.indexOf(levelPath);
+  const order = [...LEVELS].sort((a, b) => Math.abs(LEVELS.indexOf(a) - at) - Math.abs(LEVELS.indexOf(b) - at) || LEVELS.indexOf(a) - LEVELS.indexOf(b));
+  for (const lvl of order.slice(0, 2)) {
+    const list = videosOnTopic(lvl, topic).filter((v) => hasQuiz(v.videoId));
+    if (list.length) return list[n % list.length];
+  }
+  for (const lvl of order) {
+    const list = videosOnTopic(lvl, topic);
+    if (list.length) return list[n % list.length];
+  }
+  return null;
+}

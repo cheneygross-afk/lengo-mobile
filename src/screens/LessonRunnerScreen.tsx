@@ -84,6 +84,12 @@ import { VOSOTROS_ONLY_LESSONS } from "@/lib/vosotrosOnlyLessons";
 import { setListenFirst, useListenFirst } from "@/lib/listenFirstPref";
 import { isLazyLevelPath, lazyLevelIfLoaded, loadLazyLevel, type LazyLevelData } from "@/lib/lessons/lazyLevels";
 import LevelDownload from "@/components/LevelDownload";
+import JustForYou from "@/components/JustForYou";
+import { findStep, lessonOfStep, loadNewCourse, loadNewUnit, stepAfter, unitOf as newUnitOf, type NewCourse, type NewStep, type NewUnit, type NewUnitData } from "@/lib/lessons/newCourse";
+import { INTEREST_TOPICS, pickVersion, TOPIC_EMOJI, TOPIC_LABELS, TOPIC_LABELS_ES, type InterestTopic } from "@/lib/interests";
+
+// The new Spanish course's lessons check after every two cards, as on the website.
+const NEW_COURSE_FLOW = { checkEvery: 2 };
 
 type Props = NativeStackScreenProps<AppStackParamList, "LessonRunner">;
 
@@ -152,6 +158,42 @@ type Step =
 
 export default function LessonRunnerScreen({ route, navigation }: Props) {
   const { slug } = route.params;
+  // A step of the new Spanish course (lessons/newCourse.ts): its lesson
+  // comes from its unit, downloaded from the website, and its progress is
+  // kept under route.params.levelPath ("a1"), as on the website.
+  const newKey = route.params.newStep ?? null;
+  const [newData, setNewData] = useState<{ course: NewCourse; step: NewStep; unit: NewUnit; data: NewUnitData } | null>(null);
+  const [newFailed, setNewFailed] = useState(false);
+  const [newRetry, setNewRetry] = useState(0);
+  // A Read and write's topic: picked by the unit's turn, and the learner can swap it.
+  const [topic, setTopic] = useState<InterestTopic | null>(null);
+  const [choosingTopic, setChoosingTopic] = useState(false);
+  useEffect(() => {
+    if (!newKey) return;
+    let cancelled = false;
+    setNewFailed(false);
+    void (async () => {
+      try {
+        const course = await loadNewCourse();
+        const step = course ? findStep(course, newKey) : undefined;
+        const unit = course && step ? newUnitOf(course, step.unit) : undefined;
+        if (!course || !step || !unit) throw new Error("not in the course");
+        const data = await loadNewUnit(unit);
+        if (!cancelled) setNewData({ course, step, unit, data });
+      } catch {
+        if (!cancelled) setNewFailed(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [newKey, newRetry]);
+  const newTopics = useMemo(
+    () => (newData?.step.kind === "task" ? INTEREST_TOPICS.filter((t) => newData.data.task?.topics[t]) : []),
+    [newData]
+  );
+  const shownTopic: InterestTopic | null =
+    newData?.step.kind === "task" ? topic ?? pickVersion(newTopics, null, newData.data.task?.order ?? 0) ?? newTopics[0] ?? null : null;
   // A French, German, Portuguese, Korean or Italian lesson comes with its levelPath ("fr/a1", "de/a1", "pt/a1", "it/a1"):
   // their slugs can repeat a Spanish one, and its level is loaded on demand
   // (see lessons/lazyLevels.ts) -- until it is, the screen shows a spinner.
@@ -183,16 +225,25 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
   // one the learner came from -- LessonList, Review, or a level picker.
   // The track is the lesson's level: its levelPath and lessons.
   const track = useMemo<{ levelPath: string; lessons: Lesson[] } | null>(() => {
+    if (newKey) return newData ? { levelPath: route.params.levelPath ?? newData.unit.level, lessons: Object.values(newData.data.parts) } : null;
     if (lazyPath) return lazyData && lazyData.levelPath === lazyPath ? lazyData : null;
     const found = findLessonBySlug(slug);
     if (!found) return null;
     const source = LESSON_SOURCES[moduleKeyForLesson(found)];
     return { levelPath: source.levelPath, lessons: source.lessons };
-  }, [slug, lazyPath, lazyData]);
+  }, [slug, lazyPath, lazyData, newKey, newData, route.params.levelPath]);
   const rawLesson = useMemo(
-    () => (lazyPath ? track?.lessons.find((l) => l.slug === slug) : findLessonBySlug(slug)),
-    [slug, lazyPath, track]
+    () =>
+      newKey
+        ? newData
+          ? lessonOfStep(newData.data, newData.step, shownTopic ?? undefined)
+          : undefined
+        : lazyPath
+          ? track?.lessons.find((l) => l.slug === slug)
+          : findLessonBySlug(slug),
+    [slug, lazyPath, track, newKey, newData, shownTopic]
   );
+  const remote = !!lazyPath || !!newKey;
   const levelPath = track?.levelPath ?? "a1";
   const trackLessons = useMemo(() => track?.lessons ?? [], [track]);
   const lang = useMemo(() => langForLevelPath(levelPath), [levelPath]);
@@ -201,18 +252,23 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
   const levelStep = ["a1", "a2", "b1", "b2", "c1", "c2"].indexOf(levelPath.split("/").pop() ?? "");
   const accent = levelStep < 0 ? colors.sea : levelColor(levelStep);
   // A lesson from this track by slug (the lesson a review question came from).
-  const lessonInTrack = (s: string) => (lazyPath ? trackLessons.find((l) => l.slug === s) : findLessonBySlug(s));
+  const lessonInTrack = (s: string) => (remote ? trackLessons.find((l) => l.slug === s) : findLessonBySlug(s));
   // The title as the lesson list shows it (one "Part X of Y", see
   // levels.ts displayTitle), and the unit it belongs to.
-  const rawShownTitle = useMemo(() => (rawLesson ? displayTitle(rawLesson, trackLessons) : ""), [rawLesson, trackLessons]);
+  const rawShownTitle = useMemo(
+    () => (newData ? newData.step.title : rawLesson ? displayTitle(rawLesson, trackLessons) : ""),
+    [rawLesson, trackLessons, newData]
+  );
   const rawUnitLabel = useMemo(
     () =>
-      rawLesson
+      newData
+        ? `${newData.unit.spanishScreens ? "Unidad" : "Unit"} ${newData.unit.unit} · ${newData.unit.title}`
+        : rawLesson
         ? lazyData && lazyPath
           ? lazyData.units.find((u) => [...u.required, ...u.optional].some((l) => l.slug === rawLesson.slug))?.label
           : unitOf(levelPath, rawLesson.slug)?.label
         : undefined,
-    [rawLesson, levelPath, lazyData, lazyPath]
+    [rawLesson, levelPath, lazyData, lazyPath, newData]
   );
 
   // Missed questions from this track that are due again, read once when
@@ -308,7 +364,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
     } else {
       // Question ids follow the full lesson's authoredQuestions() order
       // (idOf), whichever of its questions the cap keeps.
-      for (const st of lessonFlow(core)) {
+      for (const st of lessonFlow(core, newKey ? NEW_COURSE_FLOW : undefined)) {
         if (st.kind === "learn") {
           const all = core.sections[st.section].examples ?? [];
           out.push({
@@ -372,17 +428,30 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
   // The lesson after this one in its track, for "continue anyway" when
   // the learner didn't reach the pass mark.
   const nextLesson = useMemo(() => {
-    if (!lesson) return null;
+    if (!lesson || newKey) return null;
     const i = trackLessons.findIndex((l) => l.slug === lesson.slug);
     return i >= 0 ? trackLessons[i + 1] ?? null : null;
-  }, [lesson, trackLessons]);
+  }, [lesson, trackLessons, newKey]);
+  // In the new course, the next step in the course's order (next part,
+  // next lesson, unit check, Read and write, next unit), as on the website.
+  const newNext = useMemo(() => (newData ? stepAfter(newData.course, newData.step.key) : null), [newData]);
+  const nextTitle = newKey ? newNext?.title ?? null : nextLesson ? displayTitle(nextLesson, trackLessons) : null;
+  const openNext = () => {
+    if (newKey) {
+      if (newNext) navigation.replace("LessonRunner", { slug: newNext.slug, levelPath: newNext.track, newStep: newNext.key });
+      else navigation.goBack();
+      return;
+    }
+    if (nextLesson) navigation.replace("LessonRunner", lazyPath ? { slug: nextLesson.slug, levelPath } : { slug: nextLesson.slug });
+    else navigation.goBack();
+  };
   // A lesson about vosotros, opened by a Latin America learner: go
   // straight on to the next one.
   useEffect(() => {
     if (!skipForLatam) return;
-    if (nextLesson) navigation.replace("LessonRunner", lazyPath ? { slug: nextLesson.slug, levelPath } : { slug: nextLesson.slug });
-    else navigation.goBack();
-  }, [skipForLatam, nextLesson, lazyPath, levelPath, navigation]);
+    openNext();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [skipForLatam]);
   // Answers to review questions that came from the missed-questions
   // pool, written back in one go when the lesson finishes.
   const poolResultsRef = useRef<Map<string, boolean>>(new Map());
@@ -433,7 +502,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
   const allowed =
     !lesson ||
     planCovers(lessonsCourses, course) ||
-    freeSlugs(levelPath, trackLessons, lazyPath ? lazyData?.units : undefined).has(lesson.slug);
+    (newData ? newData.step.free : freeSlugs(levelPath, trackLessons, lazyPath ? lazyData?.units : undefined).has(lesson.slug));
   const [highlightColor, setHighlightColor] = useState<string | null>(null);
   const [highlights, setHighlights] = useState<LessonHighlight[]>([]);
   const highlightMark = highlightMarkColor(highlightColor);
@@ -655,6 +724,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
   const [notepadOpen, setNotepadOpen] = useState(false);
 
   if (lazyPath && !track) return <LevelDownload failed={lazyFailed} onRetry={() => setLazyRetry((n) => n + 1)} />;
+  if (newKey && !newData) return <LevelDownload failed={newFailed} onRetry={() => setNewRetry((n) => n + 1)} />;
   if (!lesson) {
     return (
       <View style={s.center}>
@@ -901,6 +971,36 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
+        {/* Read and write: the topic it's about, which the learner can swap before starting (website: VersionedLesson). */}
+        {shownTopic && stepIndex === 0 && newTopics.length > 1 && (
+          <View style={s.topicBar}>
+            <Text style={s.topicText}>
+              {TOPIC_EMOJI[shownTopic]} {(newData?.unit.spanishScreens ? TOPIC_LABELS_ES : TOPIC_LABELS)[shownTopic]}
+            </Text>
+            <Pressable onPress={() => setChoosingTopic((c) => !c)} hitSlop={8} accessibilityRole="button">
+              <Text style={s.topicChange}>{newData?.unit.spanishScreens ? "Cambiar de tema" : "Change topic"}</Text>
+            </Pressable>
+            {choosingTopic && (
+              <View style={s.topicChoices}>
+                {newTopics.map((t) => (
+                  <Pressable
+                    key={t}
+                    onPress={() => {
+                      setTopic(t);
+                      setChoosingTopic(false);
+                    }}
+                    style={[s.topicChip, t === shownTopic && s.topicChipOn]}
+                    accessibilityState={{ selected: t === shownTopic }}
+                  >
+                    <Text style={[s.topicChipText, t === shownTopic && s.topicChipTextOn]}>
+                      {TOPIC_EMOJI[t]} {(newData?.unit.spanishScreens ? TOPIC_LABELS_ES : TOPIC_LABELS)[t]}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
+          </View>
+        )}
         {!audioReady && (
           <View style={s.audioCard} accessibilityLiveRegion="polite">
             <Image
@@ -995,7 +1095,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
                   else missedRef.current.add(currentStep.exercise);
                   setInARow((n) => (correct ? n + 1 : 0));
                   const from = lesson;
-                  if (from) void recordLessonAttempt(lazyPath ? levelPath : LESSON_SOURCES[moduleKeyForLesson(from)].levelPath, from, currentStep.exercise, correct);
+                  if (from) void recordLessonAttempt(remote ? levelPath : LESSON_SOURCES[moduleKeyForLesson(from)].levelPath, from, currentStep.exercise, correct);
                   setFeedback({ correct, explanation, title });
                   return;
                 }
@@ -1021,7 +1121,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
                 const from = currentStep.source.slug === lesson?.slug ? lesson : lessonInTrack(currentStep.source.slug);
                 if (from)
                   void recordLessonAttempt(
-                    lazyPath ? levelPath : LESSON_SOURCES[moduleKeyForLesson(from)].levelPath,
+                    remote ? levelPath : LESSON_SOURCES[moduleKeyForLesson(from)].levelPath,
                     from,
                     currentStep.exercise,
                     correct
@@ -1092,11 +1192,8 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
             correctCount={correctCount}
             totalExercises={gradedCount}
             passed={lessonPassed(correctCount, gradedCount)}
-            nextLessonTitle={nextLesson ? displayTitle(nextLesson, trackLessons) : null}
-            onNextLesson={() =>
-              nextLesson &&
-              navigation.replace("LessonRunner", lazyPath ? { slug: nextLesson.slug, levelPath } : { slug: nextLesson.slug })
-            }
+            nextLessonTitle={nextTitle}
+            onNextLesson={() => nextTitle && openNext()}
             elapsedMs={Date.now() - startedAt.current}
             accent={accent}
             today={today}
@@ -1130,6 +1227,18 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
             onRedo={handleRedo}
             onAddToReview={handleAddToReview}
             nextSteps={
+              newData ? (
+                newData.step.kind === "lesson" ? (
+                  <JustForYou
+                    corner={newData.data.corner}
+                    partSlug={newData.step.slug}
+                    spanish={newData.unit.spanishScreens}
+                    accent={accent}
+                  />
+                ) : newData.step.kind === "task" && shownTopic && newData.data.task?.videos[shownTopic] ? (
+                  <JustForYou video={newData.data.task.videos[shownTopic]} spanish={newData.unit.spanishScreens} accent={accent} />
+                ) : undefined
+              ) : (
               <LessonNextSteps
                 levelPath={levelPath}
                 lessonSlug={lesson.slug}
@@ -1137,6 +1246,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
                 onOpenStory={(storySlug) => navigation.navigate("StoryReader", { slug: storySlug })}
                 onOpenGuide={(guideSlug) => navigation.navigate("GrammarGuide", { slug: guideSlug })}
               />
+              )
             }
           />
         )}
@@ -1601,6 +1711,14 @@ function shortLevel(level: string): string {
 }
 
 const s = StyleSheet.create({
+  topicBar: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10, backgroundColor: "#ffffffe6", borderRadius: 16, borderWidth: 1, borderColor: "#2A151314", paddingVertical: 8, paddingHorizontal: 14, marginBottom: 12 },
+  topicText: { fontSize: 14, fontWeight: "700", color: colors.ink },
+  topicChange: { fontSize: 14, color: colors.ink, textDecorationLine: "underline" },
+  topicChoices: { flexBasis: "100%", flexDirection: "row", flexWrap: "wrap", gap: 6, paddingTop: 4 },
+  topicChip: { borderWidth: 1, borderColor: "#2A151333", borderRadius: 999, paddingVertical: 5, paddingHorizontal: 11 },
+  topicChipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  topicChipText: { fontSize: 13, color: colors.ink },
+  topicChipTextOn: { color: "#fff" },
   audioCard: {
     marginTop: 24,
     padding: 24,

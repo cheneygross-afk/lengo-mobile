@@ -213,6 +213,14 @@ export type Lesson = {
   // No "Try it yourself" writing box at the end (e.g. the A1 Sounds of
   // Spanish pronunciation lessons, which end with sound practice instead).
   noTryIt?: boolean;
+  // One question in five is spoken, and the 20-question pick keeps those
+  // (practiceCap.ts). Every Spanish lesson has this by its level; the new
+  // courses of other languages (lessons/redesign/auto.ts) set it here.
+  spoken?: boolean;
+  // One question in five is heard and not read (listening.ts), and the
+  // 20-question pick keeps those (practiceCap.ts). Set on the new Spanish
+  // course's lessons.
+  heard?: boolean;
   // Set on part 2, 3... of a lesson split to keep every lesson at 30
   // questions or fewer (questionCap.ts): the slug of the lesson it
   // continues, whose part 1 keeps the original slug.
