@@ -19,17 +19,17 @@ export const LEVEL_INTROS: Record<string, LevelIntro> = {
   a1: {
     readyNote: {
       heading: "How much Spanish do I need to read Beginner stories?",
-      body: "If you know basic greetings, the verbs ser, estar, and tener, and a few hundred common words, you're ready. Glossed words cover the rest. Brand new to Spanish? Start with the Beginner lessons: each story below says which lesson it's best after, and the list runs from easiest to hardest.",
+      body: "If you know basic greetings, the verbs ser, estar, and tener, and a few hundred common words, you're ready. Tap any underlined word to see its meaning. Brand new to Spanish? Start with the Beginner lessons: each story below says which lesson it's best after, and the list runs from easiest to hardest.",
     },
     heading: "Free Spanish short stories for beginners",
     paragraphs: [
       "These Beginner Spanish stories are written for people in their first months of learning. They stick mostly to the present tense, with short sentences and the everyday vocabulary you meet first: family, food, school, the weather, and getting around town.",
-      "Every story is original, free to read, and ends with a short comprehension check in English so you can confirm you understood it. Words a beginner probably hasn't met yet have a dotted underline; tap one to see what it means without leaving the page.",
+      "Every story is original, free to read, and ends with a short comprehension check in English. Words a beginner probably hasn't met yet have a dotted underline; tap one to see what it means without leaving the page.",
       "A good way to use them: read a story once for the gist, then read it again aloud. When a story feels easy, move on to the Elementary stories.",
     ],
     faqs: [
       {
-        q: "Are these stories really free?",
+        q: "Are these stories free?",
         a: "Yes. Every story on this page is free to read with no account needed.",
       },
     ],
@@ -63,7 +63,7 @@ export const LEVEL_INTROS: Record<string, LevelIntro> = {
     paragraphs: [
       "Intermediate stories read like real short fiction: characters with motives, plots with tension, and natural dialogue. You'll meet the present subjunctive, the future and conditional, and a much wider vocabulary.",
       "Settings range across the Spanish-speaking world, from a national park in Chile to Madrid and Bogotá, so you pick up regional vocabulary and culture along the way.",
-      "Each story is free and ends with comprehension questions in English. Harder words are glossed right in the text so you can keep reading instead of reaching for a dictionary.",
+      "Each story is free and ends with comprehension questions in English. Tap any harder word to see its meaning without leaving the page.",
     ],
     faqs: [
       {
@@ -72,7 +72,7 @@ export const LEVEL_INTROS: Record<string, LevelIntro> = {
       },
       {
         q: "Should I read Intermediate stories if I'm still unsure about the subjunctive?",
-        a: "Yes. Seeing it in context is one of the best ways to get used to it, and the glosses explain tricky forms.",
+        a: "Yes. Seeing it in context is one of the best ways to get used to it, and you can tap tricky forms to see what they mean.",
       },
     ],
     grammarLevel: "B1",
@@ -90,7 +90,7 @@ export const LEVEL_INTROS: Record<string, LevelIntro> = {
       },
       {
         q: "What makes a story Advanced instead of Intermediate?",
-        a: "Longer sentences, more abstract topics, the imperfect subjunctive and conditional sentences, and fewer glossed words.",
+        a: "Longer sentences, more abstract topics, the imperfect subjunctive and conditional sentences, and fewer words explained in the text.",
       },
     ],
     grammarLevel: "B2",

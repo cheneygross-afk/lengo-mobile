@@ -71,7 +71,11 @@ export type AppStackParamList = {
     | undefined;
   // levelPath is passed for French, German, Portuguese, Korean and Italian lessons ("fr/a1", "de/a1", "ko/hangul", "it/a1" ...):
   // their slugs can repeat a Spanish lesson's, and their level is loaded on demand.
-  LessonRunner: { slug: string; levelPath?: string };
+  // newStep: a step of the new Spanish course ("<slug>/<part>", a unit
+  // check's or Read and write's slug; lessons/newCourse.ts), with levelPath its progress track.
+  LessonRunner: { slug: string; levelPath?: string; newStep?: string };
+  // The new Spanish course's home (lessons/newCourse.ts).
+  NewCourse: undefined;
   // lang defaults to "es" when omitted, so every existing "Review"
   // navigation call (Spanish) keeps working unchanged -- see
   // ReviewListScreen, which uses it to only show that language's own

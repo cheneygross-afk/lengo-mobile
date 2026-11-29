@@ -44,6 +44,7 @@ import {
 } from "@/lib/lessons/remoteCourses";
 
 import { APP_COURSES, APP_NAME, IS_LANGUAGES_APP } from "@/lib/appVariant";
+import { carryOver, firstStepToDo, keptCourse, loadNewCourse, tracksOf, type Maps, type NewStep } from "@/lib/lessons/newCourse";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Home">;
 
@@ -250,6 +251,35 @@ export default function HomeScreen({ navigation }: Props) {
     }, [navigation])
   );
 
+  // The new Spanish course (lessons/newCourse.ts), when the website has
+  // everyone on it: Continue and Lessons open it, as on the website.
+  // undefined until known; null: not available (offline the very first
+  // time, or not live), so the current course shows as before.
+  const [newNext, setNewNext] = useState<{ step: NewStep | null; label: string } | null | undefined>(undefined);
+  useFocusEffect(
+    useCallback(() => {
+      if (IS_LANGUAGES_APP || !summary) return;
+      let cancelled = false;
+      void (async () => {
+        const c = (await keptCourse()) ?? (await loadNewCourse());
+        const fresh = c ? (await loadNewCourse()) ?? c : null;
+        if (cancelled) return;
+        if (!fresh || !fresh.live) return setNewNext(null);
+        const tracks = tracksOf(fresh);
+        const maps: Maps = await carryOver(fresh, Object.fromEntries(await Promise.all(tracks.map(async (t) => [t, await getCompletedMap(t)] as const))));
+        const step = firstStepToDo(fresh, (st) => !!maps[st.track]?.[st.slug]) ?? null;
+        const unit = step ? fresh.units.find((u) => `${u.level}/${u.unit}` === step.unit) : undefined;
+        const level = fresh.levels.find((l) => l.levelPath === unit?.level)?.label ?? "";
+        if (!cancelled) setNewNext({ step, label: unit ? `Continue · ${level} · ${unit.spanishScreens ? "Unidad" : "Unit"} ${unit.unit}` : "" });
+      })().catch(() => {
+        if (!cancelled) setNewNext(null);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }, [summary])
+  );
+
   // French's, German's or Portuguese's continue card, read while that course is
   // selected: local completions first, then once more with the account's
   // merged in.
@@ -316,7 +346,20 @@ export default function HomeScreen({ navigation }: Props) {
             </View>
           )}
 
-          {summary && language === "es" && (
+          {summary && language === "es" && newNext && (
+            newNext.step ? (
+              <ContinueCard
+                label={newNext.label}
+                title={newNext.step.title}
+                cta="Start lesson"
+                onPress={() => newNext.step && navigation.navigate("LessonRunner", { slug: newNext.step.slug, levelPath: newNext.step.track, newStep: newNext.step.key })}
+              />
+            ) : (
+              <ContinueCard label="All caught up" title="Every lesson is done. ¡Felicidades!" onPress={() => navigation.navigate("NewCourse")} />
+            )
+          )}
+
+          {summary && language === "es" && newNext === null && (
             summary.next ? (
               <ContinueCard
                 label={`Continue · ${spanishLevel(summary.next.levelPath).label} · Lesson ${summary.next.number}`}
@@ -411,7 +454,7 @@ export default function HomeScreen({ navigation }: Props) {
           <Text style={styles.sectionLabel}>Your course</Text>
           <View style={styles.cards}>
             {language === "es" ? (
-              <NavCard icon="lessons" title="Lessons" body="Structured lessons, from beginner to advanced." onPress={() => navigation.navigate("SpanishLevels")} />
+              <NavCard icon="lessons" title="Lessons" body="Structured lessons, from beginner to advanced." onPress={() => navigation.navigate(newNext === null ? "SpanishLevels" : "NewCourse")} />
             ) : language === "fr" ? (
               <NavCard icon="lessons" title="Lessons" body="Structured lessons, from beginner to mastery." onPress={() => navigation.navigate("FrenchLevels")} />
             ) : language === "de" ? (
