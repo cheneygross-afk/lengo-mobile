@@ -16,6 +16,8 @@ module.exports = ({ config }) => {
   return {
     ...config,
     name: "Deep End Languages",
+    // Its first version is still with Apple (the Spanish app is on 1.0.2).
+    version: "1.0.0",
     icon: "./assets/languages/icon.png",
     ios: {
       ...config.ios,

@@ -19,6 +19,8 @@ import SpanishVarietyPicker from "@/components/SpanishVarietyPicker";
 import { syncPrefs, updatePrefs } from "@/lib/learnerPrefs";
 import { APP_WEBSITE, IS_LANGUAGES_APP } from "@/lib/appVariant";
 import { openPremium as openWebsitePlans, canLinkToWebPlans } from "@/lib/premium";
+import PremiumSettings from "@/components/PremiumSettings";
+import { APPLE_IAP } from "@/lib/applePurchases";
 import { loadAppSurvey } from "@/lib/appSurvey";
 import {
   DAILY_GOAL_LABELS,
@@ -162,7 +164,8 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
     if (deletingAccount) return;
     Alert.alert(
       "Delete your account?",
-      "This permanently deletes your account, lesson progress, flashcards, and highlights, and cancels any subscription. This can't be undone.",
+      "This permanently deletes your account, lesson progress, flashcards, and highlights, and cancels any website subscription. This can't be undone." +
+        (APPLE_IAP ? " A subscription bought through Apple keeps renewing until you cancel it in your Apple ID settings." : ""),
       [
         { text: "Cancel", style: "cancel" },
         { text: "Delete", style: "destructive", onPress: deleteAccount },
@@ -393,9 +396,11 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
         )}
       </View>
 
+      <PremiumSettings />
+
       {canLinkToWebPlans() ? (
       <Pressable style={s.premiumBtn} onPress={openPremium} disabled={openingPremium}>
-        <Text style={s.premiumBtnText}>{openingPremium ? "Opening…" : "Get Premium"}</Text>
+        <Text style={s.premiumBtnText}>{openingPremium ? "Opening…" : APPLE_IAP ? "Or get Premium on the website" : "Get Premium"}</Text>
         <Text style={s.premiumBtnSub}>
           {IS_LANGUAGES_APP
             ? "Every lesson and study tool for your language. Cancel anytime."

@@ -3,7 +3,7 @@
     "name": "Deep End",
     "slug": "deep-end",
     "owner": "deep-end",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "runtimeVersion": {
       "policy": "fingerprint"
     },
@@ -51,7 +51,8 @@
           }
         }
       ],
-      "./plugins/withOptionalPortrait"
+      "./plugins/withOptionalPortrait",
+      "expo-iap"
     ],
     "splash": {
       "image": "./assets/splash-icon.png",
