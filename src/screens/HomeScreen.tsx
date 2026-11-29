@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import TranslateBar from "@/components/TranslateBar";
 import GlowBackground from "@/ui/GlowBackground";
 import NavCard from "@/ui/NavCard";
+import { loadAppSurvey } from "@/lib/appSurvey";
 import { Icon } from "@/ui/Icon";
 import { card, cardShadow, colors, fonts, wordmarkText } from "@/ui/theme";
 import { readJSON, writeJSON } from "@/lib/storage/asyncStore";
@@ -215,6 +216,20 @@ export default function HomeScreen({ navigation }: Props) {
         setLanguage(APP_LANGUAGES.includes(saved) ? saved : DEFAULT_LANGUAGE);
       });
     }, [])
+  );
+
+  // The feedback survey card (Spanish app, signed in, not answered yet).
+  const [surveyMonths, setSurveyMonths] = useState<number | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      void loadAppSurvey().then((info) => {
+        if (!cancelled) setSurveyMonths(info && !info.done ? info.months : null);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }, [session?.user?.id])
   );
 
   const [summary, setSummary] = useState<Summary | null>(null);
@@ -567,6 +582,16 @@ export default function HomeScreen({ navigation }: Props) {
                 title="Study Tools"
                 body={studyToolsBody}
                 onPress={() => (language === "es" ? navigation.navigate("StudyTools") : navigation.navigate("StudyTools", { lang: language }))}
+              />
+            )}
+
+            {language === "es" && surveyMonths !== null && (
+              <NavCard
+                icon="notes"
+                tint="rose"
+                title={`Get ${surveyMonths} free months`}
+                body="Tell us what works and what doesn't. About 10 minutes."
+                onPress={() => navigation.navigate("FeedbackSurvey")}
               />
             )}
           </View>

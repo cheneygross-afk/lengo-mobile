@@ -19,6 +19,7 @@ import SpanishVarietyPicker from "@/components/SpanishVarietyPicker";
 import { syncPrefs, updatePrefs } from "@/lib/learnerPrefs";
 import { APP_WEBSITE, IS_LANGUAGES_APP } from "@/lib/appVariant";
 import { openPremium as openWebsitePlans, canLinkToWebPlans } from "@/lib/premium";
+import { loadAppSurvey } from "@/lib/appSurvey";
 import {
   DAILY_GOAL_LABELS,
   DAILY_GOAL_OPTIONS,
@@ -48,6 +49,14 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
   const [highlightColor, setHighlightColor] = useState<HighlightColor>(DEFAULT_HIGHLIGHT_COLOR);
   const [saving, setSaving] = useState<HighlightColor | null>(null);
   const [openingPremium, setOpeningPremium] = useState(false);
+  // The feedback survey's free months (Spanish app, until answered).
+  const [surveyMonths, setSurveyMonths] = useState<number | null>(null);
+  useEffect(() => {
+    const unsub = navigation.addListener("focus", () => {
+      void loadAppSurvey().then((info) => setSurveyMonths(info && !info.done ? info.months : null));
+    });
+    return unsub;
+  }, [navigation]);
   const [deletingAccount, setDeletingAccount] = useState(false);
 
   // Daily goal + new flashcards per day -- the learner prefs shared with
@@ -395,6 +404,13 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
         </Text>
       </Pressable>
       ) : null}
+
+      {surveyMonths !== null && (
+        <Pressable style={s.section} onPress={() => navigation.navigate("FeedbackSurvey")}>
+          <Text style={s.sectionTitle}>Get {surveyMonths} free months</Text>
+          <Text style={s.sectionSub}>Answer our feedback survey, about 10 minutes, and every lesson is free for {surveyMonths} months.</Text>
+        </Pressable>
+      )}
 
       <View style={s.section}>
         <Text style={s.sectionTitle}>Daily goal</Text>

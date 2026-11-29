@@ -20,6 +20,8 @@ type AuthState = {
   // this reloads whenever the app comes back to the foreground.
   lessonsCourses: "all" | CourseId[];
   signOut: () => Promise<void>;
+  /** Reloads lessonsCourses now (e.g. right after the survey's free months go on). */
+  refreshAccess: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -82,8 +84,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut: async () => {
         await supabase.auth.signOut();
       },
+      refreshAccess: loadAccess,
     }),
-    [session, loading, lessonsCourses]
+    [session, loading, lessonsCourses, loadAccess]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
