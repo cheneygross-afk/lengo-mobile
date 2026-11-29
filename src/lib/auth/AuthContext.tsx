@@ -4,6 +4,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase/client";
 import { syncFlashcardsFromCloud } from "@/lib/flashcards/store";
 import type { CourseId } from "@/lib/courses";
+import { startPurchaseListener } from "@/lib/applePurchases";
 
 // Mobile equivalent of the web app's server-side getCurrentUserAndRole --
 // there's no server component / cookie middleware here, so session state
@@ -19,6 +20,8 @@ type AuthState = {
   // seat's); empty without a plan. Plans are bought on the website, so
   // this reloads whenever the app comes back to the foreground.
   lessonsCourses: "all" | CourseId[];
+  /** Reads the plan again (after an Apple purchase or restore). */
+  reloadAccess: () => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -52,6 +55,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [loadAccess]);
 
   useEffect(() => {
+    // Apple In-App Purchases: report each one to the website, then reload.
+    if (userId) startPurchaseListener(() => void loadAccess());
+  }, [userId, loadAccess]);
+
+  useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setLoading(false);
@@ -79,11 +87,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       loading,
       lessonsCourses,
+      reloadAccess: loadAccess,
       signOut: async () => {
         await supabase.auth.signOut();
       },
     }),
-    [session, loading, lessonsCourses]
+    [session, loading, lessonsCourses, loadAccess]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
