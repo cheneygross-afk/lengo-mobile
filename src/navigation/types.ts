@@ -215,6 +215,8 @@ export type AppStackParamList = {
   Writing: { lang?: "es" | "fr" | "de" | "pt" | "ja" | "zh" | "ko" | "it" } | undefined;
   // My writings: everything the learner has sent for writing feedback, for one course.
   MyWritings: { course?: string } | undefined;
+  // The Spanish app's feedback survey: 2 free months for finishing it (lib/appSurvey.ts).
+  FeedbackSurvey: undefined;
   Exam: { slug: string; course?: ExamCourse };
   ExamPaper: { slug: string; paperId: string; course?: ExamCourse };
 };
