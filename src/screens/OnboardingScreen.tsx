@@ -9,6 +9,7 @@ import { getCompletedMap, markLessonsCompletedBulk } from "@/lib/lessons/complet
 import ExerciseBlock from "@/components/ExerciseBlock";
 import { PLACEMENT_LEVELS, ROUTER_QUESTIONS } from "@/lib/placementTest";
 import { trackEvent } from "@/lib/analytics";
+import { loadNewCourse, openingStepOf } from "@/lib/lessons/newCourse";
 import { syncPrefs, updatePrefs } from "@/lib/learnerPrefs";
 import {
   DAILY_GOAL_LABELS,
@@ -37,6 +38,17 @@ async function firstLessonSlug(levelPath: SpanishLevelPath): Promise<string | nu
   const lessons = requiredLessons(LESSON_SOURCES[levelPath].lessons);
   const done = await getCompletedMap(levelPath).catch(() => ({}) as Record<string, boolean>);
   return (lessons.find((l) => !done[l.slug]) ?? lessons[0])?.slug ?? null;
+}
+
+// Where setup sends a learner: the new course's opening step at that level
+// (a short first lesson that ends with a win, as on the website), or the
+// current course's first lesson when the new course isn't on the phone.
+async function firstLessonRoute(levelPath: SpanishLevelPath): Promise<AppStackParamList["LessonRunner"] | null> {
+  const course = await loadNewCourse().catch(() => null);
+  const step = course?.live ? openingStepOf(course, levelPath) : undefined;
+  if (step) return { slug: step.slug, levelPath: step.track, newStep: step.key };
+  const slug = await firstLessonSlug(levelPath);
+  return slug ? { slug } : null;
 }
 
 export default function OnboardingScreen({ navigation }: Props) {
@@ -99,8 +111,8 @@ export default function OnboardingScreen({ navigation }: Props) {
     }
     setSaving(false);
     if (skip || !level) return navigation.goBack();
-    const slug = await firstLessonSlug(level);
-    if (slug) navigation.replace("LessonRunner", { slug });
+    const to = await firstLessonRoute(level);
+    if (to) navigation.replace("LessonRunner", to);
     else navigation.goBack();
   }
 
@@ -110,9 +122,9 @@ export default function OnboardingScreen({ navigation }: Props) {
     setSaving(true);
     trackEvent("onboarding_choice", { choice: how, level: levelPath });
     await updatePrefs({ startLevel: levelPath, onboardedAt: Date.now() });
-    const slug = await firstLessonSlug(levelPath);
+    const to = await firstLessonRoute(levelPath);
     setSaving(false);
-    if (slug) navigation.replace("LessonRunner", { slug });
+    if (to) navigation.replace("LessonRunner", to);
     else navigation.goBack();
   }
 

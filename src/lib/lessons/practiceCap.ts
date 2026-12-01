@@ -25,6 +25,11 @@ import { speaksSpanish, speakTarget, withSpeakingPractice } from "./speaking";
 import { isListening, listenTarget, withListeningPractice, type OtherLanguage } from "./listening";
 
 export const MAX_CORE_QUESTIONS = 20;
+// A level's very first lesson part (the first thing a new learner does)
+// asks fewer before the choice, so it ends with a quick win (retention
+// fix, 2026-12-01: most new learners left lesson 1 partway). The rest of
+// its questions wait as keep-practicing rounds, nothing is cut.
+export const OPENING_LESSON_MAX = 10;
 export const ROUND_MIN = 4;
 export const ROUND_SIZE = 5;
 export const ROUND_MAX = 6;
