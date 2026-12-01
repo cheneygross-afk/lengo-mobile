@@ -1,16 +1,23 @@
-// A second opinion on a typed Spanish answer the grader (grading.ts) marked
-// wrong. The grader only knows the answers written into the lesson, so a
+// A second opinion on a typed Spanish or Chinese answer the grader
+// (grading.ts, zh/pinyin.ts) marked wrong. The grader only knows the answers written into the lesson, so a
 // different but equally correct answer ("Tengo veinte años" for "Yo tengo
 // 20 años", another word order, a synonym) used to be rejected. Now, before
 // a typed answer is marked wrong, Claude is asked whether it is right
 // (POST /api/check-answer). Only the meaning and the grammar count, never
 // punctuation or capitals (user rule, 2026-11-26).
 //
+// Chinese (2026-12-01, from a learner's feedback): the same check runs on the
+// Chinese course, and when the answer is still wrong its note says what is
+// off in what the learner typed, so the feedback is about their sentence and
+// not only the lesson's model answer.
+//
 // The website (lengo) and the mobile app (lengo-mobile) keep identical
 // copies of this file at the same path.
 import type { Exercise } from "./lessons/types";
 
 export type AnswerCheckRequest = {
+  /** The course language: "es" (Spanish, the default) or "zh" (Chinese). */
+  lang?: "es" | "zh";
   /** "translate" (a sentence to write in Spanish or English) or "fill-blank". */
   kind: "translate" | "fill-blank";
   /** The instruction on the card ("Write it in Spanish."). */
@@ -38,10 +45,15 @@ const MAX = 400;
  * the punctuation" task is about the very marks Claude ignores, and
  * dictation is about writing exactly what was heard. */
 export function answerCheckRequest(exercise: Exercise, typed: string, lang: string, level: string): AnswerCheckRequest | null {
-  if (!lang.startsWith("es") || !typed.trim() || typed.length > MAX) return null;
+  const course = lang.startsWith("es") ? "es" : lang.startsWith("zh") ? "zh" : null;
+  if (!course || !typed.trim() || typed.length > MAX) return null;
+  const tag = course === "zh" ? { lang: "zh" as const } : {};
+  // Chinese lesson levels read "ZH-B1"; the check wants the plain level.
+  level = level.match(/[ABC][12]/)?.[0] ?? level;
   if (exercise.type === "translate") {
     if (exercise.source && isMarksTask(exercise.source, [exercise.answer, ...(exercise.altAnswers ?? [])])) return null;
     return {
+      ...tag,
       kind: "translate",
       prompt: exercise.prompt,
       source: exercise.source,
@@ -53,6 +65,7 @@ export function answerCheckRequest(exercise: Exercise, typed: string, lang: stri
   }
   if (exercise.type === "fill-blank") {
     return {
+      ...tag,
       kind: "fill-blank",
       prompt: exercise.prompt,
       source: exercise.sentence,
@@ -82,6 +95,7 @@ export function parseAnswerCheckRequest(raw: unknown): AnswerCheckRequest | stri
   const typed = str(r.typed).trim();
   if (!kind || !answers.length || !typed) return "Bad request.";
   return {
+    ...(r.lang === "zh" ? { lang: "zh" as const } : {}),
     kind,
     prompt: str(r.prompt),
     source: str(r.source),
@@ -121,10 +135,31 @@ Reject it (correct: false) when:
 
 note: when correct, at most 12 plain English words, e.g. "Also correct." or "Also correct: another common way to say it." When not correct, at most 20 plain English words saying what is off, with no grammar jargon. Never mention the answer key.`;
 
+export const ANSWER_CHECK_SYSTEM_ZH = `You mark one answer in a Mandarin Chinese course for English speakers (simplified characters). The learner typed an answer the course's answer key does not list. Decide whether a fair Chinese teacher would accept it, and say what is wrong when it isn't.
+
+The learner may type characters or pinyin (tone marks or tone numbers). Judge pinyin the same way as characters; wrong tones in pinyin are a mistake.
+
+Accept it (correct: true) when it says what the task asks and is correct, natural Mandarin, even if it differs from the key in:
+- punctuation, spaces or full-width marks (never mark these);
+- word choice (a synonym, another common way to say it) or a natural word order;
+- small words that are optional here: 一 before a measure word (个, 本, 杯 ...), a subject pronoun, 的 between close words, a sentence-final 了 or 吧 that doesn't change the meaning;
+- 你 or 您 when the task doesn't ask for the polite form; 中文 or 汉语; 两 or 二 only where both are correct;
+- numbers as digits or characters, unless the task is to write them in characters;
+- contractions or British spelling in English answers.
+
+Reject it (correct: false) when:
+- the meaning differs from the task (an idea missing or added, another person, negation, time or number);
+- it doesn't use the word, pattern or form the instruction or the fill-in sentence clearly tests;
+- it has a grammar mistake (word order, a wrong or missing measure word, 不 where 没 is needed, a missing 是 or a 是 that can't be there);
+- it uses a wrong character, even one that sounds the same;
+- for a fill-in: the completed sentence is wrong, unnatural, or doesn't match the English meaning given.
+
+note: when correct, at most 12 plain English words, e.g. "Also correct: 一 is optional here." When not correct, at most 25 plain English words about the learner's own answer: quote the exact part that is wrong (in Chinese) and say what it should be or why. Don't comment on parts they got right. No grammar jargon. Never mention the answer key.`;
+
 export function answerCheckMessage(r: AnswerCheckRequest): string {
   const lines = [
     `Level: ${r.level}`,
-    `Task type: ${r.kind === "fill-blank" ? "fill in the blank (the learner types only what goes in ___)" : r.direction === "es-en" ? "write it in English" : "write it in Spanish"}`,
+    `Task type: ${r.kind === "fill-blank" ? "fill in the blank (the learner types only what goes in ___)" : r.direction === "es-en" ? "write it in English" : r.lang === "zh" ? "write it in Chinese" : "write it in Spanish"}`,
     r.prompt && `Instruction: ${r.prompt}`,
     r.source && `${r.kind === "fill-blank" ? "Sentence" : "Given"}: ${r.source}`,
     r.hint && `Meaning or hint shown: ${r.hint}`,
