@@ -748,7 +748,16 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
     setToday({ streak: credit.streak.current, minutes: credit.minutesToday, goal: prefs.dailyGoalMinutes });
     // Each question is answered once per run, so this is the first-try
     // score. Below the pass mark the lesson isn't marked complete.
-    if (!lessonPassed(correctCount, gradedCount)) {
+    const passed = lessonPassed(correctCount, gradedCount);
+    // Every finish, passed or not, so /admin/analytics can tell a learner
+    // who left mid-lesson from one who reached the end below the pass mark
+    // (lesson_completed below is logged only on a pass).
+    trackEvent(
+      "lesson_finished",
+      { level: levelPath, lesson_slug: lesson.slug, passed, correct: correctCount, total: gradedCount },
+      `/lessons/${levelPath}/${lesson.slug}`,
+    );
+    if (!passed) {
       setFinishing(false);
       return;
     }
