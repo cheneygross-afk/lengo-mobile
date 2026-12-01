@@ -117,6 +117,20 @@ export function stepAfter(c: NewCourse, key: string): NewStep | null {
   return i >= 0 ? all[i + 1] ?? null : null;
 }
 
+/** A level's very first lesson part (its unit 1, first lesson, part 1): where
+ * a new learner starts. It asks fewer questions and counts as done when
+ * finished (practiceCap.ts OPENING_LESSON_MAX), as on the website. */
+export function isOpeningStep(c: NewCourse, key: string): boolean {
+  const u = c.units.find((x) => x.unit === 1 && x.lessons[0] && `${x.lessons[0].slug}/1` === key);
+  return !!u;
+}
+
+/** The opening step of a level ("a1"), or undefined if the course has none. */
+export function openingStepOf(c: NewCourse, level: string): NewStep | undefined {
+  const u = c.units.find((x) => x.level === level && x.unit === 1);
+  return u ? stepsOf(u)[0] : undefined;
+}
+
 export function findStep(c: NewCourse, key: string): NewStep | undefined {
   return allSteps(c).find((s) => s.key === key);
 }

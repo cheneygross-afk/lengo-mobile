@@ -12,6 +12,7 @@ import {
   Keyboard,
   Platform,
   Image,
+  AppState,
 } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AppStackParamList } from "@/navigation/types";
@@ -26,8 +27,10 @@ import { unitOf } from "@/lib/lessons/units";
 import { LEVEL_EXIT_SLUGS } from "@/lib/lessons/sequencing";
 import { authoredQuestions, buildReviewQuestions } from "@/lib/lessons/drill";
 import { helpOf, lessonFlow, lessonTables, RETEACH_AFTER, RETEACH_FOLLOW, stageOf, type BodyPiece, type Stage } from "@/lib/lessons/lessonFlow";
-import { capLesson, coreQuestions, practiceRound } from "@/lib/lessons/practiceCap";
+import { OPENING_LESSON_MAX, capLesson, coreQuestions, practiceRound } from "@/lib/lessons/practiceCap";
 import { trackEvent } from "@/lib/analytics";
+import { readJSON, writeJSON } from "@/lib/storage/asyncStore";
+import { askForStudyReminders, queueStudyReminders } from "@/lib/studyReminder";
 import ExerciseBlock from "@/components/ExerciseBlock";
 import HighlightableText from "@/components/HighlightableText";
 import LessonVideoLink from "@/components/LessonVideoLink";
@@ -85,7 +88,7 @@ import { setListenFirst, useListenFirst } from "@/lib/listenFirstPref";
 import { isLazyLevelPath, lazyLevelIfLoaded, loadLazyLevel, type LazyLevelData } from "@/lib/lessons/lazyLevels";
 import LevelDownload from "@/components/LevelDownload";
 import JustForYou from "@/components/JustForYou";
-import { findStep, lessonOfStep, loadNewCourse, loadNewUnit, stepAfter, unitOf as newUnitOf, type NewCourse, type NewStep, type NewUnit, type NewUnitData } from "@/lib/lessons/newCourse";
+import { findStep, isOpeningStep, lessonOfStep, loadNewCourse, loadNewUnit, stepAfter, unitOf as newUnitOf, type NewCourse, type NewStep, type NewUnit, type NewUnitData } from "@/lib/lessons/newCourse";
 import { INTEREST_TOPICS, pickVersion, TOPIC_EMOJI, TOPIC_LABELS, TOPIC_LABELS_ES, type InterestTopic } from "@/lib/interests";
 
 // The new Spanish course's lessons check after every two cards, as on the website.
@@ -315,7 +318,11 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
   // At most 20 questions (practiceCap.ts, shared with the website); the
   // rest wait as keep-practicing questions. Same question objects as the
   // full lesson, so ids still follow its authoredQuestions() order.
-  const capped = useMemo(() => (lesson ? capLesson(lesson) : null), [lesson]);
+  // A level's opening part (a new learner's first lesson) asks fewer, and
+  // finishing it counts as done, so the first session ends with a win.
+  const opening = !!newData && newData.step.kind === "lesson" && isOpeningStep(newData.course, newData.step.key);
+  const passPercent = opening ? 0 : LESSON_PASS_PERCENT;
+  const capped = useMemo(() => (lesson ? capLesson(lesson, opening ? OPENING_LESSON_MAX : undefined) : null), [lesson, opening]);
   const baseSteps = useMemo<Step[]>(() => {
     if (!lesson || !capped || dueMissed === null || variety === null) return [];
     const core = capped.core;
@@ -694,7 +701,60 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
     if (!audioReady || !lesson || startedTracked.current === lesson.slug) return;
     startedTracked.current = lesson.slug;
     trackEvent("lesson_started", { level: levelPath, lesson_slug: lesson.slug }, `/lessons/${levelPath}/${lesson.slug}`);
+    // Studying moves the phone reminders ahead (lib/studyReminder.ts).
+    void queueStudyReminders();
   }, [audioReady, lesson, levelPath]);
+
+  // Pick up where you left off: the place in the lesson's own questions is
+  // kept on the phone (as the website keeps it in the browser), so a
+  // learner who stops on question 12 comes back to question 12. Kept two
+  // weeks; cleared at the end of the lesson or on a fresh start.
+  const resumeKey = lesson ? `deepend-lesson-resume:${levelPath}/${lesson.slug}` : null;
+  const resumeChecked = useRef<string | null>(null);
+  useEffect(() => {
+    if (!resumeKey || !coreSteps.length || resumeChecked.current === resumeKey) return;
+    resumeChecked.current = resumeKey;
+    const key = resumeKey;
+    void readJSON<{ at: number; correct: number; ungraded: number; savedAt: number } | null>(key, null).then((r) => {
+      if (resumeChecked.current !== key || !r || Date.now() - r.savedAt > 14 * 864e5) return;
+      if (r.at <= 0 || r.at >= coreSteps.length || coreSteps[r.at]?.kind === "choice") return;
+      setCorrectCount(r.correct);
+      setUngradedCount(r.ungraded);
+      setStepIndex(r.at);
+      setCheer("👋 Welcome back! Picking up where you left off.");
+      if (cheerTimer.current) clearTimeout(cheerTimer.current);
+      cheerTimer.current = setTimeout(() => setCheer(null), 2600);
+    });
+  }, [resumeKey, coreSteps]);
+  useEffect(() => {
+    if (!resumeKey || resumeChecked.current !== resumeKey) return;
+    const inLesson = stepIndex > 0 && stepIndex < coreSteps.length && !finishedRef.current;
+    void writeJSON(resumeKey, inLesson ? { at: stepIndex, correct: correctCount, ungraded: ungradedCount, savedAt: Date.now() } : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepIndex, resumeKey]);
+
+  // Where a learner stops: one "lesson_left" event when they leave a lesson
+  // before its end (back out, or the app goes to the background), with the
+  // step they were on, so /admin/analytics can name the question people
+  // quit on. Once per lesson run.
+  const placeRef = useRef({ at: 0, of: 0, slug: "", level: "" });
+  placeRef.current = { at: stepIndex, of: coreSteps.length, slug: lesson?.slug ?? "", level: levelPath };
+  const leftTracked = useRef<string | null>(null);
+  useEffect(() => {
+    const logLeft = () => {
+      const p = placeRef.current;
+      if (!p.slug || finishedRef.current || p.at <= 0 || p.at >= p.of || leftTracked.current === `${p.slug}:${p.at}`) return;
+      leftTracked.current = `${p.slug}:${p.at}`;
+      trackEvent("lesson_left", { level: p.level, lesson_slug: p.slug, step: p.at + 1, steps: p.of }, `/lessons/${p.level}/${p.slug}`);
+    };
+    const sub = AppState.addEventListener("change", (st) => {
+      if (st === "background") logLeft();
+    });
+    return () => {
+      sub.remove();
+      logLeft();
+    };
+  }, []);
 
   useEffect(() => {
     if (!audioReady) return;
@@ -748,7 +808,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
     setToday({ streak: credit.streak.current, minutes: credit.minutesToday, goal: prefs.dailyGoalMinutes });
     // Each question is answered once per run, so this is the first-try
     // score. Below the pass mark the lesson isn't marked complete.
-    const passed = lessonPassed(correctCount, gradedCount);
+    const passed = lessonPassed(correctCount, gradedCount, passPercent);
     // Every finish, passed or not, so /admin/analytics can tell a learner
     // who left mid-lesson from one who reached the end below the pass mark
     // (lesson_completed below is logged only on a pass).
@@ -757,6 +817,8 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
       { level: levelPath, lesson_slug: lesson.slug, passed, correct: correctCount, total: gradedCount },
       `/lessons/${levelPath}/${lesson.slug}`,
     );
+    // The end of a lesson is when a reminder makes sense to ask for (once).
+    void askForStudyReminders().then(queueStudyReminders);
     if (!passed) {
       setFinishing(false);
       return;
@@ -867,6 +929,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
     setFlaggedIds(new Set());
     poolResultsRef.current = new Map();
     startedAt.current = Date.now();
+    leftTracked.current = null;
     setStepIndex(0);
   }
 
@@ -1200,7 +1263,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
             lessonTitle={shownTitle}
             correctCount={correctCount}
             totalExercises={gradedCount}
-            passed={lessonPassed(correctCount, gradedCount)}
+            passed={lessonPassed(correctCount, gradedCount, passPercent)}
             nextLessonTitle={nextTitle}
             onNextLesson={() => nextTitle && openNext()}
             elapsedMs={Date.now() - startedAt.current}
