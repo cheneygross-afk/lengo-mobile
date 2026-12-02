@@ -53,6 +53,7 @@
       ],
       "./plugins/withOptionalPortrait",
       "expo-iap",
+      "./plugins/withoutPushEntitlement",
       "expo-notifications"
     ],
     "splash": {
