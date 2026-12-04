@@ -229,5 +229,5 @@ export type AuthStackParamList = {
   Login: undefined;
   Signup: undefined;
   // A free lesson before making an account (LoginScreen's "Try a lesson first").
-  TryLesson: { slug: string };
+  TryLesson: { slug: string; levelPath?: string; newStep?: string };
 };

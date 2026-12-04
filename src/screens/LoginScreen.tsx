@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -14,6 +14,7 @@ import type { AuthStackParamList } from "@/navigation/types";
 import { mottoStyle, wordmarkText } from "@/ui/theme";
 import { requiredLessons } from "@/lib/lessons/levels";
 import { LESSON_SOURCES } from "@/lib/lessons/registry";
+import { loadNewCourse, openingStepOf } from "@/lib/lessons/newCourse";
 import { supabase } from "@/lib/supabase/client";
 import { APP_NAME, IS_LANGUAGES_APP } from "@/lib/appVariant";
 
@@ -28,6 +29,29 @@ export default function LoginScreen({ navigation }: Props) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [opening, setOpening] = useState(false);
+
+  // Fetch the course outline early so "Try your first lesson" opens at once.
+  useEffect(() => {
+    if (!IS_LANGUAGES_APP) void loadNewCourse().catch(() => null);
+  }, []);
+
+  // The try-out lesson is the new course's short opening lesson (10
+  // questions, can't be failed), the same one a new account starts with.
+  // Before 2026-12-04 it was the old course's lesson 1 (about 30 minutes,
+  // with a pass mark), and nearly every guest quit it partway.
+  async function tryFirstLesson() {
+    if (opening) return;
+    setOpening(true);
+    const course = await Promise.race([
+      loadNewCourse().catch(() => null),
+      new Promise<null>((r) => setTimeout(() => r(null), 4000)),
+    ]);
+    setOpening(false);
+    const step = course?.live ? openingStepOf(course, "a1") : undefined;
+    if (step) navigation.navigate("TryLesson", { slug: step.slug, levelPath: step.track, newStep: step.key });
+    else navigation.navigate("TryLesson", { slug: FIRST_LESSON_SLUG });
+  }
 
   async function handleSubmit() {
     setError(null);
@@ -93,10 +117,10 @@ export default function LoginScreen({ navigation }: Props) {
             Spanish only for now: its first lesson ships inside the app. */}
         {!IS_LANGUAGES_APP && <Pressable
           style={({ pressed }) => [styles.tryButton, pressed && styles.buttonPressed]}
-          onPress={() => navigation.navigate("TryLesson", { slug: FIRST_LESSON_SLUG })}
+          onPress={() => void tryFirstLesson()}
         >
           <Text style={styles.tryText}>New to Spanish? Try your first lesson free →</Text>
-          <Text style={styles.trySub}>About 5 minutes, no account needed.</Text>
+          <Text style={styles.trySub}>{opening ? "Getting it ready…" : "About 5 minutes, no account needed."}</Text>
         </Pressable>}
       </View>
     </KeyboardAvoidingView>
