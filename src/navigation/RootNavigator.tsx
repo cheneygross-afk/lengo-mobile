@@ -112,7 +112,7 @@ function TryLessonScreen({ navigation, route }: NativeStackScreenProps<AuthStack
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       navigation={nav as any}
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      route={{ ...route, name: "LessonRunner", params: { slug: route.params.slug } } as any}
+      route={{ ...route, name: "LessonRunner", params: { slug: route.params.slug, levelPath: route.params.levelPath, newStep: route.params.newStep } } as any}
     />
   );
 }
