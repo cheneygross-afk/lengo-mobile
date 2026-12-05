@@ -1,3 +1,4 @@
+import { levelName, withLevelNames } from "@/lib/levelNames";
 import { useEffect, useState } from "react";
 import { useSpanishVariety } from "@/lib/spanishVariety";
 import { scrubTitle, scrubVosotros, touchesVosotros } from "@/lib/vosotros";
@@ -110,13 +111,13 @@ function SpanishGrammarGuideScreen({ route, navigation }: Props) {
     <GuideLayout
       guide={guide}
       lang={SPANISH_LANG}
-      practiceLabel={firstLesson ? "Practice this in lessons" : `Practice with the ${guide.level} lessons`}
+      practiceLabel={firstLesson ? "Practice this in lessons" : `Practice with the ${levelName(guide.level)} lessons`}
       onPractice={() =>
         firstLesson
           ? navigation.navigate("LessonRunner", { slug: firstLesson.slug })
           : navigation.navigate("LessonList", { moduleKey: LESSONS_FOR_LEVEL[guide.level] })
       }
-      storyLabel={`Read a ${guide.level} story`}
+      storyLabel={`Read a ${levelName(guide.level)} story`}
       onStory={() => navigation.navigate("ReadingsList", { levelPath: guide.readingLevelPath })}
       related={related}
       onRelated={(slug) => navigation.push("GrammarGuide", { slug })}
@@ -306,7 +307,7 @@ function GuideLayout({
 }) {
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.content}>
-      <Text style={s.kicker}>{kicker ?? `Level ${guide.level}`}</Text>
+      <Text style={s.kicker}>{kicker ?? levelName(guide.level)}</Text>
       <TapText text={guide.title} lang={lang} style={s.title} />
       {guide.intro.map((p, i) => (
         <TapText key={i} text={p} lang={lang} style={s.body} />

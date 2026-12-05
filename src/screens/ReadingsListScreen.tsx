@@ -1,3 +1,4 @@
+import { levelName, withLevelNames } from "@/lib/levelNames";
 import { useEffect, useMemo, useState } from "react";
 import { View, Text, SectionList, Pressable, Linking, StyleSheet, FlatList, ActivityIndicator } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -156,7 +157,7 @@ function SpanishReadingsList({ route, navigation }: Props) {
             </Text>
             {item.story.band || item.story.genre || readinessLabel(item.story.slug) ? (
               <Text style={styles.rowReady}>
-                {[item.story.band, item.story.genre, readinessLabel(item.story.slug)].filter(Boolean).join(" · ")}
+                {[item.story.band ? withLevelNames(item.story.band) : undefined, item.story.genre, readinessLabel(item.story.slug)].filter(Boolean).join(" · ")}
               </Text>
             ) : null}
           </Pressable>

@@ -1,3 +1,4 @@
+import { levelName, withLevelNames } from "@/lib/levelNames";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { View, Text, TextInput, Pressable, FlatList, StyleSheet } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -119,7 +120,7 @@ export default function GlossaryScreen({ navigation }: Props) {
           <View style={s.card}>
             <View style={s.headRow}>
               <TapText text={e.es} lang={SPANISH_LANG} mode="target" style={s.es} />
-              <Text style={s.badge}>First met: {e.level}</Text>
+              <Text style={s.badge}>First met: {withLevelNames(e.level)}</Text>
             </View>
             {e.formOf && e.formOf !== e.es ? (
               <Text style={s.small}>

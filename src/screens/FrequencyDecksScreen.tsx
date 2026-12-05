@@ -1,3 +1,4 @@
+import { levelName, withLevelNames } from "@/lib/levelNames";
 import { useCallback, useState } from "react";
 import { View, Text, Pressable, ScrollView, StyleSheet, ActivityIndicator } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
@@ -84,7 +85,7 @@ export default function FrequencyDecksScreen({ navigation }: Props) {
         return (
           <View key={deck.id} style={s.deck}>
             <View style={s.titleRow}>
-              <Text style={s.badge}>{deck.level}</Text>
+              <Text style={s.badge}>{levelName(deck.level)}</Text>
               <Text style={s.title}>{deck.title}</Text>
             </View>
             <Text style={s.size}>{size.toLocaleString()} words</Text>

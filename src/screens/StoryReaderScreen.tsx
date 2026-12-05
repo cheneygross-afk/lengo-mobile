@@ -1,3 +1,4 @@
+import { levelName, withLevelNames } from "@/lib/levelNames";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -383,7 +384,7 @@ export default function StoryReaderScreen({ route, navigation }: Props) {
       <ScrollView style={s.container} contentContainerStyle={s.content}>
         <Text style={s.kicker}>
           {/* Korean and Italian levels by name ("Beginner" ...), never the code. */}
-          {courseConfig?.namedLevels && found && "levelLabel" in found ? found.levelLabel : story.band ?? story.level} · {storyKind(story)}
+          {courseConfig?.namedLevels && found && "levelLabel" in found ? found.levelLabel : withLevelNames(story.band ?? story.level, courseConfig?.course ?? "es")} · {storyKind(story)}
           {readinessLabel(story.slug) ? ` · ${readinessLabel(story.slug)}` : ""}
         </Text>
         {courseConfig ? (
