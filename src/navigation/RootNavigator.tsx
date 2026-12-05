@@ -1,3 +1,4 @@
+import { levelName, withLevelNames } from "@/lib/levelNames";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useEffect } from "react";
@@ -198,14 +199,14 @@ function AppNavigator() {
         component={ReadingsListScreen}
         options={({ route }) => ({
           title: route.params?.frenchLevel
-            ? `${route.params.frenchLevel.toUpperCase()} Stories`
+            ? `${levelName(route.params.frenchLevel, "fr")} stories`
             : route.params?.germanLevel
-              ? `${route.params.germanLevel.toUpperCase()} Stories`
+              ? `${levelName(route.params.germanLevel, "de")} stories`
               : route.params?.portugueseLevel
-                ? `${route.params.portugueseLevel.toUpperCase()} Stories`
+                ? `${levelName(route.params.portugueseLevel, "pt")} stories`
                 : route.params?.italianLevel
                   ? "Italian stories"
-                  : `${getReadingLevel(route.params?.levelPath ?? "a1").code} Readings`,
+                  : `${getReadingLevel(route.params?.levelPath ?? "a1").name} readings`,
         })}
       />
       <AppStack.Screen name="StoryReader" component={StoryReaderScreen} options={{ title: "" }} />

@@ -202,8 +202,8 @@ export default function PlacementTestScreen({ navigation }: Props) {
           </View>
         ))}
         <Text style={s.progress}>
-          The first {ROUTER_QUESTIONS.length} questions covered every level; the rest focused on {result.band[0]} and{" "}
-          {result.band[1]}.
+          The first {ROUTER_QUESTIONS.length} questions covered every level; the rest focused on {LEVEL_NAME[result.band[0]]} and{" "}
+          {LEVEL_NAME[result.band[1]]}.
         </Text>
 
         {missed.length > 0 && (
