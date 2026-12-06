@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import type { Purchase, ProductSubscription } from "expo-iap";
 import { supabase } from "@/lib/supabase/client";
-import { APP_WEBSITE, IS_LANGUAGES_APP, LANGUAGES_APP_ID } from "@/lib/appVariant";
+import { APP_WEBSITE, FREE_ON_THIS_APP, IS_LANGUAGES_APP, LANGUAGES_APP_ID } from "@/lib/appVariant";
 import type { CourseId } from "@/lib/courses";
 
 // Apple In-App Purchase (iOS only). Apple requires anything that unlocks
@@ -15,7 +15,7 @@ import type { CourseId } from "@/lib/courses";
 //   Deep End Languages: com.deependlanguages.app.premium.<course>.monthly
 //   Deep End (Spanish): com.deependspanish.app.premium.es.monthly / .yearly
 
-export const APPLE_IAP = Platform.OS === "ios";
+export const APPLE_IAP = Platform.OS === "ios" && !FREE_ON_THIS_APP;
 
 // Loaded only on iPhone, when first needed: the web build and Android
 // never touch the native module.

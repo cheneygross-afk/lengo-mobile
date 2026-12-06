@@ -10,12 +10,18 @@
 // has its own id), start with EXPO_PUBLIC_APP_VARIANT=languages to get the
 // Languages app.
 import * as Application from "expo-application";
+import { Platform } from "react-native";
 import type { CourseId } from "./courses";
 
 export const LANGUAGES_APP_ID = "com.deependlanguages.app";
 
 export const IS_LANGUAGES_APP: boolean =
   Application.applicationId === LANGUAGES_APP_ID || process.env.EXPO_PUBLIC_APP_VARIANT === "languages";
+
+/** iPhone Deep End (Languages app) is free for now: every lesson and study
+ * tool opens, nothing is sold, no Premium buttons (user, 2026-12-06; App
+ * Store paid agreement not set up). Set to false to bring plans back. */
+export const FREE_ON_THIS_APP: boolean = IS_LANGUAGES_APP && Platform.OS === "ios";
 
 /** The name on the home screen, sign-in and sign-up. */
 /** Both apps are simply "Deep End" (user, 2026-12-06). */
