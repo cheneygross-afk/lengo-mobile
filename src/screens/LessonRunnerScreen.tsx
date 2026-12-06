@@ -48,6 +48,7 @@ import {
 } from "@/lib/speech";
 import { exerciseSpeech, textSpeech } from "@/lib/lessonAudio";
 import { markLessonCompleted } from "@/lib/lessons/completion";
+import { noteLessonFinishedForRating } from "@/lib/ratingPrompt";
 import { creditStudy } from "@/lib/studyDays";
 import { loadPrefsLocal } from "@/lib/learnerPrefs";
 import { levelColor, colors, fonts } from "@/ui/theme";
@@ -840,6 +841,8 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
           examples,
         });
       }
+      // Spanish app: the store's rating pop-up after the 2nd finished lesson.
+      void noteLessonFinishedForRating();
     }
     setFinishing(false);
   }
