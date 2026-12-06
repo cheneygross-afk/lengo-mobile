@@ -348,7 +348,7 @@ export default function HomeScreen({ navigation }: Props) {
       <ScrollView style={styles.scroll} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.centerSection}>
           <View style={styles.heading}>
-            <Text style={[styles.title, IS_LANGUAGES_APP && styles.titleLong]}>{wordmarkText(APP_NAME)}</Text>
+            <Text style={[styles.title, APP_NAME.length > 10 && styles.titleLong]}>{wordmarkText(APP_NAME)}</Text>
             <Text style={styles.subtitle}>{session?.user.email}</Text>
           </View>
 

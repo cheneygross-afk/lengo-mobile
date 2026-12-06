@@ -18,7 +18,8 @@ export const IS_LANGUAGES_APP: boolean =
   Application.applicationId === LANGUAGES_APP_ID || process.env.EXPO_PUBLIC_APP_VARIANT === "languages";
 
 /** The name on the home screen, sign-in and sign-up. */
-export const APP_NAME = IS_LANGUAGES_APP ? "Deep End Languages" : "Deep End";
+/** Both apps are simply "Deep End" (user, 2026-12-06). */
+export const APP_NAME = "Deep End";
 
 /** The website this app belongs to (plans, account pages, course files). */
 export const APP_WEBSITE = IS_LANGUAGES_APP ? "https://deependlanguages.com" : "https://deependspanish.com";

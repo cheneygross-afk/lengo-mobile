@@ -15,9 +15,10 @@ module.exports = ({ config }) => {
   if (process.env.APP_VARIANT !== "languages") return config;
   return {
     ...config,
-    name: "Deep End Languages",
-    // Its first version is still with Apple (the Spanish app is on 1.0.3).
-    version: "1.0.0",
+    // On the home screen simply "Deep End", like the Spanish app (user, 2026-12-06).
+    name: "Deep End",
+    // 1.0.0 was the first release; 1.0.1 brings the name "Deep End".
+    version: "1.0.1",
     icon: "./assets/languages/icon.png",
     ios: {
       ...config.ios,
