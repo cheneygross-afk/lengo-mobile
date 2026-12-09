@@ -459,7 +459,9 @@ function speechText(text: string, lang: SpeechLang): string {
   return stripForSpeech(text);
 }
 
-export function speak(text: string, requestedLang: SpeechLang, rate = 1, voiceOverride?: PronunciationVoice) {
+/** `exactLang` plays that voice whatever the learner's Spanish setting is
+ * (the phrase of the day, whose dialect sets the voice; src/lib/dialects). */
+export function speak(text: string, requestedLang: SpeechLang, rate = 1, voiceOverride?: PronunciationVoice, exactLang?: SpeechLang) {
   const clean = speechText(text, requestedLang);
   if (!clean) return;
 
@@ -476,13 +478,13 @@ export function speak(text: string, requestedLang: SpeechLang, rate = 1, voiceOv
     // the voice never changes partway through a lesson.
     await Promise.all([loadPronunciationPrefs(), loadSpanishVariety()]);
     if (!current() || !pronunciationEnabled) return;
-    const lang = voiceLang(requestedLang);
+    const lang = exactLang ?? voiceLang(requestedLang);
     if (currentStatus().state === "failed") setStatus({ state: "idle" });
     const cancelLoading = startLoading(current);
     const ok = await playCloud(clean, lang, voiceOverride ?? preferredVoice, rate, current);
     cancelLoading();
     if (!current()) return;
-    setStatus(ok ? { state: "idle" } : { state: "failed", retry: () => speak(text, requestedLang, rate, voiceOverride) });
+    setStatus(ok ? { state: "idle" } : { state: "failed", retry: () => speak(text, requestedLang, rate, voiceOverride, exactLang) });
   })();
 }
 

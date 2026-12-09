@@ -22,6 +22,8 @@ const PATHS = {
   clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2",
   check: "M5 12.5l4.5 4.5L19 7",
   notes: "M6 3h9l3 3v15H6z M9 9h6 M9 13h6 M9 17h4",
+  volume: "M11 5L6 9H2v6h4l5 4V5z M15.5 8.5a5 5 0 0 1 0 7 M18.5 5.5a9 9 0 0 1 0 13",
+  chat: "M4 5h16v11H9l-5 4V5z",
 } as const;
 
 export type IconName = keyof typeof PATHS;
