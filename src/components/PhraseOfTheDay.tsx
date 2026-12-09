@@ -90,7 +90,7 @@ export default function PhraseOfTheDay({ course, showEarlier = false, onMore }: 
                   accessibilityRole="button"
                 >
                   <Text style={s.tileName}>{d.name}</Text>
-                  <Text style={s.tileWhere} numberOfLines={2}>{d.where}</Text>
+                  {d.where !== d.name && <Text style={s.tileWhere} numberOfLines={2}>{d.where}</Text>}
                 </Pressable>
               ))}
             </View>
