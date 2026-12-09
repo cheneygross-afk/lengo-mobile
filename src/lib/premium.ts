@@ -1,6 +1,6 @@
 import { Linking } from "react-native";
 import { supabase } from "@/lib/supabase/client";
-import { APP_WEBSITE, FREE_ON_THIS_APP } from "@/lib/appVariant";
+import { APP_WEBSITE } from "@/lib/appVariant";
 
 // Plans are bought on the website (Stripe Checkout lives there), never in
 // the app, so the app stays clear of Apple's and Google's in-app-purchase
@@ -29,7 +29,6 @@ export function deviceRegion(): string | null {
 }
 
 export function canLinkToWebPlans(): boolean {
-  if (FREE_ON_THIS_APP) return false;
   const region = deviceRegion();
   return region !== null && LINK_OUT_REGIONS.has(region);
 }

@@ -1,4 +1,3 @@
-import { FREE_ON_THIS_APP } from "@/lib/appVariant";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import type { Session } from "@supabase/supabase-js";
@@ -130,6 +129,5 @@ function coursesFor(profile: Record<string, unknown> | null, business: unknown):
 
 /** Whether the learner's plan opens a course. */
 export function planCovers(courses: "all" | CourseId[], course: CourseId): boolean {
-  if (FREE_ON_THIS_APP) return true;
   return courses === "all" || courses.includes(course);
 }
