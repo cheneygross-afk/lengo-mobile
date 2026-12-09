@@ -6,7 +6,8 @@ import type { AppStackParamList } from "@/navigation/types";
 import { useAuth } from "@/lib/auth/AuthContext";
 import TranslateBar from "@/components/TranslateBar";
 import GlowBackground from "@/ui/GlowBackground";
-import NavCard from "@/ui/NavCard";
+import FeatureTile, { TILE_COLORS } from "@/ui/FeatureTile";
+import { FlashcardPreview, LessonPreview, ReviewPreview, StoryPreview, VerbPreview, WritingPreview } from "@/ui/FeaturePreviews";
 import { loadAppSurvey } from "@/lib/appSurvey";
 import { Icon } from "@/ui/Icon";
 import { card, cardShadow, colors, fonts, wordmarkText } from "@/ui/theme";
@@ -469,28 +470,26 @@ export default function HomeScreen({ navigation }: Props) {
           <Text style={styles.sectionLabel}>Your course</Text>
           <View style={styles.cards}>
             {language === "es" ? (
-              <NavCard icon="lessons" title="Lessons" body="Structured lessons, from beginner to advanced." onPress={() => navigation.navigate(newNext === null ? "SpanishLevels" : "NewCourse")} />
+              <FeatureTile icon="lessons" bg={TILE_COLORS.red} preview={<LessonPreview lang={language} />} title="Lessons" body="One idea per lesson, taught and then practiced." onPress={() => navigation.navigate(newNext === null ? "SpanishLevels" : "NewCourse")} />
             ) : language === "fr" ? (
-              <NavCard icon="lessons" title="Lessons" body="Structured lessons, from beginner to mastery." onPress={() => navigation.navigate("FrenchLevels")} />
+              <FeatureTile icon="lessons" bg={TILE_COLORS.red} preview={<LessonPreview lang={language} />} title="Lessons" body="Structured lessons, from beginner to mastery." onPress={() => navigation.navigate("FrenchLevels")} />
             ) : language === "de" ? (
-              <NavCard icon="lessons" title="Lessons" body="Structured lessons, from beginner to mastery." onPress={() => navigation.navigate("GermanLevels")} />
+              <FeatureTile icon="lessons" bg={TILE_COLORS.red} preview={<LessonPreview lang={language} />} title="Lessons" body="Structured lessons, from beginner to mastery." onPress={() => navigation.navigate("GermanLevels")} />
             ) : language === "pt" ? (
-              <NavCard icon="lessons" title="Lessons" body="Structured lessons, from beginner to mastery." onPress={() => navigation.navigate("PortugueseLevels")} />
+              <FeatureTile icon="lessons" bg={TILE_COLORS.red} preview={<LessonPreview lang={language} />} title="Lessons" body="Structured lessons, from beginner to mastery." onPress={() => navigation.navigate("PortugueseLevels")} />
             ) : language === "ko" ? (
-              <NavCard icon="lessons" title="Lessons" body="Hangul, then lessons from beginner to mastery." onPress={() => navigation.navigate("KoreanLevels")} />
+              <FeatureTile icon="lessons" bg={TILE_COLORS.red} preview={<LessonPreview lang={language} />} title="Lessons" body="Hangul, then lessons from beginner to mastery." onPress={() => navigation.navigate("KoreanLevels")} />
             ) : language === "it" ? (
-              <NavCard icon="lessons" title="Lessons" body="Structured lessons, from beginner to mastery." onPress={() => navigation.navigate("ItalianLevels")} />
+              <FeatureTile icon="lessons" bg={TILE_COLORS.red} preview={<LessonPreview lang={language} />} title="Lessons" body="Structured lessons, from beginner to mastery." onPress={() => navigation.navigate("ItalianLevels")} />
             ) : language === "ja" ? (
-              <NavCard icon="lessons" title="Lessons" body="Hiragana and katakana, then lessons from beginner to mastery." onPress={() => navigation.navigate("CourseLevels", { course: "ja" })} />
+              <FeatureTile icon="lessons" bg={TILE_COLORS.red} preview={<LessonPreview lang={language} />} title="Lessons" body="Hiragana and katakana, then lessons from beginner to mastery." onPress={() => navigation.navigate("CourseLevels", { course: "ja" })} />
             ) : language === "zh" ? (
-              <NavCard icon="lessons" title="Lessons" body="Pinyin and tones, then lessons from HSK 1 to HSK 9." onPress={() => navigation.navigate("CourseLevels", { course: "zh" })} />
+              <FeatureTile icon="lessons" bg={TILE_COLORS.red} preview={<LessonPreview lang={language} />} title="Lessons" body="Pinyin and tones, then lessons from HSK 1 to HSK 9." onPress={() => navigation.navigate("CourseLevels", { course: "zh" })} />
             ) : (
-              <NavCard icon="lessons" title="Lecciones" body="Inglés para hispanohablantes, de principiante a maestría." onPress={() => navigation.navigate("CourseLevels", { course: "en" })} />
+              <FeatureTile icon="lessons" bg={TILE_COLORS.red} preview={<LessonPreview lang={language} />} title="Lecciones" body="Inglés para hispanohablantes, de principiante a maestría." onPress={() => navigation.navigate("CourseLevels", { course: "en" })} />
             )}
 
-            <NavCard
-              icon="flashcards"
-              tint="saffron"
+            <FeatureTile icon="flashcards" bg={TILE_COLORS.orange} preview={<FlashcardPreview lang={language} />}
               title="Flashcards"
               body="Review vocabulary due today."
               onPress={() => navigation.navigate("Flashcards", { lang: language })}
@@ -501,21 +500,17 @@ export default function HomeScreen({ navigation }: Props) {
                 this card is Spanish-only rather than linking to an empty
                 screen. */}
             {language === "es" && (
-              <NavCard icon="readings" tint="sea" title="Readings" body="Free short stories and book picks, any length." onPress={() => navigation.navigate("ReadingLevels")} />
+              <FeatureTile icon="readings" bg={TILE_COLORS.sea} preview={language === "es" ? <StoryPreview /> : undefined} title="Readings" body="Free short stories and book picks, any length." onPress={() => navigation.navigate("ReadingLevels")} />
             )}
             {(language === "fr" || language === "de") && (
-              <NavCard
-                icon="readings"
-                tint="sea"
+              <FeatureTile icon="readings" bg={TILE_COLORS.sea}
                 title="Stories"
                 body="Graded short stories with audio, translations and comprehension questions."
                 onPress={() => navigation.navigate("ReadingLevels", { lang: language })}
               />
             )}
             {(language === "pt" || language === "ko" || language === "it") && (
-              <NavCard
-                icon="readings"
-                tint="sea"
+              <FeatureTile icon="readings" bg={TILE_COLORS.sea}
                 title="Stories"
                 body="Graded short stories with audio and comprehension questions. Tap any word for its meaning."
                 onPress={() => navigation.navigate("ReadingLevels", { lang: language })}
@@ -523,8 +518,7 @@ export default function HomeScreen({ navigation }: Props) {
             )}
 
             {language === "fr" || language === "de" || language === "pt" || language === "ko" || language === "it" ? (
-              <NavCard
-                icon="review"
+              <FeatureTile icon="review" bg={TILE_COLORS.brick} preview={<ReviewPreview lang={language} />}
                 title="Today's review"
                 body={`Questions you missed in your ${
                   language === "fr"
@@ -540,14 +534,13 @@ export default function HomeScreen({ navigation }: Props) {
                 onPress={() => navigation.navigate("TodayReview", { lang: language })}
               />
             ) : language === "es" ? (
-              <NavCard
-                icon="review"
+              <FeatureTile icon="review" bg={TILE_COLORS.brick} preview={<ReviewPreview lang={language} />}
                 title="Today's review"
                 body="Missed questions, earlier lessons and flashcards due today, in one place."
                 onPress={() => navigation.navigate("TodayReview")}
               />
             ) : (
-              <NavCard icon="review" title="Review" body="Lessons you saved to try again." onPress={() => navigation.navigate("Review", { lang: language })} />
+              <FeatureTile icon="review" bg={TILE_COLORS.brick} title="Review" body="Lessons you saved to try again." onPress={() => navigation.navigate("Review", { lang: language })} />
             )}
 
             {/* Writing practice in every language, like the website's
@@ -555,11 +548,9 @@ export default function HomeScreen({ navigation }: Props) {
             {/* Korean's writing practice is in its Study Tools (with every
                 unit's writing tasks), not on Home. */}
             {language !== "ko" && language !== "en" && (
-              <NavCard
-                icon="writing"
-                tint="saffron"
+              <FeatureTile icon="writing" bg={TILE_COLORS.rust} preview={language === "es" ? <WritingPreview /> : undefined}
                 title="Writing"
-                body="Write a few sentences or a couple of pages and get instant AI feedback at your level."
+                body="Write a few lines and get feedback on each one."
                 onPress={() => navigation.navigate("Writing", { lang: language })}
               />
             )}
@@ -576,9 +567,7 @@ export default function HomeScreen({ navigation }: Props) {
               language === "pt" ||
               language === "ko" ||
               (language === "it" && ITALIAN_TOOLS.length > 0)) && (
-              <NavCard
-                icon="tools"
-                tint="sea"
+              <FeatureTile icon="tools" bg={TILE_COLORS.ink} preview={language === "es" ? <VerbPreview /> : undefined}
                 title="Study Tools"
                 body={studyToolsBody}
                 onPress={() => (language === "es" ? navigation.navigate("StudyTools") : navigation.navigate("StudyTools", { lang: language }))}
@@ -586,9 +575,7 @@ export default function HomeScreen({ navigation }: Props) {
             )}
 
             {language === "es" && surveyMonths !== null && (
-              <NavCard
-                icon="notes"
-                tint="rose"
+              <FeatureTile icon="notes" bg={TILE_COLORS.amber}
                 title={`Get ${surveyMonths} free months`}
                 body="Tell us what works and what doesn't. About 10 minutes."
                 onPress={() => navigation.navigate("FeedbackSurvey")}
@@ -683,14 +670,12 @@ const styles = StyleSheet.create({
   langPillTextActive: { color: "#fff" },
   cards: { gap: 12 },
   sectionLabel: {
-    fontSize: 12,
-    fontWeight: "700",
-    letterSpacing: 1.2,
-    color: colors.inkMuted,
-    textTransform: "uppercase",
-    marginTop: 6,
-    marginBottom: -6,
-    marginLeft: 4,
+    fontFamily: fonts.display,
+    fontSize: 22,
+    color: colors.ink,
+    marginTop: 8,
+    marginBottom: -4,
+    marginLeft: 2,
   },
   pressed: { transform: [{ scale: 0.985 }], opacity: 0.92 },
   continueCard: {
