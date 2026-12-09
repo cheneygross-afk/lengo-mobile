@@ -1,6 +1,8 @@
 import SpanishVarietyPicker from "@/components/SpanishVarietyPicker";
 import { useEffect, useState } from "react";
-import { View, Text, Pressable, StyleSheet, ScrollView, Switch, Alert, ActivityIndicator } from "react-native";
+import { View, Text, Pressable, StyleSheet, ScrollView, Switch, Alert, ActivityIndicator, Platform, type ViewStyle } from "react-native";
+import GlowBackground from "@/ui/GlowBackground";
+import { card, colors, fonts } from "@/ui/theme";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AppStackParamList } from "@/navigation/types";
 import { SPANISH_LEVELS, requiredLessons, type SpanishLevelPath } from "@/lib/lessons/levels";
@@ -155,6 +157,7 @@ export default function OnboardingScreen({ navigation }: Props) {
     const q = LADDER[checkAt];
     return (
       <ScrollView style={s.container} contentContainerStyle={s.content}>
+        <GlowBackground />
         {step === "start" ? (
           <>
             <Text style={s.title}>Have you learned any Spanish before?</Text>
@@ -236,6 +239,7 @@ export default function OnboardingScreen({ navigation }: Props) {
 
   return (
     <ScrollView style={s.container} contentContainerStyle={s.content}>
+        <GlowBackground />
       <Text style={s.stepLabel}>Step {step === "level" ? 1 : 2} of 2</Text>
 
       {step === "level" ? (
@@ -302,7 +306,7 @@ export default function OnboardingScreen({ navigation }: Props) {
 
           <Text style={s.varietyHeading}>Which Spanish do you want to learn?</Text>
           <Text style={s.varietyBody}>
-            This sets the voice you hear and the forms you practise. You can change it any time in Settings.
+            This sets the voice you hear and the forms you practice. You can change it any time in Settings.
           </Text>
           <SpanishVarietyPicker />
 
@@ -320,20 +324,26 @@ export default function OnboardingScreen({ navigation }: Props) {
   );
 }
 
+// The red buttons' soft glow, as on the website.
+const redShadow: ViewStyle = Platform.select({
+  android: { elevation: 4 },
+  default: { shadowColor: "#8B0000", shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },
+}) as ViewStyle;
+
 const s = StyleSheet.create({
-  varietyHeading: { fontSize: 17, fontWeight: "700", color: "#2A1513", marginTop: 20, marginBottom: 6 },
+  varietyHeading: { fontFamily: fonts.display, fontSize: 19, color: colors.ink, marginTop: 22, marginBottom: 6 },
   varietyBody: { fontSize: 14, color: "#2A151399", marginBottom: 10 },
   container: { flex: 1, backgroundColor: "#FAF7F2" },
-  content: { padding: 24, paddingBottom: 48 },
-  stepLabel: { fontSize: 12, fontWeight: "700", color: "#2A151366", textTransform: "uppercase", marginBottom: 6 },
-  title: { fontSize: 24, fontWeight: "800", color: "#2A1513" },
-  sub: { fontSize: 14, color: "#2A151399", marginTop: 6, marginBottom: 18, lineHeight: 20 },
-  list: { gap: 10 },
-  option: { borderWidth: 1, borderColor: "#2A151318", borderRadius: 14, padding: 14, backgroundColor: "#fff" },
-  optionActive: { backgroundColor: "#8B0000", borderColor: "#8B0000" },
-  optionTitle: { fontSize: 16, fontWeight: "700", color: "#2A1513" },
+  content: { padding: 24, paddingTop: 28, paddingBottom: 48 },
+  stepLabel: { fontSize: 11.5, fontWeight: "700", letterSpacing: 1.2, color: colors.foreground, textTransform: "uppercase", marginBottom: 8 },
+  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: colors.ink },
+  sub: { fontSize: 15, color: colors.inkSoft, marginTop: 8, marginBottom: 20, lineHeight: 21 },
+  list: { gap: 12 },
+  option: { ...card, borderRadius: 20, padding: 16 },
+  optionActive: { backgroundColor: colors.foreground, borderColor: colors.foreground, ...redShadow },
+  optionTitle: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
   optionTitleActive: { color: "#fff" },
-  optionBody: { fontSize: 13, color: "#2A151399", marginTop: 3, lineHeight: 18 },
+  optionBody: { fontSize: 13.5, color: colors.inkSoft, marginTop: 4, lineHeight: 19 },
   optionBodyActive: { color: "#ffffffcc" },
   knownRow: {
     flexDirection: "row",
@@ -341,10 +351,8 @@ const s = StyleSheet.create({
     gap: 12,
     marginTop: 16,
     padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#2A151318",
-    backgroundColor: "#fff",
+    ...card,
+    borderRadius: 20,
   },
   knownText: { flex: 1 },
   knownTitle: { fontSize: 14, fontWeight: "700", color: "#2A1513" },
@@ -352,22 +360,21 @@ const s = StyleSheet.create({
   goal: {
     flexGrow: 1,
     flexBasis: "30%",
-    borderWidth: 1,
-    borderColor: "#2A151318",
-    borderRadius: 14,
+    ...card,
+    borderRadius: 18,
     padding: 12,
-    backgroundColor: "#fff",
   },
-  goalMinutes: { fontSize: 20, fontWeight: "800", color: "#2A1513" },
+  goalMinutes: { fontFamily: fonts.display, fontSize: 22, color: colors.ink },
   footer: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 24 },
   skip: { fontSize: 14, color: "#2A151399", fontWeight: "600" },
   primary: {
-    backgroundColor: "#8B0000",
-    borderRadius: 12,
-    paddingVertical: 12,
+    backgroundColor: colors.foreground,
+    borderRadius: 999,
+    paddingVertical: 13,
     paddingHorizontal: 24,
     minWidth: 110,
     alignItems: "center",
+    ...redShadow,
   },
   primaryText: { color: "#fff", fontWeight: "700", fontSize: 15 },
   disabled: { opacity: 0.4 },

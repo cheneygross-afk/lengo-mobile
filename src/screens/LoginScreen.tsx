@@ -8,15 +8,19 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  ScrollView,
 } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AuthStackParamList } from "@/navigation/types";
-import { mottoStyle, wordmarkText } from "@/ui/theme";
+import { cardShadow, colors, fonts } from "@/ui/theme";
+import { Icon } from "@/ui/Icon";
+import GlowBackground from "@/ui/GlowBackground";
+import AuthBrand, { authStyles } from "@/ui/AuthBrand";
 import { requiredLessons } from "@/lib/lessons/levels";
 import { LESSON_SOURCES } from "@/lib/lessons/registry";
 import { loadNewCourse, openingStepOf } from "@/lib/lessons/newCourse";
 import { supabase } from "@/lib/supabase/client";
-import { APP_NAME, IS_LANGUAGES_APP } from "@/lib/appVariant";
+import { IS_LANGUAGES_APP } from "@/lib/appVariant";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Login">;
 
@@ -65,12 +69,9 @@ export default function LoginScreen({ navigation }: Props) {
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <View style={styles.container}>
-        <View style={styles.brand}>
-          <Text style={[styles.wordmark, APP_NAME.length > 10 && styles.wordmarkLong]}>{wordmarkText(APP_NAME)}</Text>
-          <Text style={styles.motto}>Jump in.</Text>
-          <Text style={styles.tagline}>Log in to keep going.</Text>
-        </View>
+      <GlowBackground />
+      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        <AuthBrand tagline="Log in to keep going." />
 
         <View style={styles.form}>
           <TextInput
@@ -110,19 +111,28 @@ export default function LoginScreen({ navigation }: Props) {
           </Pressable>
         </View>
 
-        <Pressable onPress={() => navigation.navigate("Signup")}>
+        <Pressable onPress={() => navigation.navigate("Signup")} hitSlop={8}>
           <Text style={styles.footer}>Don't have an account? Sign up</Text>
         </Pressable>
         {/* New here: the first lesson right away, account after (TryLesson).
-            Spanish only for now: its first lesson ships inside the app. */}
+            Spanish only for now: its first lesson ships inside the app.
+            Drawn like Home's deep-red "Continue" card. */}
         {!IS_LANGUAGES_APP && <Pressable
-          style={({ pressed }) => [styles.tryButton, pressed && styles.buttonPressed]}
+          style={({ pressed }) => [styles.tryCard, pressed && styles.buttonPressed]}
           onPress={() => void tryFirstLesson()}
+          accessibilityRole="button"
         >
-          <Text style={styles.tryText}>New to Spanish? Try your first lesson free →</Text>
-          <Text style={styles.trySub}>{opening ? "Getting it ready…" : "About 5 minutes, no account needed."}</Text>
+          <View pointerEvents="none" style={styles.tryGlowA} />
+          <View pointerEvents="none" style={styles.tryGlowB} />
+          <Text style={styles.tryKicker}>New to Spanish?</Text>
+          <Text style={styles.tryTitle}>Try your first lesson free</Text>
+          <Text style={styles.trySub}>About 5 minutes, no account needed.</Text>
+          <View style={styles.tryCta}>
+            {opening ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.tryCtaText}>Start</Text>}
+            {!opening && <Icon name="arrow" size={16} color={colors.ink} strokeWidth={2.2} />}
+          </View>
         </Pressable>}
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -130,57 +140,31 @@ export default function LoginScreen({ navigation }: Props) {
 const FIRST_LESSON_SLUG = requiredLessons(LESSON_SOURCES.a1.lessons)[0]?.slug ?? "greetings-pronouns-ser-1";
 
 const styles = StyleSheet.create({
-  tryButton: {
+  ...authStyles,
+  tryCard: {
     marginTop: 28,
-    borderWidth: 2,
-    borderColor: "#8B0000",
-    borderRadius: 16,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    borderRadius: 22,
+    padding: 20,
+    backgroundColor: colors.foreground,
+    overflow: "hidden",
+    ...cardShadow,
+  },
+  tryGlowA: { position: "absolute", width: 170, height: 170, borderRadius: 85, right: -60, top: -70, backgroundColor: colors.saffron, opacity: 0.22 },
+  tryGlowB: { position: "absolute", width: 110, height: 110, borderRadius: 55, right: 50, bottom: -75, backgroundColor: "#fff", opacity: 0.06 },
+  tryKicker: { fontSize: 11.5, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", color: colors.saffronSoft, opacity: 0.9 },
+  tryTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: "#fff", marginTop: 4 },
+  trySub: { fontSize: 13.5, color: "#FFFFFFCC", marginTop: 4 },
+  tryCta: {
+    flexDirection: "row",
     alignItems: "center",
-  },
-  tryText: { color: "#8B0000", fontWeight: "700", fontSize: 16, textAlign: "center" },
-  trySub: { color: "#2A151399", fontSize: 13, marginTop: 4 },
-  flex: { flex: 1, backgroundColor: "#FAF7F2" },
-  container: { flex: 1, justifyContent: "center", paddingHorizontal: 28 },
-  brand: { alignItems: "center", marginBottom: 40 },
-  // Pacifico's script letters swing past the edges of the box iOS measures
-  // for them, which clipped the tail of the final "d". The side padding and
-  // taller line give the glyphs room to draw.
-  wordmark: {
-    fontFamily: "Pacifico_400Regular",
-    fontSize: 44,
-    lineHeight: 80,
-    paddingHorizontal: 18,
-    paddingBottom: 4,
-    color: "#8B0000",
-  },
-  // "Deep End Languages" is longer: smaller, so it fits one line on a phone.
-  wordmarkLong: { fontSize: 30, lineHeight: 64, paddingHorizontal: 8 },
-  // The Deep End motto, set like the QR sticker (theme.ts mottoStyle).
-  motto: { ...mottoStyle, marginTop: -6 },
-  tagline: { fontSize: 14, color: "#2A151399", marginTop: 6 },
-  form: { gap: 14 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#2A151322",
-    borderRadius: 12,
+    alignSelf: "flex-start",
+    gap: 6,
+    marginTop: 14,
+    paddingVertical: 9,
     paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
-    color: "#2A1513",
-    backgroundColor: "#fff",
-  },
-  error: { color: "#dc2626", fontSize: 14 },
-  button: {
-    backgroundColor: "#8B0000",
     borderRadius: 999,
-    paddingVertical: 15,
-    alignItems: "center",
-    marginTop: 6,
+    backgroundColor: colors.saffron,
+    minHeight: 38,
   },
-  buttonPressed: { opacity: 0.9 },
-  buttonDisabled: { opacity: 0.6 },
-  buttonText: { color: "#fff", fontWeight: "600", fontSize: 16 },
-  footer: { textAlign: "center", color: "#8B0000", fontSize: 13, marginTop: 28, fontWeight: "600" },
+  tryCtaText: { fontSize: 14, fontWeight: "700", color: colors.ink },
 });

@@ -8,13 +8,15 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  ScrollView,
 } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AuthStackParamList } from "@/navigation/types";
-import { mottoStyle, wordmarkText } from "@/ui/theme";
+import { colors, fonts } from "@/ui/theme";
+import GlowBackground from "@/ui/GlowBackground";
+import AuthBrand, { authStyles } from "@/ui/AuthBrand";
 import { trackEvent } from "@/lib/analytics";
 import { supabase } from "@/lib/supabase/client";
-import { APP_NAME, IS_LANGUAGES_APP } from "@/lib/appVariant";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Signup">;
 
@@ -80,10 +82,9 @@ export default function SignupScreen({ navigation }: Props) {
 
   if (checkEmail) {
     return (
-      <View style={styles.container}>
-        <View style={styles.brand}>
-          <Text style={[styles.wordmark, APP_NAME.length > 10 && styles.wordmarkLong]}>{wordmarkText(APP_NAME)}</Text>
-        </View>
+      <View style={[styles.flex, styles.container]}>
+        <GlowBackground />
+        <AuthBrand tagline="One more step." />
         <Text style={styles.confirmTitle}>Check your email</Text>
         <Text style={styles.confirmBody}>
           We sent a confirmation link to {email}. Tap it, then come back and log in.
@@ -97,12 +98,9 @@ export default function SignupScreen({ navigation }: Props) {
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <View style={styles.container}>
-        <View style={styles.brand}>
-          <Text style={[styles.wordmark, APP_NAME.length > 10 && styles.wordmarkLong]}>{wordmarkText(APP_NAME)}</Text>
-          <Text style={styles.motto}>Jump in.</Text>
-          <Text style={styles.tagline}>Create an account to get started.</Text>
-        </View>
+      <GlowBackground />
+      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        <AuthBrand tagline="Create an account to get started." />
 
         <View style={styles.form}>
           <TextInput
@@ -161,57 +159,16 @@ export default function SignupScreen({ navigation }: Props) {
           </Pressable>
         </View>
 
-        <Pressable onPress={() => navigation.navigate("Login")}>
+        <Pressable onPress={() => navigation.navigate("Login")} hitSlop={8}>
           <Text style={styles.footer}>Already have an account? Log in</Text>
         </Pressable>
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: "#FAF7F2" },
-  container: { flex: 1, justifyContent: "center", paddingHorizontal: 28 },
-  brand: { alignItems: "center", marginBottom: 40 },
-  // Pacifico's script letters swing past the edges of the box iOS measures
-  // for them, which clipped the tail of the final "d". The side padding and
-  // taller line give the glyphs room to draw.
-  wordmark: {
-    fontFamily: "Pacifico_400Regular",
-    fontSize: 44,
-    lineHeight: 80,
-    paddingHorizontal: 18,
-    paddingBottom: 4,
-    color: "#8B0000",
-  },
-  // "Deep End Languages" is longer: smaller, so it fits one line on a phone.
-  wordmarkLong: { fontSize: 30, lineHeight: 64, paddingHorizontal: 8 },
-  // The Deep End motto, set like the QR sticker (theme.ts mottoStyle).
-  motto: { ...mottoStyle, marginTop: -6 },
-  tagline: { fontSize: 14, color: "#2A151399", marginTop: 6 },
-  form: { gap: 14 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#2A151322",
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
-    color: "#2A1513",
-    backgroundColor: "#fff",
-  },
-  error: { color: "#dc2626", fontSize: 14 },
-  button: {
-    backgroundColor: "#8B0000",
-    borderRadius: 999,
-    paddingVertical: 15,
-    alignItems: "center",
-    marginTop: 6,
-  },
-  buttonPressed: { opacity: 0.9 },
-  buttonDisabled: { opacity: 0.6 },
-  buttonText: { color: "#fff", fontWeight: "600", fontSize: 16 },
-  footer: { textAlign: "center", color: "#8B0000", fontSize: 13, marginTop: 28, fontWeight: "600" },
-  confirmTitle: { fontSize: 20, fontWeight: "800", color: "#2A1513", textAlign: "center", marginBottom: 10 },
-  confirmBody: { fontSize: 14, color: "#2A151399", textAlign: "center", lineHeight: 20, marginBottom: 24 },
+  ...authStyles,
+  confirmTitle: { fontFamily: fonts.display, fontSize: 24, color: colors.ink, textAlign: "center", marginBottom: 10 },
+  confirmBody: { fontSize: 15, color: colors.inkSoft, textAlign: "center", lineHeight: 22, marginBottom: 24 },
 });
