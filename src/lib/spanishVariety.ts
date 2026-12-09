@@ -9,8 +9,8 @@
 // next launch, and synced to profiles.spanish_variety -- the same
 // Supabase column the website reads (lengo's
 // supabase/schema_spanish_variety.sql). The column is nullable: null
-// means the learner never chose, which reads as Spain -- the course's
-// default and what every existing learner has been taught. If the column
+// means the learner never chose, which reads as Latin America, the Spanish the
+// course is built on (owner's decision, 2026-12-09; it was Spain before). If the column
 // hasn't been added yet, everything still works from AsyncStorage alone.
 //
 // Onboarding and Settings use getSpanishVariety() / loadSpanishVariety()
@@ -26,7 +26,7 @@ export const SPANISH_VARIETIES = [
 
 export type SpanishVariety = (typeof SPANISH_VARIETIES)[number]["value"];
 
-export const DEFAULT_SPANISH_VARIETY: SpanishVariety = "spain";
+export const DEFAULT_SPANISH_VARIETY: SpanishVariety = "latam";
 
 /** The BCP 47 tag for Spanish speech in this variety: Castilian (es-ES)
  * or US/Latin American Spanish (es-US), both with Google Neural2 voices. */
