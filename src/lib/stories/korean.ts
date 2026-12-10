@@ -7,6 +7,7 @@
 // never by code. They have no whole-text translation: readers tap a word
 // for its meaning.
 import type { Story, StoryGloss } from "./types";
+import { loadRemoteStories } from "./remoteStories";
 import type { KoreanStoryLevel } from "./ko";
 
 export type KoreanStories = {
@@ -19,11 +20,10 @@ let loaded: KoreanStories | null = null;
 
 export function loadKoreanStories(): Promise<KoreanStories> {
   if (!loading) {
-    loading = Promise.all([import("./ko"), import("./ko/ko-glosses")]).then(([stories, glosses]) => {
-      loaded = {
-        levels: stories.KO_STORY_LEVELS,
-        glosses: glosses.koreanStoryGlosses,
-      };
+    // Downloaded from the website and kept on the phone (remoteStories.ts),
+    // no longer built into the app.
+    loading = loadRemoteStories<KoreanStoryLevel>("ko").then((data) => {
+      loaded = data;
       return loaded;
     });
     loading.catch(() => {

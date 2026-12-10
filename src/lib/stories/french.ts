@@ -5,6 +5,7 @@
 // "fr/c2"), so read-tracking and highlights line up across both; French
 // story slugs all start with "fr-", so they never collide with Spanish ones.
 import type { Story, StoryGloss } from "./types";
+import { loadRemoteStories } from "./remoteStories";
 import type { FrenchStoryLevel } from "./fr";
 
 export type FrenchStories = {
@@ -17,15 +18,12 @@ let loaded: FrenchStories | null = null;
 
 export function loadFrenchStories(): Promise<FrenchStories> {
   if (!loading) {
-    loading = Promise.all([import("./fr"), import("./fr/fr-glosses")]).then(
-      ([stories, glosses]) => {
-        loaded = {
-          levels: stories.FR_STORY_LEVELS,
-          glosses: glosses.frenchStoryGlosses,
-        };
-        return loaded;
-      }
-    );
+    // Downloaded from the website and kept on the phone (remoteStories.ts),
+    // no longer built into the app.
+    loading = loadRemoteStories<FrenchStoryLevel>("fr").then((data) => {
+      loaded = data;
+      return loaded;
+    });
     loading.catch(() => {
       loading = null;
     });

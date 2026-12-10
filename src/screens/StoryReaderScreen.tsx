@@ -54,12 +54,18 @@ export default function StoryReaderScreen({ route, navigation }: Props) {
   const courseConfig = storyCourse ? STORY_COURSES[storyCourse] : null;
   const courseStory = !!courseConfig;
   const [courseStories, setCourseStories] = useState<CourseStories | null>(() => courseConfig?.ifLoaded() ?? null);
+  const [courseFailed, setCourseFailed] = useState(false);
   useEffect(() => {
     if (!courseConfig || courseStories) return;
     let cancelled = false;
-    courseConfig.load().then((d) => {
-      if (!cancelled) setCourseStories(d);
-    });
+    courseConfig.load().then(
+      (d) => {
+        if (!cancelled) setCourseStories(d);
+      },
+      () => {
+        if (!cancelled) setCourseFailed(true);
+      }
+    );
     return () => {
       cancelled = true;
     };
@@ -359,7 +365,11 @@ export default function StoryReaderScreen({ route, navigation }: Props) {
   if (courseStory && !courseStories) {
     return (
       <View style={s.center}>
-        <ActivityIndicator />
+        {courseFailed ? (
+          <Text style={{ textAlign: "center", padding: 24 }}>The stories need an internet connection the first time they open. Connect and come back.</Text>
+        ) : (
+          <ActivityIndicator />
+        )}
       </View>
     );
   }
