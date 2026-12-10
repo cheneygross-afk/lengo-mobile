@@ -11,6 +11,7 @@ import type { AppStackParamList } from "@/navigation/types";
 import { useAuth, planCovers } from "@/lib/auth/AuthContext";
 import PlanLock from "@/components/PlanLock";
 import { speak, stopAllAudio, SPANISH_LANG } from "@/lib/speech";
+import { listeningAvailable, startListening, type Listening } from "@/lib/listen";
 import { readJSON, writeJSON } from "@/lib/storage/asyncStore";
 import { askLuz, isTalkLevel, MAX_LEARNER_CHARS, OPENERS, PARTNER_NAME, TALK_LEVELS, type TalkLevel, type TalkReply } from "@/lib/talk";
 import { card, colors, fonts } from "@/ui/theme";
@@ -37,6 +38,30 @@ function TalkChat({ navigation }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [voiceOn, setVoiceOn] = useState(true);
   const [shown, setShown] = useState<Set<number>>(new Set());
+  // Talking out loud (store builds with speech recognition): what's heard
+  // goes into the box, so the learner can check it before sending.
+  const [canListen] = useState(listeningAvailable);
+  const [listening, setListening] = useState(false);
+  const listenRef = useRef<Listening | null>(null);
+  useEffect(() => () => listenRef.current?.stop(), []);
+  async function toggleListening() {
+    if (listening) {
+      listenRef.current?.stop();
+      return;
+    }
+    stopAllAudio();
+    setError(null);
+    setListening(true);
+    listenRef.current = await startListening(
+      "es-MX",
+      (text) => setDraft(text.slice(0, MAX_LEARNER_CHARS)),
+      (err) => {
+        listenRef.current = null;
+        setListening(false);
+        if (err) setError(err);
+      }
+    );
+  }
   const scrollRef = useRef<ScrollView>(null);
 
   useLayoutEffect(() => {
@@ -224,13 +249,24 @@ function TalkChat({ navigation }: Props) {
         <TextInput
           value={draft}
           onChangeText={(t) => setDraft(t.slice(0, MAX_LEARNER_CHARS))}
-          placeholder="Escribe en español…"
+          placeholder={listening ? "Te escucho…" : canListen ? "Escribe o habla en español…" : "Escribe en español…"}
           placeholderTextColor={colors.inkMuted}
           style={s.input}
           multiline
           autoCorrect={false}
           autoCapitalize="sentences"
         />
+        {canListen && (
+          <Pressable
+            onPress={() => void toggleListening()}
+            disabled={busy}
+            style={[s.mic, listening && s.micOn]}
+            accessibilityRole="button"
+            accessibilityLabel={listening ? "Stop listening" : `Talk to ${PARTNER_NAME} out loud`}
+          >
+            <Text style={[s.micText, listening && s.micTextOn]}>{listening ? "■" : "🎤"}</Text>
+          </Pressable>
+        )}
         <Pressable onPress={() => void send()} disabled={busy || !draft.trim()} style={[s.send, (busy || !draft.trim()) && s.sendOff]} accessibilityRole="button">
           <Text style={s.sendText}>Send</Text>
         </Pressable>
@@ -276,4 +312,8 @@ const s = StyleSheet.create({
   send: { height: 46, borderRadius: 23, paddingHorizontal: 20, justifyContent: "center", backgroundColor: colors.saffron },
   sendOff: { opacity: 0.5 },
   sendText: { fontSize: 15, fontWeight: "700", color: colors.ink },
+  mic: { width: 46, height: 46, borderRadius: 23, justifyContent: "center", alignItems: "center", backgroundColor: colors.saffronSoft },
+  micOn: { backgroundColor: colors.foreground },
+  micText: { fontSize: 20 },
+  micTextOn: { color: "#fff", fontSize: 16 },
 });
