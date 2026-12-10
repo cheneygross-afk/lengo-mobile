@@ -4,6 +4,8 @@ import { IT_A1_S01_STORIES, IT_A1_S01_GLOSSES } from "./batches/it-a1-s01";
 import { IT_A1_S02_STORIES, IT_A1_S02_GLOSSES } from "./batches/it-a1-s02";
 import { IT_A1_S03_STORIES, IT_A1_S03_GLOSSES } from "./batches/it-a1-s03";
 import { IT_A1_S04_STORIES, IT_A1_S04_GLOSSES } from "./batches/it-a1-s04";
+import { IT_A1_S05_STORIES, IT_A1_S05_GLOSSES } from "./batches/it-a1-s05";
+import { IT_A1_S06_STORIES, IT_A1_S06_GLOSSES } from "./batches/it-a1-s06";
 
 // Italian course: IT-A1 stories. Conventions for every file in this folder
 // (checked by scripts/check-italian-stories.ts):
@@ -26,6 +28,8 @@ export const IT_A1_STORIES: Story[] = [
   ...IT_A1_S02_STORIES,
   ...IT_A1_S03_STORIES,
   ...IT_A1_S04_STORIES,
+  ...IT_A1_S05_STORIES,
+  ...IT_A1_S06_STORIES,
 ];
 
 export const IT_A1_STORY_GLOSSES: Record<string, StoryGloss[]> = {
@@ -33,4 +37,6 @@ export const IT_A1_STORY_GLOSSES: Record<string, StoryGloss[]> = {
   ...IT_A1_S02_GLOSSES,
   ...IT_A1_S03_GLOSSES,
   ...IT_A1_S04_GLOSSES,
+  ...IT_A1_S05_GLOSSES,
+  ...IT_A1_S06_GLOSSES,
 };

@@ -8,6 +8,10 @@ import { KO_C2_S05_STORIES, KO_C2_S05_GLOSSES } from "./batches/ko-c2-s05";
 import { KO_C2_S06_STORIES, KO_C2_S06_GLOSSES } from "./batches/ko-c2-s06";
 import { KO_C2_S07_STORIES, KO_C2_S07_GLOSSES } from "./batches/ko-c2-s07";
 import { KO_C2_S08_STORIES, KO_C2_S08_GLOSSES } from "./batches/ko-c2-s08";
+import { KO_C2_S09_STORIES, KO_C2_S09_GLOSSES } from "./batches/ko-c2-s09";
+import { KO_C2_S10_STORIES, KO_C2_S10_GLOSSES } from "./batches/ko-c2-s10";
+import { KO_C2_S11_STORIES, KO_C2_S11_GLOSSES } from "./batches/ko-c2-s11";
+import { KO_C2_S12_STORIES, KO_C2_S12_GLOSSES } from "./batches/ko-c2-s12";
 
 // Korean course: KO-C2 stories (conventions in ./ko-a1.ts).
 export const KO_C2_STORIES: Story[] = [
@@ -19,6 +23,10 @@ export const KO_C2_STORIES: Story[] = [
   ...KO_C2_S06_STORIES,
   ...KO_C2_S07_STORIES,
   ...KO_C2_S08_STORIES,
+  ...KO_C2_S09_STORIES,
+  ...KO_C2_S10_STORIES,
+  ...KO_C2_S11_STORIES,
+  ...KO_C2_S12_STORIES,
 ];
 
 export const KO_C2_STORY_GLOSSES: Record<string, StoryGloss[]> = {
@@ -30,4 +38,8 @@ export const KO_C2_STORY_GLOSSES: Record<string, StoryGloss[]> = {
   ...KO_C2_S06_GLOSSES,
   ...KO_C2_S07_GLOSSES,
   ...KO_C2_S08_GLOSSES,
+  ...KO_C2_S09_GLOSSES,
+  ...KO_C2_S10_GLOSSES,
+  ...KO_C2_S11_GLOSSES,
+  ...KO_C2_S12_GLOSSES,
 };

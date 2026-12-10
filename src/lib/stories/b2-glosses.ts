@@ -1,8 +1,10 @@
 // Synced from cheneygross-afk/lengo:src/lib/stories/b2-glosses.ts by scripts/sync-content.mjs -- edit it there, not here.
 import type { StoryGloss } from "./types";
+import { B2_ADDED_GLOSSES } from "./b2-added";
 
 // English glosses for the B2 stories, keyed by story slug. See glosses.ts.
 export const B2_STORY_GLOSSES: Record<string, StoryGloss[]> = {
+  ...B2_ADDED_GLOSSES,
   "chef-against-family-wishes": [
     { es: "el delantal", en: "apron", forms: ["delantal"] },
     { es: "dirigir", en: "to run", forms: ["dirigía"] },

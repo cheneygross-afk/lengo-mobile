@@ -1,8 +1,10 @@
 // Synced from cheneygross-afk/lengo:src/lib/stories/b1-glosses.ts by scripts/sync-content.mjs -- edit it there, not here.
 import type { StoryGloss } from "./types";
+import { B1_ADDED_GLOSSES } from "./b1-added";
 
 // English glosses for the B1 stories, keyed by story slug. See glosses.ts.
 export const B1_STORY_GLOSSES: Record<string, StoryGloss[]> = {
+  ...B1_ADDED_GLOSSES,
   "el-sendero-perdido": [
     { es: "el arroyo", en: "stream", forms: ["arroyo"] },
     { es: "la piedra", en: "stone", forms: ["piedra", "piedras"] },

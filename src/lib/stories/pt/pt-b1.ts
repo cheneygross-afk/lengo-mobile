@@ -8,6 +8,10 @@ import { PT_B1_S05_STORIES, PT_B1_S05_GLOSSES } from "./batches/pt-b1-s05";
 import { PT_B1_S06_STORIES, PT_B1_S06_GLOSSES } from "./batches/pt-b1-s06";
 import { PT_B1_S07_STORIES, PT_B1_S07_GLOSSES } from "./batches/pt-b1-s07";
 import { PT_B1_S08_STORIES, PT_B1_S08_GLOSSES } from "./batches/pt-b1-s08";
+import { PT_B1_S09_STORIES, PT_B1_S09_GLOSSES } from "./batches/pt-b1-s09";
+import { PT_B1_S10_STORIES, PT_B1_S10_GLOSSES } from "./batches/pt-b1-s10";
+import { PT_B1_S11_STORIES, PT_B1_S11_GLOSSES } from "./batches/pt-b1-s11";
+import { PT_B1_S12_STORIES, PT_B1_S12_GLOSSES } from "./batches/pt-b1-s12";
 
 // Brazilian Portuguese course: PT-B1 stories (conventions in ./pt-a1.ts).
 export const PT_B1_STORIES: Story[] = [
@@ -19,6 +23,10 @@ export const PT_B1_STORIES: Story[] = [
   ...PT_B1_S06_STORIES,
   ...PT_B1_S07_STORIES,
   ...PT_B1_S08_STORIES,
+  ...PT_B1_S09_STORIES,
+  ...PT_B1_S10_STORIES,
+  ...PT_B1_S11_STORIES,
+  ...PT_B1_S12_STORIES,
 ];
 
 export const PT_B1_STORY_GLOSSES: Record<string, StoryGloss[]> = {
@@ -30,4 +38,8 @@ export const PT_B1_STORY_GLOSSES: Record<string, StoryGloss[]> = {
   ...PT_B1_S06_GLOSSES,
   ...PT_B1_S07_GLOSSES,
   ...PT_B1_S08_GLOSSES,
+  ...PT_B1_S09_GLOSSES,
+  ...PT_B1_S10_GLOSSES,
+  ...PT_B1_S11_GLOSSES,
+  ...PT_B1_S12_GLOSSES,
 };

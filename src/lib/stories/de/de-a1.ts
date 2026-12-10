@@ -4,6 +4,8 @@ import { DE_A1_S01_STORIES } from "./batches/de-a1-s01";
 import { DE_A1_S02_STORIES } from "./batches/de-a1-s02";
 import { DE_A1_S03_STORIES } from "./batches/de-a1-s03";
 import { DE_A1_S04_STORIES } from "./batches/de-a1-s04";
+import { DE_A1_S05_STORIES } from "./batches/de-a1-s05";
+import { DE_A1_S06_STORIES } from "./batches/de-a1-s06";
 
 // German course: DE-A1 stories. Conventions for every file in this
 // folder (checked by scripts/check-german-stories.ts):
@@ -25,4 +27,6 @@ export const DE_A1_STORIES: Story[] = [
   ...DE_A1_S02_STORIES,
   ...DE_A1_S03_STORIES,
   ...DE_A1_S04_STORIES,
+  ...DE_A1_S05_STORIES,
+  ...DE_A1_S06_STORIES,
 ];

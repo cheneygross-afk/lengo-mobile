@@ -8,6 +8,10 @@ import { DE_C1_S05_STORIES } from "./batches/de-c1-s05";
 import { DE_C1_S06_STORIES } from "./batches/de-c1-s06";
 import { DE_C1_S07_STORIES } from "./batches/de-c1-s07";
 import { DE_C1_S08_STORIES } from "./batches/de-c1-s08";
+import { DE_C1_S09_STORIES } from "./batches/de-c1-s09";
+import { DE_C1_S10_STORIES } from "./batches/de-c1-s10";
+import { DE_C1_S11_STORIES } from "./batches/de-c1-s11";
+import { DE_C1_S12_STORIES } from "./batches/de-c1-s12";
 
 // German course: DE-C1 stories (see de-a1.ts for the conventions).
 export const DE_C1_STORIES: Story[] = [
@@ -19,4 +23,8 @@ export const DE_C1_STORIES: Story[] = [
   ...DE_C1_S06_STORIES,
   ...DE_C1_S07_STORIES,
   ...DE_C1_S08_STORIES,
+  ...DE_C1_S09_STORIES,
+  ...DE_C1_S10_STORIES,
+  ...DE_C1_S11_STORIES,
+  ...DE_C1_S12_STORIES,
 ];

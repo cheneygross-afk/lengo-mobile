@@ -1,5 +1,6 @@
 // Synced from cheneygross-afk/lengo:src/lib/stories/c1c2.ts by scripts/sync-content.mjs -- edit it there, not here.
 import type { Story } from "./types";
+import { C1C2_ADDED_STORIES } from "./c1c2-added";
 import { C1_BAND_STORIES } from "./c1-stories";
 import { C2_BAND_STORIES } from "./c2-stories";
 import { C1C2_NONFICTION } from "./nonfiction-c1c2";
@@ -1536,7 +1537,7 @@ const C1C2_SHARED: Story[] = [
 // The original stories above are shared by C1 and C2 (no band). Then the
 // stories written for C1, those written for C2, and the nonfiction texts
 // for each (see Story.band).
-export const C1C2_STORIES: Story[] = [...C1C2_SHARED, ...C1_BAND_STORIES, ...C2_BAND_STORIES, ...C1C2_NONFICTION];
+export const C1C2_STORIES: Story[] = [...C1C2_SHARED, ...C1_BAND_STORIES, ...C2_BAND_STORIES, ...C1C2_NONFICTION, ...C1C2_ADDED_STORIES];
 
 /** The C1/C2 texts for one of the two levels: the shared stories plus
  * those written for it. */

@@ -1,7 +1,8 @@
 // Synced from cheneygross-afk/lengo:src/lib/stories/zh-stories.ts by scripts/sync-content.mjs -- edit it there, not here.
 import type { ZhStory } from "./zh-types";
+import { ZH_MORE_STORIES } from "./zh-stories-more";
 
-// The Chinese course's graded readings, two per level, in reading order.
+// The Chinese course's first graded readings, two per level, in reading order.
 // Chinese is written with a space between words (the reader joins them
 // back up and makes each word tap-to-hear); `pinyin` has one entry per
 // word, in the same order, with "_" where a word's pinyin has a space.
@@ -10,7 +11,7 @@ import type { ZhStory } from "./zh-types";
 // (种 zhòng/zhǒng, 只 zhī/zhǐ, 地 dì/de, 得 dé/de) and for 一 and 不
 // tone changes. scripts/check-zh-stories.ts checks the alignment.
 
-export const ZH_STORIES: ZhStory[] = [
+const ZH_FIRST_STORIES: ZhStory[] = [
   {
     slug: "a1-wang-ming-saturday",
     level: "A1",
@@ -910,3 +911,7 @@ export const ZH_STORIES: ZhStory[] = [
     ],
   },
 ];
+
+// Every Chinese reading: the first twelve, then the later additions
+// (zh-stories-more.ts). The level pages filter this list by level.
+export const ZH_STORIES: ZhStory[] = [...ZH_FIRST_STORIES, ...ZH_MORE_STORIES];

@@ -4,6 +4,8 @@ import { KO_A1_S01_STORIES, KO_A1_S01_GLOSSES } from "./batches/ko-a1-s01";
 import { KO_A1_S02_STORIES, KO_A1_S02_GLOSSES } from "./batches/ko-a1-s02";
 import { KO_A1_S03_STORIES, KO_A1_S03_GLOSSES } from "./batches/ko-a1-s03";
 import { KO_A1_S04_STORIES, KO_A1_S04_GLOSSES } from "./batches/ko-a1-s04";
+import { KO_A1_S05_STORIES, KO_A1_S05_GLOSSES } from "./batches/ko-a1-s05";
+import { KO_A1_S06_STORIES, KO_A1_S06_GLOSSES } from "./batches/ko-a1-s06";
 
 // Korean course: KO-A1 stories. Conventions for every file in this folder
 // (checked by scripts/check-korean-stories.ts; writers' brief in
@@ -30,6 +32,8 @@ export const KO_A1_STORIES: Story[] = [
   ...KO_A1_S02_STORIES,
   ...KO_A1_S03_STORIES,
   ...KO_A1_S04_STORIES,
+  ...KO_A1_S05_STORIES,
+  ...KO_A1_S06_STORIES,
 ];
 
 export const KO_A1_STORY_GLOSSES: Record<string, StoryGloss[]> = {
@@ -37,4 +41,6 @@ export const KO_A1_STORY_GLOSSES: Record<string, StoryGloss[]> = {
   ...KO_A1_S02_GLOSSES,
   ...KO_A1_S03_GLOSSES,
   ...KO_A1_S04_GLOSSES,
+  ...KO_A1_S05_GLOSSES,
+  ...KO_A1_S06_GLOSSES,
 };

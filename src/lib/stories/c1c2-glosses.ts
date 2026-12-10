@@ -1,8 +1,10 @@
 // Synced from cheneygross-afk/lengo:src/lib/stories/c1c2-glosses.ts by scripts/sync-content.mjs -- edit it there, not here.
 import type { StoryGloss } from "./types";
+import { C1C2_ADDED_GLOSSES } from "./c1c2-added";
 
 // English glosses for the C1/C2 stories, keyed by story slug. See glosses.ts.
 export const C1C2_STORY_GLOSSES: Record<string, StoryGloss[]> = {
+  ...C1C2_ADDED_GLOSSES,
   "aging-pianist-last-concert": [
     { es: "la lentitud", en: "slowness", forms: ["lentitud"] },
     { es: "el meñique", en: "little finger", forms: ["meñique"] },

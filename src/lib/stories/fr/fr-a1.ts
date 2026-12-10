@@ -4,6 +4,8 @@ import { FR_A1_S01_STORIES } from "./batches/fr-a1-s01";
 import { FR_A1_S02_STORIES } from "./batches/fr-a1-s02";
 import { FR_A1_S03_STORIES } from "./batches/fr-a1-s03";
 import { FR_A1_S04_STORIES } from "./batches/fr-a1-s04";
+import { FR_A1_S05_STORIES } from "./batches/fr-a1-s05";
+import { FR_A1_S06_STORIES } from "./batches/fr-a1-s06";
 
 // French course: FR-A1 stories. Conventions for every file in this
 // folder (checked by scripts/check-french-stories.ts):
@@ -24,4 +26,6 @@ export const FR_A1_STORIES: Story[] = [
   ...FR_A1_S02_STORIES,
   ...FR_A1_S03_STORIES,
   ...FR_A1_S04_STORIES,
+  ...FR_A1_S05_STORIES,
+  ...FR_A1_S06_STORIES,
 ];

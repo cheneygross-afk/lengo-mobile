@@ -8,6 +8,10 @@ import { DE_B1_S05_GLOSSES } from "./batches/de-b1-s05";
 import { DE_B1_S06_GLOSSES } from "./batches/de-b1-s06";
 import { DE_B1_S07_GLOSSES } from "./batches/de-b1-s07";
 import { DE_B1_S08_GLOSSES } from "./batches/de-b1-s08";
+import { DE_B1_S09_GLOSSES } from "./batches/de-b1-s09";
+import { DE_B1_S10_GLOSSES } from "./batches/de-b1-s10";
+import { DE_B1_S11_GLOSSES } from "./batches/de-b1-s11";
+import { DE_B1_S12_GLOSSES } from "./batches/de-b1-s12";
 
 // Glosses for the DE-B1 stories, keyed by story slug (see de-a2-glosses.ts
 // for the shape).
@@ -20,4 +24,8 @@ export const DE_B1_STORY_GLOSSES: Record<string, StoryGloss[]> = {
   ...DE_B1_S06_GLOSSES,
   ...DE_B1_S07_GLOSSES,
   ...DE_B1_S08_GLOSSES,
+  ...DE_B1_S09_GLOSSES,
+  ...DE_B1_S10_GLOSSES,
+  ...DE_B1_S11_GLOSSES,
+  ...DE_B1_S12_GLOSSES,
 };

@@ -9,6 +9,8 @@
 //   node scripts/sync-content.mjs [--from ../lengo]   copy content in
 //   node scripts/sync-content.mjs --verify            check nothing was hand-edited
 //   --adopt   replace same-named app files that predate syncing (first run only)
+//   --only <dir>   sync just the files under <dir> (e.g. src/lib/stories) and
+//                  leave every other synced file as it is
 //
 // Every synced file gets a header line pointing back at its source, and
 // src/content-sync.json records the source commit plus a hash of each
@@ -199,7 +201,7 @@ function checkImports(rel, text, willExist) {
   return bad;
 }
 
-function sync(from, adopt) {
+function sync(from, adopt, only) {
   const src = path.resolve(from);
   if (!fs.existsSync(path.join(src, "src/lib/lessons"))) {
     console.error(`${src} doesn't look like a ${SOURCE_REPO} checkout (no src/lib/lessons).`);
@@ -239,8 +241,13 @@ function sync(from, adopt) {
     writes.set(rel, header(rel) + fs.readFileSync(path.join(src, rel), "utf8"));
   }
 
+  // --only: everything outside that folder stays exactly as it is here.
+  const kept = (rel) => only && !rel.startsWith(`${only}/`);
+  for (const rel of [...writes.keys()]) if (kept(rel)) writes.delete(rel);
+  for (const [rel, hash] of Object.entries(old.files)) if (kept(rel)) next[rel] = hash;
+
   const willExist = (rel) =>
-    writes.has(rel) || (fs.existsSync(path.join(ROOT, rel)) && !(rel in old.files));
+    writes.has(rel) || (fs.existsSync(path.join(ROOT, rel)) && (kept(rel) || !(rel in old.files)));
 
   const badImports = [];
   for (const [rel, text] of writes) {
@@ -265,7 +272,7 @@ function sync(from, adopt) {
     next[rel] = sha256(Buffer.from(text));
   }
   for (const rel of Object.keys(old.files)) {
-    if (!writes.has(rel) && fs.existsSync(path.join(ROOT, rel))) {
+    if (!kept(rel) && !writes.has(rel) && fs.existsSync(path.join(ROOT, rel))) {
       fs.rmSync(path.join(ROOT, rel));
       changed++;
       console.log(`removed ${rel} (gone from ${SOURCE_REPO})`);
@@ -283,5 +290,6 @@ const args = process.argv.slice(2);
 if (args.includes("--verify")) verify();
 else {
   const i = args.indexOf("--from");
-  sync(i >= 0 ? args[i + 1] : path.join(ROOT, "../lengo"), args.includes("--adopt"));
+  const o = args.indexOf("--only");
+  sync(i >= 0 ? args[i + 1] : path.join(ROOT, "../lengo"), args.includes("--adopt"), o >= 0 ? args[o + 1].replace(/\/+$/, "") : null);
 }
