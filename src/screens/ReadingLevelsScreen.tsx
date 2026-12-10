@@ -66,15 +66,21 @@ function SpanishReadingLevels({ navigation }: Props) {
 function CourseStoryLevels({ navigation, course }: Props & { course: StoryCourse }) {
   const config = STORY_COURSES[course];
   const [data, setData] = useState<CourseStories | null>(config.ifLoaded);
+  const [failed, setFailed] = useState(false);
   useLayoutEffect(() => {
     navigation.setOptions({ title: `${config.name} stories` });
   }, [navigation, config.name]);
   useEffect(() => {
     if (data) return;
     let cancelled = false;
-    config.load().then((d) => {
-      if (!cancelled) setData(d);
-    });
+    config.load().then(
+      (d) => {
+        if (!cancelled) setData(d);
+      },
+      () => {
+        if (!cancelled) setFailed(true);
+      }
+    );
     return () => {
       cancelled = true;
     };
@@ -83,7 +89,7 @@ function CourseStoryLevels({ navigation, course }: Props & { course: StoryCourse
   if (!data) {
     return (
       <View style={[styles.container, styles.loading]}>
-        <ActivityIndicator />
+        {failed ? <Text style={{ textAlign: "center", color: "#2A1513A6", fontSize: 15, lineHeight: 21, padding: 24 }}>The stories need an internet connection the first time they open. Connect and come back.</Text> : <ActivityIndicator />}
       </View>
     );
   }

@@ -36,12 +36,18 @@ function CourseStoriesList({ navigation, course, path }: Props & { course: Story
   const config = STORY_COURSES[course];
   const [data, setData] = useState<CourseStories | null>(config.ifLoaded);
   const [read, setRead] = useState<Record<string, number>>({});
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     let cancelled = false;
     if (!data)
-      config.load().then((d) => {
-        if (!cancelled) setData(d);
-      });
+      config.load().then(
+        (d) => {
+          if (!cancelled) setData(d);
+        },
+        () => {
+          if (!cancelled) setFailed(true);
+        }
+      );
     loadStoriesRead().then((r) => {
       if (!cancelled) setRead(r);
     });
@@ -53,7 +59,7 @@ function CourseStoriesList({ navigation, course, path }: Props & { course: Story
   if (!level) {
     return (
       <View style={[styles.container, styles.loading]}>
-        <ActivityIndicator />
+        {failed ? <Text style={{ textAlign: "center", color: "#2A1513A6", fontSize: 15, lineHeight: 21, padding: 24 }}>The stories need an internet connection the first time they open. Connect and come back.</Text> : <ActivityIndicator />}
       </View>
     );
   }

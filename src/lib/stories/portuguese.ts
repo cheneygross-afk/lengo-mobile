@@ -6,6 +6,7 @@
 // "pt-", so they never collide with another course's. They have no
 // whole-text translation: readers tap a word for its meaning.
 import type { Story, StoryGloss } from "./types";
+import { loadRemoteStories } from "./remoteStories";
 import type { PortugueseStoryLevel } from "./pt";
 
 export type PortugueseStories = {
@@ -18,15 +19,12 @@ let loaded: PortugueseStories | null = null;
 
 export function loadPortugueseStories(): Promise<PortugueseStories> {
   if (!loading) {
-    loading = Promise.all([import("./pt"), import("./pt/pt-glosses")]).then(
-      ([stories, glosses]) => {
-        loaded = {
-          levels: stories.PT_STORY_LEVELS,
-          glosses: glosses.portugueseStoryGlosses,
-        };
-        return loaded;
-      }
-    );
+    // Downloaded from the website and kept on the phone (remoteStories.ts),
+    // no longer built into the app.
+    loading = loadRemoteStories<PortugueseStoryLevel>("pt").then((data) => {
+      loaded = data;
+      return loaded;
+    });
     loading.catch(() => {
       loading = null;
     });
