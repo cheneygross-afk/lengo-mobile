@@ -8,7 +8,7 @@ import TranslateBar from "@/components/TranslateBar";
 import PhraseOfTheDay from "@/components/PhraseOfTheDay";
 import GlowBackground from "@/ui/GlowBackground";
 import FeatureTile, { TILE_COLORS } from "@/ui/FeatureTile";
-import { FlashcardPreview, LessonPreview, ReviewPreview, StoryPreview, VerbPreview, WritingPreview } from "@/ui/FeaturePreviews";
+import { FlashcardPreview, LessonPreview, ReviewPreview, StoryPreview, TalkPreview, VerbPreview, WritingPreview } from "@/ui/FeaturePreviews";
 import { loadAppSurvey } from "@/lib/appSurvey";
 import { Icon } from "@/ui/Icon";
 import { card, cardShadow, colors, fonts, wordmarkText } from "@/ui/theme";
@@ -491,6 +491,17 @@ export default function HomeScreen({ navigation }: Props) {
               <FeatureTile icon="lessons" bg={TILE_COLORS.red} preview={<LessonPreview lang={language} />} title="Lessons" body="Pinyin and tones, then lessons from HSK 1 to HSK 9." onPress={() => navigation.navigate("CourseLevels", { course: "zh" })} />
             ) : (
               <FeatureTile icon="lessons" bg={TILE_COLORS.red} preview={<LessonPreview lang={language} />} title="Lecciones" body="Inglés para hispanohablantes, de principiante a maestría." onPress={() => navigation.navigate("CourseLevels", { course: "en" })} />
+            )}
+
+            {/* Talk with Luz, the AI conversation partner (Spanish only;
+                plan-only, TalkScreen shows the lock otherwise). */}
+            {language === "es" && (
+              <FeatureTile icon="writing" bg={TILE_COLORS.deepSea} preview={<TalkPreview />}
+                kicker="New"
+                title="Talk with Luz"
+                body="Chat in Spanish any time. She fixes your mistakes as you go."
+                onPress={() => navigation.navigate("Talk")}
+              />
             )}
 
             <FeatureTile icon="flashcards" bg={TILE_COLORS.orange} preview={<FlashcardPreview lang={language} />}

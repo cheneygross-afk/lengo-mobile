@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { LEVEL_COLORS, colors, fonts } from "@/ui/theme";
 import { miniText as t } from "@/ui/FeatureTile";
 
@@ -110,6 +110,20 @@ export function WritingPreview() {
   );
 }
 
+const LUZ = require("../../assets/talk/luz-avatar.webp");
+
+export function TalkPreview() {
+  return (
+    <View style={{ gap: 5 }}>
+      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 5 }}>
+        <Image source={LUZ} style={{ width: 20, height: 20, borderRadius: 10 }} />
+        <Text style={[t.base, s.bubbleLuz]}>¿Qué tal tu día?</Text>
+      </View>
+      <Text style={[t.base, s.bubbleMe]}>¡Muy bien, gracias!</Text>
+    </View>
+  );
+}
+
 export function VerbPreview() {
   return (
     <View>
@@ -128,6 +142,8 @@ export function VerbPreview() {
 }
 
 const s = StyleSheet.create({
+  bubbleLuz: { flexShrink: 1, backgroundColor: colors.seaSoft, borderRadius: 10, borderBottomLeftRadius: 3, paddingHorizontal: 7, paddingVertical: 3, overflow: "hidden" },
+  bubbleMe: { alignSelf: "flex-end", backgroundColor: colors.saffronSoft, borderRadius: 10, borderBottomRightRadius: 3, paddingHorizontal: 7, paddingVertical: 3, overflow: "hidden" },
   dots: { flexDirection: "row", gap: 2, marginTop: 8 },
   dot: { flex: 1, height: 5, borderRadius: 3 },
   cardFront: { fontFamily: fonts.display, fontSize: 17, color: colors.foreground },
