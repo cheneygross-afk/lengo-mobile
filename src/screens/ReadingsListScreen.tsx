@@ -72,7 +72,7 @@ function CourseStoriesList({ navigation, course, path }: Props & { course: Story
         </View>
       }
       renderItem={({ item }) => (
-        <Pressable
+        <Pressable accessibilityRole="button"
           style={styles.row}
           onPress={() => navigation.navigate("StoryReader", { slug: item.slug, levelPath: `${course}/${level.path}` })}
         >
@@ -147,7 +147,7 @@ function SpanishReadingsList({ route, navigation }: Props) {
       )}
       renderItem={({ item }) =>
         item.kind === "story" ? (
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={styles.row}
             onPress={() => navigation.navigate("StoryReader", { slug: item.story.slug })}
           >
@@ -162,7 +162,7 @@ function SpanishReadingsList({ route, navigation }: Props) {
             ) : null}
           </Pressable>
         ) : (
-          <Pressable style={styles.row} onPress={() => Linking.openURL(item.reading.amazonUrl)}>
+          <Pressable accessibilityRole="button" style={styles.row} onPress={() => Linking.openURL(item.reading.amazonUrl)}>
             <Text style={styles.rowTitle}>{item.reading.title}</Text>
             <Text style={styles.rowAuthor}>{item.reading.author}</Text>
             <Text style={styles.rowSummary} numberOfLines={3}>

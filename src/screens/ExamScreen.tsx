@@ -99,7 +99,7 @@ function KoreanExamScreen({ navigation, route }: Props) {
         const questions = paperItems(paper).length;
         const points = scores[paper.id];
         return (
-          <Pressable
+          <Pressable accessibilityRole="button"
             key={paper.id}
             style={s.card}
             onPress={() => navigation.navigate("ExamPaper", { slug: exam.slug, paperId: paper.id, course: "ko" })}
@@ -202,7 +202,7 @@ function ItalianExamScreen({ navigation, route }: Props) {
         const questions = paperItems(paper).length;
         const points = scores[paper.id];
         return (
-          <Pressable
+          <Pressable accessibilityRole="button"
             key={paper.id}
             style={s.card}
             onPress={() => navigation.navigate("ExamPaper", { slug: exam.slug, paperId: paper.id, course: "it" })}
@@ -315,7 +315,7 @@ function PortugueseExamScreen({ navigation, route }: Props) {
       {exam.papers.map((paper, i) => {
         const points = scores[paper.id];
         return (
-          <Pressable
+          <Pressable accessibilityRole="button"
             key={paper.id}
             style={s.card}
             onPress={() => navigation.navigate("ExamPaper", { slug: exam.slug, paperId: paper.id, course: "pt" })}
@@ -421,7 +421,7 @@ function GermanExamScreen({ navigation, route }: Props) {
         const items = paperItems(paper).length;
         const points = scores[paper.id];
         return (
-          <Pressable
+          <Pressable accessibilityRole="button"
             key={paper.id}
             style={s.card}
             onPress={() => navigation.navigate("ExamPaper", { slug: exam.slug, paperId: paper.id, course: "de" })}
@@ -525,7 +525,7 @@ function FrenchExamScreen({ navigation, route }: Props) {
         const items = paperItems(paper).length;
         const points = scores[paper.id];
         return (
-          <Pressable
+          <Pressable accessibilityRole="button"
             key={paper.id}
             style={s.card}
             onPress={() => navigation.navigate("ExamPaper", { slug: exam.slug, paperId: paper.id, course: "fr" })}
@@ -607,7 +607,7 @@ function SpanishExamScreen({ navigation, route }: Props) {
         const items = paperItems(paper).length;
         const points = scores[paper.id];
         return (
-          <Pressable key={paper.id} style={s.card} onPress={() => navigation.navigate("ExamPaper", { slug: exam.slug, paperId: paper.id })}>
+          <Pressable accessibilityRole="button" key={paper.id} style={s.card} onPress={() => navigation.navigate("ExamPaper", { slug: exam.slug, paperId: paper.id })}>
             <Text style={s.overline}>
               PRUEBA {i + 1} · {KIND_LABEL[paper.kind].toUpperCase()} · GROUP {paper.group}
             </Text>

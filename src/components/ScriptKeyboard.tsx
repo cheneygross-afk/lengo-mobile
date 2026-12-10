@@ -175,11 +175,11 @@ function KanaKeys({ value, onChange }: { value: string; onChange: (v: string) =>
     <View style={s.board} accessibilityLabel="Kana keyboard">
       <View style={s.toolRow}>
         {KANA_PAGES.map((p, i) => (
-          <Pressable key={p.label} onPress={() => setPage(i)} style={[s.tool, page === i && s.toolOn]}>
+          <Pressable accessibilityRole="button" key={p.label} onPress={() => setPage(i)} style={[s.tool, page === i && s.toolOn]}>
             <Text style={[s.toolText, page === i && s.toolTextOn]}>{katakana ? toKatakana(p.label) : p.label}</Text>
           </Pressable>
         ))}
-        <Pressable onPress={() => setKatakana((k) => !k)} style={[s.tool, katakana && s.toolOn]}>
+        <Pressable accessibilityRole="button" onPress={() => setKatakana((k) => !k)} style={[s.tool, katakana && s.toolOn]}>
           <Text style={[s.toolText, katakana && s.toolTextOn]}>{katakana ? "カタカナ" : "ひらがな"}</Text>
         </Pressable>
       </View>

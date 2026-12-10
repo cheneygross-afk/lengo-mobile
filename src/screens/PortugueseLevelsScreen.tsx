@@ -89,7 +89,7 @@ export default function PortugueseLevelsScreen({ navigation }: Props) {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.subtitle}>Bite-sized, self-paced Brazilian Portuguese lessons organized by level, from your first Oi to the Mastery level.</Text>
       {next && (
-        <Pressable
+        <Pressable accessibilityRole="button"
           style={styles.continueCard}
           onPress={() => navigation.navigate("LessonRunner", { slug: next.lesson.slug, levelPath: next.levelPath })}
         >
@@ -107,7 +107,7 @@ export default function PortugueseLevelsScreen({ navigation }: Props) {
         {PORTUGUESE_LEVELS.map((level, i) => {
           const count = counts[level.key];
           return (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={level.key}
               style={[styles.card, { borderLeftColor: levelColor(i) }]}
               onPress={() => navigation.navigate("LessonList", { portugueseLevel: level.key })}

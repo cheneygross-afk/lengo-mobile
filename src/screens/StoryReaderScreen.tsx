@@ -491,7 +491,7 @@ export default function StoryReaderScreen({ route, navigation }: Props) {
               You got {correctCount} of {exercises.length} right.
             </Text>
             <StudyCreditNote result={credit} />
-            <Pressable
+            <Pressable accessibilityRole="button"
               style={s.nextButton}
               onPress={() =>
                 nextStory

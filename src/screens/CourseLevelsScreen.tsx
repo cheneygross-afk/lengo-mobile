@@ -129,7 +129,7 @@ export default function CourseLevelsScreen({ navigation, route }: Props) {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.subtitle}>{copy.subtitle}</Text>
       {next && (
-        <Pressable
+        <Pressable accessibilityRole="button"
           style={styles.continueCard}
           onPress={() => navigation.navigate("LessonRunner", { slug: next.lesson.slug, levelPath: next.levelPath })}
         >
@@ -147,7 +147,7 @@ export default function CourseLevelsScreen({ navigation, route }: Props) {
         {levels.map((level, i) => {
           const count = counts[level.key];
           return (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={level.key}
               style={[styles.card, { borderLeftColor: colorOf(i) }]}
               onPress={() => navigation.navigate("LessonList", { levelPath: level.levelPath })}

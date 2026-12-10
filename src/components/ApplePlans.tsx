@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert, Linking } 
 import { useAuth } from "@/lib/auth/AuthContext";
 import { courseName, type CourseId } from "@/lib/courses";
 import { APPLE_IAP, buy, loadPlans, restore, PRIVACY_URL, TERMS_URL, type ApplePlan } from "@/lib/applePurchases";
+import { trackEvent } from "@/lib/analytics";
 
 // Premium through Apple In-App Purchase (iOS): the course's plans with
 // Apple's price, a Subscribe button per plan, Restore purchases, and the
@@ -16,7 +17,8 @@ export default function ApplePlans({ course, dark = false }: { course: CourseId;
     if (!APPLE_IAP) return;
     let live = true;
     loadPlans(course)
-      .then((p) => live && setPlans(p))
+      // Yearly first: it's the better deal (app review 2026-12-10).
+      .then((p) => live && setPlans([...p].sort((a, b) => (a.period === b.period ? 0 : a.period === "year" ? -1 : 1))))
       .catch(() => live && setPlans([]));
     return () => {
       live = false;
@@ -29,8 +31,14 @@ export default function ApplePlans({ course, dark = false }: { course: CourseId;
   async function subscribe(plan: ApplePlan) {
     if (busy || !userId) return;
     setBusy(plan.productId);
+    trackEvent("purchase_started", { course, product: plan.productId });
     const result = await buy(plan.productId, userId);
     setBusy(null);
+    trackEvent(result.ok ? "purchase_done" : result.cancelled ? "purchase_cancelled" : "purchase_failed", {
+      course,
+      product: plan.productId,
+      message: result.ok || result.cancelled ? null : (result.message ?? "").slice(0, 200),
+    });
     if (result.ok) {
       await reloadAccess();
       Alert.alert("You're in", `Every ${courseName(course)} lesson and study tool is open.`);
@@ -56,6 +64,10 @@ export default function ApplePlans({ course, dark = false }: { course: CourseId;
   }
 
   const text = dark ? s.textDark : null;
+  // "Save N%" on the yearly plan, against twelve months of the monthly one.
+  const monthly = plans?.find((p) => p.period === "month")?.amount ?? null;
+  const yearly = plans?.find((p) => p.period === "year")?.amount ?? null;
+  const savePct = monthly && yearly ? Math.round((1 - yearly / (monthly * 12)) * 100) : 0;
   return (
     <View style={s.wrap}>
       {plans === null ? (
@@ -64,9 +76,9 @@ export default function ApplePlans({ course, dark = false }: { course: CourseId;
         <Text style={[s.fine, text]}>Subscriptions can't be loaded right now. Please try again later.</Text>
       ) : (
         plans.map((p) => (
-          <Pressable
+          <Pressable accessibilityRole="button"
             key={p.productId}
-            style={[s.btn, dark && s.btnDark, !!busy && s.btnDisabled]}
+            style={[s.btn, p.period === "month" && plans.length > 1 && s.btnSecond, dark && s.btnDark, !!busy && s.btnDisabled]}
             disabled={!!busy}
             onPress={() => subscribe(p)}
           >
@@ -74,6 +86,9 @@ export default function ApplePlans({ course, dark = false }: { course: CourseId;
               <ActivityIndicator color={dark ? "#8B0000" : "#fff"} />
             ) : (
               <>
+                {p.period === "year" && savePct >= 5 ? (
+                  <Text style={[s.badge, dark && s.badgeDark]}>Best value · save {savePct}%</Text>
+                ) : null}
                 <Text style={[s.btnText, dark && s.btnTextDark]}>
                   Subscribe for {p.price} a {p.period}
                 </Text>
@@ -85,7 +100,7 @@ export default function ApplePlans({ course, dark = false }: { course: CourseId;
           </Pressable>
         ))
       )}
-      <Pressable onPress={onRestore} disabled={!!busy} hitSlop={8}>
+      <Pressable accessibilityRole="button" onPress={onRestore} disabled={!!busy} hitSlop={8}>
         <Text style={[s.link, text]}>{busy === "restore" ? "Restoring…" : "Restore purchases"}</Text>
       </Pressable>
       <Text style={[s.fine, text]}>
@@ -93,11 +108,11 @@ export default function ApplePlans({ course, dark = false }: { course: CourseId;
         least 24 hours before the period ends. Manage or cancel it in your Apple ID settings.
       </Text>
       <View style={s.links}>
-        <Pressable onPress={() => Linking.openURL(TERMS_URL)} hitSlop={8}>
+        <Pressable accessibilityRole="button" onPress={() => Linking.openURL(TERMS_URL)} hitSlop={8}>
           <Text style={[s.link, text]}>Terms of Use</Text>
         </Pressable>
         <Text style={[s.fine, text]}> · </Text>
-        <Pressable onPress={() => Linking.openURL(PRIVACY_URL)} hitSlop={8}>
+        <Pressable accessibilityRole="button" onPress={() => Linking.openURL(PRIVACY_URL)} hitSlop={8}>
           <Text style={[s.link, text]}>Privacy Policy</Text>
         </Pressable>
       </View>
@@ -109,6 +124,10 @@ const s = StyleSheet.create({
   wrap: { width: "100%", maxWidth: 360, alignItems: "center", gap: 10 },
   btn: { width: "100%", backgroundColor: "#8B0000", borderRadius: 16, paddingVertical: 12, paddingHorizontal: 18, alignItems: "center" },
   btnDark: { backgroundColor: "#fff" },
+  // The monthly plan, when a yearly one sits above it: same size, lighter.
+  btnSecond: { backgroundColor: "#A33A2E" },
+  badge: { color: "#2A1513", backgroundColor: "#E9A23B", fontSize: 11, fontWeight: "700", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: "hidden", marginBottom: 4 },
+  badgeDark: { color: "#fff", backgroundColor: "#8B0000" },
   btnDisabled: { opacity: 0.6 },
   btnText: { color: "#fff", fontSize: 16, fontWeight: "700" },
   btnTextDark: { color: "#8B0000" },

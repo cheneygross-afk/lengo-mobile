@@ -155,7 +155,7 @@ export function KoreanRootsScreen({ navigation }: NativeStackScreenProps<AppStac
         {KO_ROOT_LEVELS.map((l) => {
           const roots = counts[l.level];
           return (
-            <Pressable key={l.level} style={s.card} onPress={() => navigation.navigate("KoreanRootsLevel", { level: l.level })}>
+            <Pressable accessibilityRole="button" key={l.level} style={s.card} onPress={() => navigation.navigate("KoreanRootsLevel", { level: l.level })}>
               <Text style={s.cardTitle}>
                 {l.name} roots
                 <Text style={s.small}>
@@ -241,7 +241,7 @@ export function KoreanRootsLevelScreen({ navigation, route }: NativeStackScreenP
       </Text>
       <View style={s.tabs}>
         {(["browse", "flashcards", "quiz"] as const).map((m) => (
-          <Pressable key={m} onPress={() => setMode(m)} style={[s.tab, mode === m && s.tabOn]}>
+          <Pressable accessibilityRole="button" key={m} onPress={() => setMode(m)} style={[s.tab, mode === m && s.tabOn]}>
             <Text style={[s.tabText, mode === m && s.tabTextOn]}>{m === "browse" ? "Browse" : m === "flashcards" ? "Flashcards" : "Quiz"}</Text>
           </Pressable>
         ))}
@@ -250,11 +250,11 @@ export function KoreanRootsLevelScreen({ navigation, route }: NativeStackScreenP
         <View style={{ marginBottom: 14 }}>
           <Text style={s.small}>Which roots?</Text>
           <View style={s.chips}>
-            <Pressable onPress={() => setSet(null)} style={[s.chip, set === null && s.chipOn]}>
+            <Pressable accessibilityRole="button" onPress={() => setSet(null)} style={[s.chip, set === null && s.chipOn]}>
               <Text style={[s.chipText, set === null && s.chipTextOn]}>All {entries.length}</Text>
             </Pressable>
             {Array.from({ length: sets }, (_, n) => (
-              <Pressable key={n} onPress={() => setSet(n)} style={[s.chip, set === n && s.chipOn]}>
+              <Pressable accessibilityRole="button" key={n} onPress={() => setSet(n)} style={[s.chip, set === n && s.chipOn]}>
                 <Text style={[s.chipText, set === n && s.chipTextOn]}>
                   {n * SET + 1}–{Math.min(entries.length, (n + 1) * SET)}
                 </Text>
@@ -267,7 +267,7 @@ export function KoreanRootsLevelScreen({ navigation, route }: NativeStackScreenP
       {mode === "flashcards" && <Flashcards key={`${set}`} pool={pool} onExit={() => setMode("browse")} />}
       {mode === "quiz" && <Quiz key={`${set}`} pool={pool} all={entries} onExit={() => setMode("browse")} />}
       {harder ? (
-        <Pressable onPress={() => navigation.replace("KoreanRootsLevel", { level: harder.level })} style={{ marginTop: 24 }}>
+        <Pressable accessibilityRole="button" onPress={() => navigation.replace("KoreanRootsLevel", { level: harder.level })} style={{ marginTop: 24 }}>
           <Text style={s.link}>{harder.name} roots →</Text>
         </Pressable>
       ) : null}
@@ -328,7 +328,7 @@ function Browse({ entries }: { entries: KoRoot[] }) {
       />
       <View style={s.grid}>
         {filtered.map((r) => (
-          <Pressable
+          <Pressable accessibilityRole="button"
             key={r.h}
             onPress={() => {
               setSelected(r);
@@ -361,7 +361,7 @@ function Flashcards({ pool, onExit }: { pool: KoRoot[]; onExit: () => void }) {
         <Text style={s.cardTitle}>All {pool.length} done</Text>
         <Text style={s.small}>The ones you weren&apos;t sure of came back until you knew them.</Text>
         <View style={s.chips}>
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={s.button}
             onPress={() => {
               setQueue(shuffle(pool));
@@ -371,7 +371,7 @@ function Flashcards({ pool, onExit }: { pool: KoRoot[]; onExit: () => void }) {
           >
             <Text style={s.buttonText}>Again</Text>
           </Pressable>
-          <Pressable style={s.buttonOutline} onPress={onExit}>
+          <Pressable accessibilityRole="button" style={s.buttonOutline} onPress={onExit}>
             <Text style={s.buttonOutlineText}>Done</Text>
           </Pressable>
         </View>
@@ -391,7 +391,7 @@ function Flashcards({ pool, onExit }: { pool: KoRoot[]; onExit: () => void }) {
         <Text style={s.small}>
           {known} of {pool.length} known
         </Text>
-        <Pressable onPress={onExit}>
+        <Pressable accessibilityRole="button" onPress={onExit}>
           <Text style={s.link}>Stop</Text>
         </Pressable>
       </View>
@@ -400,7 +400,7 @@ function Flashcards({ pool, onExit }: { pool: KoRoot[]; onExit: () => void }) {
         {!shown ? (
           <>
             <Text style={[s.small, { marginVertical: 12 }]}>Its reading, its meaning, and a word you know with it?</Text>
-            <Pressable style={s.button} onPress={() => setShown(true)}>
+            <Pressable accessibilityRole="button" style={s.button} onPress={() => setShown(true)}>
               <Text style={s.buttonText}>Show</Text>
             </Pressable>
           </>
@@ -417,10 +417,10 @@ function Flashcards({ pool, onExit }: { pool: KoRoot[]; onExit: () => void }) {
               ))}
             </Text>
             <View style={[s.chips, { marginTop: 16 }]}>
-              <Pressable style={[s.buttonOutline, { borderColor: "#d97706" }]} onPress={() => answer(false)}>
+              <Pressable accessibilityRole="button" style={[s.buttonOutline, { borderColor: "#d97706" }]} onPress={() => answer(false)}>
                 <Text style={[s.buttonOutlineText, { color: "#b45309" }]}>Not yet</Text>
               </Pressable>
-              <Pressable style={[s.buttonOutline, { borderColor: "#16a34a" }]} onPress={() => answer(true)}>
+              <Pressable accessibilityRole="button" style={[s.buttonOutline, { borderColor: "#16a34a" }]} onPress={() => answer(true)}>
                 <Text style={[s.buttonOutlineText, { color: "#15803d" }]}>Knew it</Text>
               </Pressable>
             </View>
@@ -481,17 +481,17 @@ function Quiz({ pool, all, onExit }: { pool: KoRoot[]; all: KoRoot[]; onExit: ()
         <Text style={s.cardTitle}>Quiz yourself on these {pool.length} roots</Text>
         <Text style={s.small}>{QUIZ_LENGTH} questions each time, in a random order.</Text>
         <View style={s.chips}>
-          <Pressable style={s.button} onPress={() => start("meaning")}>
+          <Pressable accessibilityRole="button" style={s.button} onPress={() => start("meaning")}>
             <Text style={s.buttonText}>Meanings</Text>
           </Pressable>
-          <Pressable style={s.buttonOutline} onPress={() => start("reading")}>
+          <Pressable accessibilityRole="button" style={s.buttonOutline} onPress={() => start("reading")}>
             <Text style={s.buttonOutlineText}>Readings</Text>
           </Pressable>
-          <Pressable style={s.buttonOutline} onPress={() => start("word")}>
+          <Pressable accessibilityRole="button" style={s.buttonOutline} onPress={() => start("word")}>
             <Text style={s.buttonOutlineText}>Roots in words</Text>
           </Pressable>
         </View>
-        <Pressable onPress={onExit}>
+        <Pressable accessibilityRole="button" onPress={onExit}>
           <Text style={s.link}>Back</Text>
         </Pressable>
       </View>
@@ -507,10 +507,10 @@ function Quiz({ pool, all, onExit }: { pool: KoRoot[]; all: KoRoot[]; onExit: ()
         </Text>
         <Text style={s.small}>{right === qs.length ? "Perfect!" : "Go again: the questions change every time."}</Text>
         <View style={s.chips}>
-          <Pressable style={s.button} onPress={() => start(kind)}>
+          <Pressable accessibilityRole="button" style={s.button} onPress={() => start(kind)}>
             <Text style={s.buttonText}>Again</Text>
           </Pressable>
-          <Pressable style={s.buttonOutline} onPress={() => setKind(null)}>
+          <Pressable accessibilityRole="button" style={s.buttonOutline} onPress={() => setKind(null)}>
             <Text style={s.buttonOutlineText}>Done</Text>
           </Pressable>
         </View>
@@ -527,7 +527,7 @@ function Quiz({ pool, all, onExit }: { pool: KoRoot[]; all: KoRoot[]; onExit: ()
         <Text style={s.small}>
           {i + 1} of {qs.length} · {right} right
         </Text>
-        <Pressable onPress={() => setKind(null)}>
+        <Pressable accessibilityRole="button" onPress={() => setKind(null)}>
           <Text style={s.link}>Exit quiz</Text>
         </Pressable>
       </View>
@@ -546,7 +546,7 @@ function Quiz({ pool, all, onExit }: { pool: KoRoot[]; all: KoRoot[]; onExit: ()
             const state = picked === null ? null : o === q.answer ? s.optRight : o === picked ? s.optWrong : s.optDim;
             const opt = q.kind === "word" ? all.find((r) => r.h === o) : undefined;
             return (
-              <Pressable
+              <Pressable accessibilityRole="button"
                 key={o}
                 disabled={picked !== null}
                 onPress={() => {
@@ -580,7 +580,7 @@ function Quiz({ pool, all, onExit }: { pool: KoRoot[]; all: KoRoot[]; onExit: ()
                 </Text>
               ))}
             </Text>
-            <Pressable
+            <Pressable accessibilityRole="button"
               style={s.button}
               onPress={() => {
                 setI((n) => n + 1);

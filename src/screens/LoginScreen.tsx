@@ -88,7 +88,7 @@ export default function LoginScreen({ navigation }: Props) {
           />
           {error ? <Text style={styles.error}>{error}</Text> : null}
           {resetNote ? <Text style={styles.note}>{resetNote}</Text> : null}
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={({ pressed }) => [
               styles.button,
               pressed && styles.buttonPressed,
@@ -108,7 +108,7 @@ export default function LoginScreen({ navigation }: Props) {
         <Pressable onPress={() => void forgotPassword()} hitSlop={8} disabled={resetting} accessibilityRole="button">
           <Text style={styles.forgot}>{resetting ? "Sending…" : "Forgot password?"}</Text>
         </Pressable>
-        <Pressable onPress={() => navigation.navigate("Signup")} hitSlop={8}>
+        <Pressable accessibilityRole="button" onPress={() => navigation.navigate("Signup")} hitSlop={8}>
           <Text style={styles.footer}>Don't have an account? Sign up</Text>
         </Pressable>
       </ScrollView>

@@ -131,15 +131,15 @@ export default function NotesScreen({ navigation, route }: Props) {
                       </Pressable>
                       {confirming === key ? (
                         <View style={{ flexDirection: "row", gap: 14 }}>
-                          <Pressable hitSlop={8} onPress={() => remove(n)}>
+                          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => remove(n)}>
                             <Text style={s.deleteNow}>Delete</Text>
                           </Pressable>
-                          <Pressable hitSlop={8} onPress={() => setConfirming(null)}>
+                          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setConfirming(null)}>
                             <Text style={s.keep}>Keep</Text>
                           </Pressable>
                         </View>
                       ) : (
-                        <Pressable hitSlop={8} onPress={() => setConfirming(key)}>
+                        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setConfirming(key)}>
                           <Text style={s.keep}>Delete</Text>
                         </Pressable>
                       )}

@@ -11,6 +11,7 @@
 // on first open).
 import * as Notifications from "expo-notifications";
 import { readJSON, writeJSON } from "./storage/asyncStore";
+import { trackEvent } from "./analytics";
 
 const IDS_KEY = "deepend-study-reminder-ids";
 const ASKED_KEY = "deepend-study-reminder-asked";
@@ -56,7 +57,8 @@ export async function askForStudyReminders(): Promise<void> {
       return;
     }
     await writeJSON(ASKED_KEY, true);
-    await Notifications.requestPermissionsAsync();
+    const answer = await Notifications.requestPermissionsAsync();
+    trackEvent("reminders_permission", { granted: answer.granted });
     await queueStudyReminders();
   } catch {
     // best-effort
@@ -86,5 +88,16 @@ export async function queueStudyReminders(): Promise<void> {
     await writeJSON(IDS_KEY, ids);
   } catch {
     // best-effort
+  }
+}
+
+/** Logs a tap on a study reminder ("reminder_opened"), once per app run. */
+export function trackReminderTaps(): void {
+  try {
+    Notifications.addNotificationResponseReceivedListener((r) => {
+      trackEvent("reminder_opened", { title: r.notification.request.content.title ?? null });
+    });
+  } catch {
+    // no native module (an older build)
   }
 }

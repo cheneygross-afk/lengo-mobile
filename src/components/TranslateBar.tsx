@@ -242,13 +242,13 @@ export default function TranslateBar({ language }: { language: "es" | "ja" | "fr
 
   return (
     <View style={[s.wrap, { bottom: keyboardLift }]}>
-      {focused && <Pressable style={[s.backdrop, { height: windowHeight }]} onPress={close} />}
+      {focused && <Pressable accessibilityRole="button" style={[s.backdrop, { height: windowHeight }]} onPress={close} />}
 
       {panelVisible && (
         <View style={s.panel}>
           <View style={s.panelHeader}>
             <Text style={s.panelHeading}>{directionHeading(direction)}</Text>
-            <Pressable style={s.panelCloseBtn} onPress={close} hitSlop={8}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Close" style={s.panelCloseBtn} onPress={close} hitSlop={8}>
               <Text style={s.panelClose}>✕</Text>
             </Pressable>
           </View>
@@ -276,7 +276,7 @@ export default function TranslateBar({ language }: { language: "es" | "ja" | "fr
                             </Text>
                           )}
                         </View>
-                        <Pressable
+                        <Pressable accessibilityRole="button"
                           style={[s.saveBtn, saved && s.saveBtnSaved]}
                           disabled={saved}
                           onPress={() => saveSenseToFlashcards(sense, i)}
@@ -330,7 +330,7 @@ export default function TranslateBar({ language }: { language: "es" | "ja" | "fr
           style={s.input}
         />
         {query.trim().length > 0 && (
-          <Pressable style={s.swapBtn} onPress={swap} hitSlop={8}>
+          <Pressable accessibilityRole="button" style={s.swapBtn} onPress={swap} hitSlop={8}>
             <Text style={s.swapBtnText}>⇄</Text>
           </Pressable>
         )}

@@ -1014,7 +1014,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
         pad={notepad}
       />
       <View style={s.topbar}>
-        <Pressable hitSlop={12} onPress={handleExit}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Leave the lesson" hitSlop={12} onPress={handleExit}>
           <Text style={s.closeBtn}>✕</Text>
         </Pressable>
         <View style={s.progressTrack}>
@@ -1071,7 +1071,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
             {choosingTopic && (
               <View style={s.topicChoices}>
                 {newTopics.map((t) => (
-                  <Pressable
+                  <Pressable accessibilityRole="button"
                     key={t}
                     onPress={() => {
                       setTopic(t);
@@ -1116,7 +1116,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
               </Text>
             ) : null}
             {audioSkip ? (
-              <Pressable hitSlop={10} onPress={() => setAudioReady(true)}>
+              <Pressable accessibilityRole="button" hitSlop={10} onPress={() => setAudioReady(true)}>
                 <Text style={s.audioSkip}>Start now</Text>
               </Pressable>
             ) : null}
@@ -1238,7 +1238,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
               </View>
             ) : null}
             {!currentStep.extra && (
-            <Pressable
+            <Pressable accessibilityRole="button"
               style={s.flagBtn}
               hitSlop={8}
               disabled={flaggedIds.has(currentStep.id)}
@@ -1268,7 +1268,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
           <View style={s.choiceCard}>
             <Text style={s.choiceTitle}>Save your progress</Text>
             <Text style={s.choiceBody}>Create your free account to keep this lesson and go on to the next one.</Text>
-            <Pressable style={[s.choicePrimary, { backgroundColor: accent }]} onPress={() => navigation.navigate("Signup" as never)}>
+            <Pressable accessibilityRole="button" style={[s.choicePrimary, { backgroundColor: accent }]} onPress={() => navigation.navigate("Signup" as never)}>
               <Text style={s.choicePrimaryText}>Create my free account →</Text>
             </Pressable>
           </View>
@@ -1384,7 +1384,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
             )}
           </View>
           <TapText text={feedback.explanation} lang={lang} style={s.feedbackBody} />
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={[s.bigBtn, { backgroundColor: feedback.correct ? "#16a34a" : "#dc2626" }]}
             onPress={goNext}
           >
@@ -1570,7 +1570,7 @@ function TeachStep({
         </View>
         );
       })}
-      <Pressable style={s.bigBtn} onPress={onContinue}>
+      <Pressable accessibilityRole="button" style={s.bigBtn} onPress={onContinue}>
         <Text style={s.bigBtnText}>{nextIsQuestion ? "Check yourself" : "Continue"}</Text>
       </Pressable>
     </View>
@@ -1622,7 +1622,7 @@ function ReteachStep({ section, lang, accent, onContinue }: { section: LessonSec
           {ex.en ? <Text style={s.buildNote}>{ex.en}</Text> : null}
         </View>
       ))}
-      <Pressable style={s.bigBtn} onPress={onContinue}>
+      <Pressable accessibilityRole="button" style={s.bigBtn} onPress={onContinue}>
         <Text style={s.bigBtnText}>Try again</Text>
       </Pressable>
     </View>
@@ -1713,34 +1713,34 @@ function CompleteStep({
         <>
           {nextSteps}
           <View style={s.secondaryRow}>
-            <Pressable style={s.secondaryBtn} onPress={onRedo}>
+            <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={onRedo}>
               <Text style={s.secondaryBtnText}>↻ Redo lesson</Text>
             </Pressable>
-            <Pressable style={s.secondaryBtn} onPress={onAddToReview} disabled={addedToReview}>
+            <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={onAddToReview} disabled={addedToReview}>
               <Text style={s.secondaryBtnText}>{addedToReview ? "✓ Added to review" : "+ Add to review"}</Text>
             </Pressable>
           </View>
 
-          <Pressable style={[s.bigBtn, s.completeBtn]} disabled={finishing} onPress={onDone}>
+          <Pressable accessibilityRole="button" style={[s.bigBtn, s.completeBtn]} disabled={finishing} onPress={onDone}>
             <Text style={s.bigBtnText}>{finishing ? "Saving…" : "Back to lessons"}</Text>
           </Pressable>
         </>
       ) : (
         <>
-          <Pressable style={[s.bigBtn, s.completeBtn]} disabled={finishing} onPress={onRedo}>
+          <Pressable accessibilityRole="button" style={[s.bigBtn, s.completeBtn]} disabled={finishing} onPress={onRedo}>
             <Text style={s.bigBtnText}>↻ Try again</Text>
           </Pressable>
           <View style={[s.secondaryRow, s.retryRow]}>
             {nextLessonTitle ? (
-              <Pressable style={s.secondaryBtn} disabled={finishing} onPress={onNextLesson}>
+              <Pressable accessibilityRole="button" style={s.secondaryBtn} disabled={finishing} onPress={onNextLesson}>
                 <Text style={s.secondaryBtnText}>Continue to next lesson</Text>
               </Pressable>
             ) : null}
-            <Pressable style={s.secondaryBtn} disabled={finishing} onPress={onDone}>
+            <Pressable accessibilityRole="button" style={s.secondaryBtn} disabled={finishing} onPress={onDone}>
               <Text style={s.secondaryBtnText}>Back to lessons</Text>
             </Pressable>
           </View>
-          <Pressable onPress={onAddToReview} disabled={addedToReview} hitSlop={8}>
+          <Pressable accessibilityRole="button" onPress={onAddToReview} disabled={addedToReview} hitSlop={8}>
             <Text style={s.retryLink}>{addedToReview ? "✓ Added to review" : "+ Add to review"}</Text>
           </Pressable>
         </>
@@ -1782,11 +1782,11 @@ function PracticeChoice({
           : "That's all the practice this lesson has. On to the next one!"}
       </Text>
       {moreCount > 0 && (
-        <Pressable style={[s.choiceSecondary, { borderColor: accent }]} onPress={onKeepPracticing}>
+        <Pressable accessibilityRole="button" style={[s.choiceSecondary, { borderColor: accent }]} onPress={onKeepPracticing}>
           <Text style={[s.choiceSecondaryText, { color: accent }]}>🔁 Keep practicing ({moreCount} more)</Text>
         </Pressable>
       )}
-      <Pressable style={[s.choicePrimary, { backgroundColor: accent }]} onPress={onMoveOn}>
+      <Pressable accessibilityRole="button" style={[s.choicePrimary, { backgroundColor: accent }]} onPress={onMoveOn}>
         <Text style={s.choicePrimaryText}>I&apos;m ready to move on →</Text>
       </Pressable>
     </View>

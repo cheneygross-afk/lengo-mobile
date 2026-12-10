@@ -20,7 +20,7 @@ export default function LevelDownload({ failed, onRetry }: { failed: boolean; on
       <Text style={styles.note}>
         A level downloads the first time you open it. Check your connection and try again; after that it works offline.
       </Text>
-      <Pressable style={({ pressed }) => [styles.button, pressed && styles.pressed]} onPress={onRetry}>
+      <Pressable accessibilityRole="button" style={({ pressed }) => [styles.button, pressed && styles.pressed]} onPress={onRetry}>
         <Text style={styles.buttonText}>Try again</Text>
       </Pressable>
     </View>

@@ -34,11 +34,11 @@ const WRITING_FEEDBACK_API_URL = "https://deependspanish.com/api/writing-feedbac
 export function ListenButtons({ text, lang, slow = false }: { text: string; lang: SpeechLang; slow?: boolean }) {
   return (
     <View style={s.row}>
-      <Pressable style={s.secondaryBtn} onPress={() => speak(text, lang)}>
+      <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => speak(text, lang)}>
         <Text style={s.secondaryBtnText}>🔊 Play</Text>
       </Pressable>
       {slow && (
-        <Pressable style={s.secondaryBtn} onPress={() => speak(text, lang, SLOW_RATE)}>
+        <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => speak(text, lang, SLOW_RATE)}>
           <Text style={s.secondaryBtnText}>🐢 Slow</Text>
         </Pressable>
       )}
@@ -74,7 +74,7 @@ export function ListenChoose({
           const opt = exercise.options[i];
           const isSelected = selected === i;
           return (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={i}
               disabled={checked}
               onPress={() => {
@@ -282,7 +282,7 @@ export function Speak({
       ) : (
         <View>
           <Text style={s.muted}>Say your answer out loud and record it, then compare it with the model.</Text>
-          <Pressable style={s.linkButton} onPress={() => setShown(true)}>
+          <Pressable accessibilityRole="button" style={s.linkButton} onPress={() => setShown(true)}>
             <Text style={s.linkButtonText}>Show the answer</Text>
           </Pressable>
         </View>
@@ -291,12 +291,12 @@ export function Speak({
       {exercise.tip && reveal && <TapText text={`Tip: ${exercise.tip}`} lang={lang} style={s.tip} />}
       <View style={s.row}>
         {reveal && (
-          <Pressable style={s.secondaryBtn} onPress={() => speak(exercise.text, lang)}>
+          <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => speak(exercise.text, lang)}>
             <Text style={s.secondaryBtnText}>🔊 Listen</Text>
           </Pressable>
         )}
         {!checked && mic !== "unavailable" && (
-          <Pressable
+          <Pressable accessibilityRole="button"
             disabled={mic === "starting"}
             style={[s.recordBtn, mic === "recording" && s.recordBtnActive]}
             onPress={() => (mic === "recording" ? void stopRecording() : void startRecording())}
@@ -309,10 +309,10 @@ export function Speak({
       </View>
       {recordingUri && mic !== "recording" && (
         <View style={s.row}>
-          <Pressable style={s.secondaryBtn} onPress={playMine}>
+          <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={playMine}>
             <Text style={s.secondaryBtnText}>▶ Play mine</Text>
           </Pressable>
-          <Pressable style={s.secondaryBtn} onPress={() => speak(exercise.text, lang)}>
+          <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => speak(exercise.text, lang)}>
             <Text style={s.secondaryBtnText}>▶ Play model</Text>
           </Pressable>
         </View>
@@ -335,10 +335,10 @@ export function Speak({
             Be honest: this is your own check, and it only helps you.
           </Text>
           <View style={s.row}>
-            <Pressable style={[s.primaryBtn, s.flex]} onPress={() => submit(true, undefined, "Nice work!")}>
+            <Pressable accessibilityRole="button" style={[s.primaryBtn, s.flex]} onPress={() => submit(true, undefined, "Nice work!")}>
               <Text style={s.primaryBtnText}>{respond ? "I got it" : "I sounded close"}</Text>
             </Pressable>
-            <Pressable style={[s.secondaryBtn, s.flex]} onPress={() => submit(false, undefined, "Keep practising.")}>
+            <Pressable accessibilityRole="button" style={[s.secondaryBtn, s.flex]} onPress={() => submit(false, undefined, "Keep practising.")}>
               <Text style={[s.secondaryBtnText, { textAlign: "center" }]}>Needs work</Text>
             </Pressable>
           </View>
@@ -346,7 +346,7 @@ export function Speak({
       )}
       {!checked && (
         // Not graded: left out of the score, so skipping never costs a pass.
-        <Pressable style={s.linkButton} onPress={() => submit(true, undefined, "Skipped -- not graded.", true)}>
+        <Pressable accessibilityRole="button" style={s.linkButton} onPress={() => submit(true, undefined, "Skipped -- not graded.", true)}>
           <Text style={s.linkButtonText}>Skip</Text>
         </Pressable>
       )}
@@ -465,7 +465,7 @@ export function Write({
         <View style={s.panel}>
           <Text style={s.muted}>Check your text yourself against this list:</Text>
           {exercise.rubric.map((r, i) => (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={i}
               style={s.checkRow}
               onPress={() =>
@@ -533,7 +533,7 @@ export function FeedbackView({ feedback, lang, green = false }: { feedback: Writ
 
 function PrimaryButton({ label, disabled, onPress }: { label: string; disabled: boolean; onPress: () => void }) {
   return (
-    <Pressable disabled={disabled} onPress={onPress} style={[s.submit, disabled && s.submitDisabled]}>
+    <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[s.submit, disabled && s.submitDisabled]}>
       <Text style={s.primaryBtnText}>{label}</Text>
     </Pressable>
   );

@@ -69,7 +69,7 @@ export default function PhraseOfTheDay({ course, showEarlier = false, onMore }: 
         <View style={s.headRow}>
           <Text style={s.label}>Phrase of the day{dialect && !picking ? ` · ${dialect.name}` : ""}</Text>
           {dialect && (
-            <Pressable onPress={() => setPicking(!picking)} hitSlop={8}>
+            <Pressable accessibilityRole="button" onPress={() => setPicking(!picking)} hitSlop={8}>
               <Text style={s.link}>{picking ? "Cancel" : "Change dialect"}</Text>
             </Pressable>
           )}
@@ -99,7 +99,7 @@ export default function PhraseOfTheDay({ course, showEarlier = false, onMore }: 
           <>
             <View style={s.phraseRow}>
               <Speaker onPress={() => say(course, dialect, phrase)} />
-              <Pressable style={s.flex} onPress={() => say(course, dialect, phrase)}>
+              <Pressable accessibilityRole="button" style={s.flex} onPress={() => say(course, dialect, phrase)}>
                 <Text style={s.phrase}>{phrase.text}</Text>
                 {phrase.reading && <Text style={s.reading}>{phrase.reading}</Text>}
                 <Text style={s.meaning}>{phrase.meaning}</Text>
@@ -109,7 +109,7 @@ export default function PhraseOfTheDay({ course, showEarlier = false, onMore }: 
             <View style={s.actions}>
               <FlashcardStarButton key={phrase.text} card={starCard(course, dialect, phrase)} />
               {onMore && (
-                <Pressable onPress={onMore} hitSlop={8} style={s.more}>
+                <Pressable accessibilityRole="button" onPress={onMore} hitSlop={8} style={s.more}>
                   <Text style={s.link}>Earlier phrases</Text>
                 </Pressable>
               )}

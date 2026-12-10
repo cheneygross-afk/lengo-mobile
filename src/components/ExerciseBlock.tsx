@@ -172,7 +172,7 @@ export default function ExerciseBlock({
         <View style={s.listenRow}>
           <Text style={s.listenLabel}>🎧 Listen first</Text>
           <ListenButtons text={listenAudio} lang={lang} />
-          <Pressable style={s.linkButton} onPress={() => setRevealed(true)}>
+          <Pressable accessibilityRole="button" style={s.linkButton} onPress={() => setRevealed(true)}>
             <Text style={s.linkButtonText}>Show text</Text>
           </Pressable>
         </View>
@@ -272,7 +272,7 @@ function MultipleChoice({
           const isSelected = selected === i;
           const showState = checked && isSelected;
           return (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={i}
               disabled={checked}
               onPress={() => {
@@ -336,7 +336,7 @@ function MultiSelect({
           const isSelected = selected.has(i);
           const shouldBeSelected = exercise.correctIndexes.includes(i);
           return (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={i}
               disabled={checked}
               onPress={() => {
@@ -597,7 +597,7 @@ function WordOrder({
         {shuffled.map((w, i) => {
           const isUsed = used.includes(i);
           return (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={i}
               disabled={checked || isUsed}
               onPress={() => {
@@ -612,7 +612,7 @@ function WordOrder({
         })}
       </View>
       {built.length > 0 && !checked && (
-        <Pressable style={s.linkButton} onPress={() => setUsed([])}>
+        <Pressable accessibilityRole="button" style={s.linkButton} onPress={() => setUsed([])}>
           <Text style={s.linkButtonText}>Clear</Text>
         </Pressable>
       )}
@@ -669,7 +669,7 @@ function Matching({
             const isCorrect = checked && chosen !== undefined && rightsFor(pair.left).includes(chosen);
             const isWrong = checked && chosen !== undefined && !isCorrect;
             return (
-              <Pressable
+              <Pressable accessibilityRole="button"
                 key={i}
                 disabled={checked}
                 onPress={() => setActiveLeft(i)}
@@ -712,7 +712,7 @@ function Matching({
         </View>
         <View style={s.matchingCol}>
           {rightShuffled.map((right, i) => (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={i}
               disabled={checked || usedTiles.has(i)}
               onPress={() => {
@@ -752,7 +752,7 @@ function matchingAllCorrect(pairs: { left: string; right: string }[], chosen: (s
 
 function SubmitButton({ disabled, onPress, label }: { disabled: boolean; onPress: () => void; label?: string }) {
   return (
-    <Pressable disabled={disabled} onPress={onPress} style={[s.submit, disabled && s.submitDisabled]}>
+    <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[s.submit, disabled && s.submitDisabled]}>
       <Text style={s.submitText}>{label ?? "Check"}</Text>
     </Pressable>
   );

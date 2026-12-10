@@ -163,13 +163,13 @@ export default function ItalianPlacementTestScreen({ navigation }: Props) {
               ? "You passed every level, up to Mastery. Those lessons (Dante, Petrarca and Boccaccio, dialects, legal, medical and financial Italian, irony, slang and fine shades of meaning) are there to polish the details."
               : "That's the first level where gaps started showing up. Each level builds on the one before it, so starting there is what closes those gaps."}
           </Text>
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={s.bigBtn}
             onPress={() => navigation.navigate("LessonList", { italianLevel: LEVEL_KEY[result.recommendedLevel] })}
           >
             <Text style={s.bigBtnText}>Start at {LEVEL_NAME[result.recommendedLevel]}</Text>
           </Pressable>
-          <Pressable style={s.secondaryBtn} onPress={() => navigation.navigate("ItalianLevels")}>
+          <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => navigation.navigate("ItalianLevels")}>
             <Text style={s.secondaryBtnText}>See all levels</Text>
           </Pressable>
         </View>
@@ -193,7 +193,7 @@ export default function ItalianPlacementTestScreen({ navigation }: Props) {
             {missed.map((question) => (
               <View key={question.id} style={s.missed}>
                 <TapText text={itPlacementQuestionText(question)} lang={ITALIAN_LANG} style={s.missedQuestion} />
-                <Pressable
+                <Pressable accessibilityRole="button"
                   onPress={() =>
                     lessonSlugs?.has(question.relatedLessonSlug)
                       ? navigation.navigate("LessonRunner", {
@@ -211,7 +211,7 @@ export default function ItalianPlacementTestScreen({ navigation }: Props) {
           </>
         )}
 
-        <Pressable onPress={retake} hitSlop={8} style={{ marginTop: 18 }}>
+        <Pressable accessibilityRole="button" onPress={retake} hitSlop={8} style={{ marginTop: 18 }}>
           <Text style={s.retake}>← Retake the test</Text>
         </Pressable>
       </ScrollView>
@@ -243,12 +243,12 @@ export default function ItalianPlacementTestScreen({ navigation }: Props) {
         <Text style={s.progress}>Your progress is saved as you go, so you can stop and come back later.</Text>
         {saved && savedCount > 0 ? (
           <>
-            <Pressable style={s.bigBtn} onPress={() => begin(saved)}>
+            <Pressable accessibilityRole="button" style={s.bigBtn} onPress={() => begin(saved)}>
               <Text style={s.bigBtnText}>
                 Resume: question {savedCount + 1} of {IT_PLACEMENT_TOTAL}
               </Text>
             </Pressable>
-            <Pressable
+            <Pressable accessibilityRole="button"
               style={s.secondaryBtn}
               onPress={() => {
                 saveProgress(null);
@@ -260,7 +260,7 @@ export default function ItalianPlacementTestScreen({ navigation }: Props) {
             </Pressable>
           </>
         ) : (
-          <Pressable style={s.bigBtn} onPress={() => begin({})}>
+          <Pressable accessibilityRole="button" style={s.bigBtn} onPress={() => begin({})}>
             <Text style={s.bigBtnText}>Start the test</Text>
           </Pressable>
         )}
@@ -299,11 +299,11 @@ export default function ItalianPlacementTestScreen({ navigation }: Props) {
       </View>
 
       {answeredNow ? (
-        <Pressable style={s.bigBtn} onPress={goNext}>
+        <Pressable accessibilityRole="button" style={s.bigBtn} onPress={goNext}>
           <Text style={s.bigBtnText}>{nextItPlacementQuestion(answers) ? "Next question" : "See my results"}</Text>
         </Pressable>
       ) : (
-        <Pressable
+        <Pressable accessibilityRole="button"
           hitSlop={8}
           onPress={() => {
             const next = answer(question.id, false);

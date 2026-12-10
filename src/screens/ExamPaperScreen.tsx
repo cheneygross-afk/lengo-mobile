@@ -152,12 +152,12 @@ function Runner({ exam, paper, onRestart, onBack }: { exam: Exam; paper: ExamPap
         ) : timerEnds !== null ? (
           <View style={s.row}>
             <Text style={[s.timer, timerEnds - now < 5 * 60_000 && s.timerHot]}>{clock(timerEnds - now)}</Text>
-            <Pressable onPress={() => setTimerEnds(null)}>
+            <Pressable accessibilityRole="button" onPress={() => setTimerEnds(null)}>
               <Text style={s.link}>Stop timer</Text>
             </Pressable>
           </View>
         ) : (
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={s.primaryBtn}
             onPress={() => {
               setTimeUp(false);
@@ -209,10 +209,10 @@ function Runner({ exam, paper, onRestart, onBack }: { exam: Exam; paper: ExamPap
               {shown(points ?? 0)}/{paperMax} points. Your score is saved on this device.
             </Text>
             <View style={s.row}>
-              <Pressable style={s.secondaryBtn} onPress={onRestart}>
+              <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={onRestart}>
                 <Text style={s.secondaryBtnText}>Try again</Text>
               </Pressable>
-              <Pressable style={s.primaryBtn} onPress={onBack}>
+              <Pressable accessibilityRole="button" style={s.primaryBtn} onPress={onBack}>
                 <Text style={s.primaryBtnText}>Back to the exam</Text>
               </Pressable>
             </View>
@@ -224,7 +224,7 @@ function Runner({ exam, paper, onRestart, onBack }: { exam: Exam; paper: ExamPap
                 ? `${answered} of ${itemCount} questions answered.`
                 : `${markedTasks} of ${paper.tasks.length} tasks marked. Unmarked tasks count as 0.`}
             </Text>
-            <Pressable
+            <Pressable accessibilityRole="button"
               style={[s.primaryBtn, (auto ? answered === 0 : markedTasks === 0) && s.disabled]}
               disabled={auto ? answered === 0 : markedTasks === 0}
               onPress={finish}

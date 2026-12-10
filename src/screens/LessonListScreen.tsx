@@ -252,7 +252,7 @@ export default function LessonListScreen({ navigation, route }: Props) {
       {!lazyInfo && moduleKey in CAN_DO_STATEMENTS && <CanDoCard levelPath={moduleKey as SpanishLevelPath} />}
       {source.canDo && <ConceptCanDoCard statements={source.canDo} lessons={lessons} completed={completed} />}
       {next && units && (
-        <Pressable style={styles.continueCard} onPress={() => openLesson(next.slug)}>
+        <Pressable accessibilityRole="button" style={styles.continueCard} onPress={() => openLesson(next.slug)}>
           <Text style={styles.continueKicker}>
             {completedCount === 0 ? "Start" : "Continue"}
             {currentUnit ? ` · ${currentUnit.label}` : ""}
@@ -264,7 +264,7 @@ export default function LessonListScreen({ navigation, route }: Props) {
       )}
       {!next && units && <Text style={styles.doneNote}>Every required lesson in this level is complete.</Text>}
       {pendingReview && (
-        <Pressable
+        <Pressable accessibilityRole="button"
           style={styles.reviewCard}
           onPress={() =>
             navigation.navigate("ReviewDrill", {
@@ -347,7 +347,7 @@ export default function LessonListScreen({ navigation, route }: Props) {
             return (
               <View style={styles.testOutRow}>
                 <Text style={styles.testOutText}>Already know this? Test out to skip the unit.</Text>
-                <Pressable
+                <Pressable accessibilityRole="button"
                   style={styles.testOutBtn}
                   onPress={() => navigation.navigate("UnitTest", { levelPath: source.levelPath, unitId: item.unit.id })}
                 >
@@ -359,7 +359,7 @@ export default function LessonListScreen({ navigation, route }: Props) {
           if (item.kind === "extras") {
             const doneExtras = item.unit.optional.filter((l) => completed[l.slug]).length;
             return (
-              <Pressable
+              <Pressable accessibilityRole="button"
                 style={styles.extrasRow}
                 onPress={() => setExtrasOpen((e) => ({ ...e, [item.unit.id]: !item.open }))}
               >
@@ -374,7 +374,7 @@ export default function LessonListScreen({ navigation, route }: Props) {
           const done = !!completed[lesson.slug];
           const locked = !!free && !free.has(lesson.slug);
           return (
-            <Pressable
+            <Pressable accessibilityRole="button"
               style={[styles.row, units && styles.rowInUnit]}
               onPress={() => openLesson(lesson.slug)}
             >

@@ -93,11 +93,11 @@ export default function FrequencyDecksScreen({ navigation }: Props) {
             {have > 0 ? <Text style={s.have}>{have.toLocaleString()} cards from this deck in your flashcards</Text> : null}
             <View style={s.buttons}>
               {have > 0 ? (
-                <Pressable style={s.secondary} onPress={() => void removeDeck(deck)} disabled={busy !== null}>
+                <Pressable accessibilityRole="button" style={s.secondary} onPress={() => void removeDeck(deck)} disabled={busy !== null}>
                   <Text style={s.secondaryText}>Remove</Text>
                 </Pressable>
               ) : null}
-              <Pressable style={[s.primary, busy !== null && s.disabled]} onPress={() => void addDeck(deck)} disabled={busy !== null}>
+              <Pressable accessibilityRole="button" style={[s.primary, busy !== null && s.disabled]} onPress={() => void addDeck(deck)} disabled={busy !== null}>
                 {busy === deck.id ? (
                   <ActivityIndicator color="#fff" />
                 ) : (
@@ -109,7 +109,7 @@ export default function FrequencyDecksScreen({ navigation }: Props) {
         );
       })}
       {message ? <Text style={s.message}>{message}</Text> : null}
-      <Pressable style={s.link} onPress={() => navigation.navigate("Flashcards", { lang: "es" })}>
+      <Pressable accessibilityRole="button" style={s.link} onPress={() => navigation.navigate("Flashcards", { lang: "es" })}>
         <Text style={s.linkText}>Go to flashcard review ›</Text>
       </Pressable>
     </ScrollView>
