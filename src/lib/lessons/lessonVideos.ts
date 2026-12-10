@@ -30,7 +30,10 @@
 // - LEVEL_WATCH_VIDEOS: general listening videos at each level, listed on
 //   the level page and grouped by `topic`.
 // The pick leaves out videos built around provocative or dating-gossip
-// premises and channel promotion.
+// premises and channel promotion. It also leaves out pregnancy or sexual
+// themes, crime, murder, death, horror or scary thumbnails, explicit music,
+// party politics, body-weight topics and clickbait titles (removed 2026-12-10
+// at the owner's request after "So I Guess I'm Pregnant..." showed up).
 import type { Lesson } from "./types";
 import type { SpanishLevelPath } from "./levels";
 
@@ -90,9 +93,7 @@ export const LESSON_VIDEOS: Partial<Record<Lesson["level"], Record<string, Lesso
     "b1r-mission-recipe": { videoId: "aZnXBVrpeq0", title: "How to Fry an Egg - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "daily-life" },
     "b1r-word-web-nature": { videoId: "BmXtYhRkAa8", title: "How do bees make honey? - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "news-ideas" },
     "b1r-word-web-city": { videoId: "QAVrAh3fFxo", title: "Why Spanish Cities Are Better than American Cities - Intermediate Spanish", source: "Dreaming Spanish · Intermediate", topic: "culture-travel", variety: "Spain" },
-    "b1-common-words-body-night-out": { videoId: "ULUlPBcgABY", title: "Why is it so HARD to LOSE FAT? - Intermediate Spanish", source: "Dreaming Spanish · Intermediate", topic: "news-ideas" },
     "b1r-word-web-money": { videoId: "NNwIcU2a2sE", title: "How I’ve Traveled the World on a Budget - Intermediate Spanish", source: "Dreaming Spanish · Intermediate", topic: "culture-travel" },
-    "b1r-word-web-news": { videoId: "qhBKY9UxeTg", title: "TRUE CRIME in Slow Spanish: How They Got Away With $20M - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "news-ideas" },
     "b1d-cuento-receta": { videoId: "XsQT0DygbJg", title: "Making a Traditional Spanish Omelette | Super Easy Spanish 113", source: "Easy Spanish · Super Easy Spanish", topic: "daily-life", variety: "Spain" },
     "b1d-circuito-irregulares-seis": { videoId: "v2CLNdYAlRQ", title: "Learn All 10 Irregular Subjunctive Verbs in Spanish | Super Easy Spanish 94", source: "Easy Spanish · Super Easy Spanish", topic: "language-tips" },
     "b1g-periphrases-gerund": { videoId: "o3KMJLxjdoM", title: "Learn to Say How Long You've Been Learning Spanish! | Super Easy Spanish 97", source: "Easy Spanish · Super Easy Spanish", topic: "language-tips" },
@@ -126,7 +127,6 @@ export const LESSON_VIDEOS: Partial<Record<Lesson["level"], Record<string, Lesso
   },
   "C1/C2": {
     "music-dance-regional-identity-1": { videoId: "6Vqr8pjH_5Q", title: "Can Spanish Speakers Understand Rosalía?", source: "Dreaming Spanish · Intermediate", topic: "language-tips", variety: "Spain" },
-    "ccr-music-lyrics-slang": { videoId: "4j-bCVCeLfo", title: "Can Spanish Speakers Understand Bad Bunny?", source: "Dreaming Spanish · Intermediate", topic: "language-tips" },
   },
 };
 
@@ -134,14 +134,11 @@ export const LEVEL_WATCH_VIDEOS: Partial<Record<SpanishLevelPath, LessonVideo[]>
   a1: [
     { videoId: "AI997gnz-1U", title: "Spanish Stories for Complete Beginners (1 Hour Compilation)", source: "Dreaming Spanish · Superbeginner", topic: "stories" },
     { videoId: "sOduX-pwufc", title: "Spanish Movie for Complete Beginners: \"A Horrible Hotel\"", source: "Dreaming Spanish · Superbeginner", topic: "stories" },
-    { videoId: "pWtxyAWRLiI", title: "So I Guess I'm Pregnant... - Spanish for Beginners", source: "Dreaming Spanish · Superbeginner", topic: "stories" },
-    { videoId: "4hGfVk0VAGA", title: "Spanish Story for Beginners: \"The Nightmare\"", source: "Dreaming Spanish · Superbeginner", topic: "stories" },
     { videoId: "-BJfyi_PS50", title: "Beginner Spanish: “Nightmare at the Bank”", source: "Dreaming Spanish · Superbeginner", topic: "stories" },
     { videoId: "FD3cN1rUOYo", title: "Beginner Spanish: \"The Shoe Store\" (Comprehensible Input)", source: "Dreaming Spanish · Superbeginner", topic: "stories" },
     { videoId: "p5ZHNWifka4", title: "Spanish for Beginners: \"Lost in NYC\" (Comprehensible Input)", source: "Dreaming Spanish · Superbeginner", topic: "stories" },
     { videoId: "_raLMEnUGbI", title: "Beginner Spanish Story: \"The Chocolate Cake”", source: "Dreaming Spanish · Superbeginner", topic: "stories" },
     { videoId: "relDmMP55wM", title: "Spanish Story for Beginners: \"The Christmas Gift”", source: "Dreaming Spanish · Superbeginner", topic: "stories" },
-    { videoId: "afb_4usA3S0", title: "Spanish for Complete Beginners: \"The Robbery\"", source: "Dreaming Spanish · Superbeginner", topic: "stories" },
     { videoId: "hr8nHuFCQ2s", title: "Easiest Spanish Story You’ll Ever See - Superbeginner Spanish", source: "Dreaming Spanish · Superbeginner", topic: "stories" },
     { videoId: "3z5zt4duxFU", title: "Can You Understand This Video? - Superbeginner Spanish", source: "Dreaming Spanish · Superbeginner", topic: "daily-life" },
     { videoId: "bHsJMDhroiA", title: "\"Movie Night\" - A Spanish Story for Beginners", source: "Dreaming Spanish · Superbeginner", topic: "stories" },
@@ -157,7 +154,6 @@ export const LEVEL_WATCH_VIDEOS: Partial<Record<SpanishLevelPath, LessonVideo[]>
     { videoId: "aelWcJxodNw", title: "Spanish Story: A smart idea for an even smarter monkey - Superbeginner Spanish", source: "Dreaming Spanish · Superbeginner", topic: "stories" },
     { videoId: "3G5dIfIrQAE", title: "The TRUTH about LIVING ALONE - Superbeginner Spanish", source: "Dreaming Spanish · Superbeginner", topic: "daily-life" },
     { videoId: "Iup1-H1ryes", title: "Polite and Impolite in Spain - Superbeginner Spanish - Spanish Culture #28", source: "Dreaming Spanish · Superbeginner", topic: "culture-travel", variety: "Spain" },
-    { videoId: "S9WahQFFAw4", title: "La Llorona - Superbeginner Spanish - Legends #8", source: "Dreaming Spanish · Superbeginner", topic: "stories", variety: "Mexico" },
     { videoId: "K-RE7L1pyQs", title: "The man who stopped everyone - Superbeginner Spanish", source: "Dreaming Spanish · Superbeginner", topic: "stories" },
     { videoId: "oYBl3CcVmZ4", title: "Breakfast in Slow Spanish | Super Easy Spanish 105", source: "Easy Spanish · Super Easy Spanish", topic: "daily-life" },
     { videoId: "sQND3WdnIjg", title: "At the university | Super Easy Spanish 1", source: "Easy Spanish · Super Easy Spanish", topic: "daily-life" },
@@ -172,8 +168,6 @@ export const LEVEL_WATCH_VIDEOS: Partial<Record<SpanishLevelPath, LessonVideo[]>
   a2: [
     { videoId: "LEVK4X6jqT8", title: "Spanish for Beginners: 1 Hour of Funny Scenes (Compilation)", source: "Dreaming Spanish · Beginner", topic: "stories" },
     { videoId: "Y9GdBSsllWA", title: "1 Hour Spanish Compilation: Our Best Beginner Travel Vlogs!", source: "Dreaming Spanish · Beginner", topic: "culture-travel" },
-    { videoId: "L_KLfffFAwU", title: "Learn Spanish With This Murder Mystery | Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "stories" },
-    { videoId: "huE-VzHLJMQ", title: "The Funeral | Spanish for Beginners | Level: Easy", source: "Dreaming Spanish · Beginner", topic: "stories" },
     { videoId: "KTnxevIcYSA", title: "\"Meet My Boyfriend\" | Spanish for Beginners", source: "Dreaming Spanish · Beginner", topic: "stories" },
     { videoId: "N0v2qauFV6s", title: "Spanish for Beginners | Little Red Riding Hood But She's Colombian", source: "Dreaming Spanish · Beginner", topic: "stories", variety: "Colombia" },
     { videoId: "0-Y0ayj9F-w", title: "Spanish for Beginners: A New Girl in the Office", source: "Dreaming Spanish · Beginner", topic: "stories" },
@@ -204,8 +198,6 @@ export const LEVEL_WATCH_VIDEOS: Partial<Record<SpanishLevelPath, LessonVideo[]>
     { videoId: "BrT7qDT56SQ", title: "My TOP 5 COLOMBIAN Snacks! - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "culture-travel", variety: "Colombia" },
     { videoId: "vze5FzNpPsQ", title: "8 Essential Tips to Stay Consistent in 2025 - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "language-tips" },
     { videoId: "H2yxSYUEkEc", title: "Watch THIS Before You Drive in Spain - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "culture-travel", variety: "Spain" },
-    { videoId: "b8d4Ug4qSUU", title: "You Will Be SHOCKED to Find Out Who the Suspect Is! - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "stories" },
-    { videoId: "OYqyGHdfO0s", title: "US Politicians vs Spanish Politicians - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "news-ideas" },
     { videoId: "M4CdEs1w6S4", title: "Why Does Spanish Have This Strange Letter? - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "language-tips" },
     { videoId: "7x4anDYN_3c", title: "5 Things You Should NEVER Do In Argentina - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "culture-travel", variety: "Argentina" },
     { videoId: "7NWGJp-ghPo", title: "Can an Argentinian Girl Guess the US State? - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "interviews", variety: "Argentina" },
@@ -215,16 +207,13 @@ export const LEVEL_WATCH_VIDEOS: Partial<Record<SpanishLevelPath, LessonVideo[]>
     { videoId: "dMpaxy9RSPM", title: "Spanish For Beginners: Trying the Weirdest Ice Cream Flavors! - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "culture-travel" },
     { videoId: "gjvW-mjbn6c", title: "People Really Speak SPANISH in These Countries?! - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "culture-travel" },
     { videoId: "69GMzS27FH4", title: "Learn Spanish With This Fun Game! - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "daily-life" },
-    { videoId: "Fy15p9swnV4", title: "Spanish: I Went to Communist Cuba! - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "culture-travel" },
     { videoId: "9LkjKEpvEmE", title: "Top 5 Spanish-Speaking Countries to Visit (That Are Not Mexico) - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "culture-travel", variety: "Latin America" },
     { videoId: "BUVgxjrLGvc", title: "EASY SPANISH VLOG: Beach day in Cancun! - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "culture-travel", variety: "Mexico" },
     { videoId: "ZbMhKu271-0", title: "Not-My-Arms Challenge with Andrea - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "daily-life" },
-    { videoId: "nOYnyu97lR4", title: "EASY SPANISH: Keep Talking And Nobody Explodes (Pt. 1) - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "daily-life" },
     { videoId: "epRoztxFC8k", title: "Argentinian Girl Shows You Around Portugal! - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "culture-travel" },
     { videoId: "MGKJ95A7VkA", title: "The SECRETS Behind the World's Most Famous Logos - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "news-ideas" },
     { videoId: "xWagYlGeRp0", title: "Five things Spaniards don’t do - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "culture-travel", variety: "Spain" },
     { videoId: "YqdB_7C7oMk", title: "This is why country flags aren’t purple - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "news-ideas" },
-    { videoId: "3-Jktl4Wjaw", title: "8 SHOCKING FACTS ABOUT COLOMBIA - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "culture-travel", variety: "Colombia" },
     { videoId: "JHFvYli1POc", title: "Guess the Spanish-Speaking Country with Just 4 Hints! - Beginner Spanish", source: "Dreaming Spanish · Beginner", topic: "culture-travel" },
     { videoId: "Vbm1Z9Qjy0Q", title: "Tour of Madrid in Slow Spanish", source: "Easy Spanish · Super Easy Spanish", topic: "culture-travel", variety: "Spain" },
     { videoId: "Cfh1g9Yn7-U", title: "Slow Spanish Tour of Barceloneta Neighbourhood", source: "Easy Spanish · Super Easy Spanish", topic: "culture-travel", variety: "Spain" },
@@ -245,7 +234,6 @@ export const LEVEL_WATCH_VIDEOS: Partial<Record<SpanishLevelPath, LessonVideo[]>
     { videoId: "ov2Q5uEuB-w", title: "Learn Spanish With This Vlog: Exploring Barbados!", source: "Dreaming Spanish · Intermediate", topic: "culture-travel" },
     { videoId: "oHB56CqvHSU", title: "Can You Understand This Fun Spanish Challenge?", source: "Dreaming Spanish · Intermediate", topic: "daily-life" },
     { videoId: "1A9kpjdYJUg", title: "This Canadian Girl Is Fluent in Argentinian Spanish!", source: "Dreaming Spanish · Intermediate", topic: "interviews", variety: "Argentina" },
-    { videoId: "1BO_Qb-hkyA", title: "Rating Politicians Speaking Spanish", source: "Dreaming Spanish · Intermediate", topic: "language-tips" },
     { videoId: "cHe8iDfCgL8", title: "These 6 Habits Are Hurting Your Spanish", source: "Dreaming Spanish · Intermediate", topic: "language-tips" },
     { videoId: "3w3BmZP7ZvQ", title: "This Is Why You Understand Spanish But Can’t Speak It", source: "Dreaming Spanish · Intermediate", topic: "language-tips" },
     { videoId: "0kS55Qthn-o", title: "These English Translations Are Ruining Spanish", source: "Dreaming Spanish · Intermediate", topic: "language-tips" },
@@ -315,7 +303,6 @@ export const LEVEL_WATCH_VIDEOS: Partial<Record<SpanishLevelPath, LessonVideo[]>
     { videoId: "UcZmsHERcDs", title: "En el camino I Duolingo Spanish Podcast I Episode #6", source: "Duolingo Spanish Podcast", topic: "podcasts" },
     { videoId: "zFRnsV_WEkg", title: "La voz de la calle (The Voice of the Street) I Duolingo Spanish Podcast I Episode #11", source: "Duolingo Spanish Podcast", topic: "podcasts" },
     { videoId: "XSuGVN9YWHY", title: "Helen Brown I Duolingo Spanish Podcast I Episode #5", source: "Duolingo Spanish Podcast", topic: "podcasts" },
-    { videoId: "InySg-kKd8A", title: "El secuestro I Duolingo Spanish Podcast I Episode #8", source: "Duolingo Spanish Podcast", topic: "podcasts" },
     { videoId: "guadxMv8RI8", title: "Mi héroe, mi amigo I Duolingo Spanish Podcast I Episode #1", source: "Duolingo Spanish Podcast", topic: "podcasts" },
     { videoId: "C6DTIdov-aw", title: "Sin miedo I Duolingo Spanish Podcast I Episode #2", source: "Duolingo Spanish Podcast", topic: "podcasts" },
     { videoId: "vBBX139AClA", title: "Duolingo Spanish Podcast, Episode 17: Aventuras con mi padre (Adventures with my father)", source: "Duolingo Spanish Podcast", topic: "podcasts" },
@@ -327,13 +314,11 @@ export const LEVEL_WATCH_VIDEOS: Partial<Record<SpanishLevelPath, LessonVideo[]>
     { videoId: "AAs42Kh-m5g", title: "Cartas de papá I Duolingo Spanish Podcast I Episode #7", source: "Duolingo Spanish Podcast", topic: "podcasts" },
     { videoId: "T73d4tVwIDs", title: "Nuestro Naranjito (Our Little Orange) I Duolingo Spanish Podcast I Episode #15", source: "Duolingo Spanish Podcast", topic: "podcasts" },
     { videoId: "pNTXsehmS8E", title: "What Do Colombians Think of Spaniards? - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "interviews" },
-    { videoId: "eWEHnBjI6Gc", title: "Gorgeous Mexican Family Teaches You Spanish - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "language-tips", variety: "Mexico" },
     { videoId: "pfmbBhG24YE", title: "We Finally Met… in Seville! - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "daily-life", variety: "Spain" },
     { videoId: "8ogT5co7DTU", title: "What Do Spaniards Think about Spanish Salaries? - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "interviews", variety: "Spain" },
     { videoId: "FhGr5oW27z4", title: "Things that surprised me about Japan - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "culture-travel" },
     { videoId: "jIkLe1fX1WA", title: "How do planes fly? - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "news-ideas" },
     { videoId: "JXs0wpiaaTw", title: "Playing Among Us - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "daily-life" },
-    { videoId: "qeVONnXobOY", title: "I almost died from eating cheese - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "daily-life" },
     { videoId: "mECAxJYzj0Y", title: "What’s the Most Important Thing in Life? | Easy Spanish 344", source: "Easy Spanish · Street Interviews", topic: "interviews" },
     { videoId: "eepCzRyNj1I", title: "How Do Mexicans Deal with Awkward Silences? | Easy Spanish 357", source: "Easy Spanish · Street Interviews", topic: "interviews", variety: "Mexico" },
     { videoId: "5FYGP2Jd1XA", title: "How Many Languages Do Barcelona Locals Speak? | Easy Spanish 356", source: "Easy Spanish · Street Interviews", topic: "interviews", variety: "Spain" },
@@ -366,18 +351,15 @@ export const LEVEL_WATCH_VIDEOS: Partial<Record<SpanishLevelPath, LessonVideo[]>
     { videoId: "khxZPSv16HA", title: "No Hay Tos talk about emigrating to the US - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "interviews" },
     { videoId: "YbahIjEG2i4", title: "Laura's time in Tokyo - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "culture-travel" },
     { videoId: "SDk0N2QoC_4", title: "What to visit in Bogota - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "culture-travel", variety: "Colombia" },
-    { videoId: "DknIQfZ8ZAU", title: "What I Had to Live Through That One Time… - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "stories" },
     { videoId: "x95lZUdAdCc", title: "The worst blind date of my life - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "stories" },
     { videoId: "WCoBT1x1abk", title: "Calling to get my Internet fixed - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "daily-life" },
     { videoId: "6Mq-DJMMeRk", title: "I love movies, but I hate movie theaters - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "daily-life" },
     { videoId: "FbzSztEoNYk", title: "Eating out in the Beverly Hills of Mexico - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "culture-travel", variety: "Mexico" },
     { videoId: "TKPR5GFF4qQ", title: "Visiting the ruins of Teotihuacan - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "culture-travel", variety: "Mexico" },
-    { videoId: "Alr-QN6i0D8", title: "Epic Rant Battle: No Topic’s off the Table! - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "interviews" },
     { videoId: "dmXUtGZVsks", title: "Can I Find SPANISH SPEAKERS in IRELAND? - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "culture-travel" },
     { videoId: "yG80JZbOtbg", title: "5 Secret Spots in Barcelona - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "culture-travel", variety: "Spain" },
     { videoId: "tdp_dz24bWc", title: "Mexicans Share Their Recent Happy News! - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "interviews", variety: "Mexico" },
     { videoId: "RYeYeB7y11w", title: "Colombian Girl Shows You Around Italy! - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "culture-travel" },
-    { videoId: "dDacSncrecM", title: "Spanish Speakers Share Their Hot Takes - Advanced Spanish", source: "Dreaming Spanish · Advanced", topic: "interviews" },
     { videoId: "7-liwRPKbbg", title: "\"Guillotina\", \"restaurante\" y otras palabras que el español heredó del francés", source: "BBC News Mundo · Native media", topic: "language-tips" },
     { videoId: "vmn_Arwoev4", title: "¿Por qué tenemos la B y la V en español si suenan igual?", source: "BBC News Mundo · Native media", topic: "language-tips" },
     { videoId: "t-EjahwJLtY", title: "¿Cuáles son las letras menos usadas del español?", source: "BBC News Mundo · Native media", topic: "language-tips" },
