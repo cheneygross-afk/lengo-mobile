@@ -160,6 +160,8 @@ type Summary = {
   streak: number;
   studiedToday: boolean;
   minutesToday: number;
+  /** Has this learner ever studied (any day, any minutes)? */
+  everStudied: boolean;
 };
 
 async function loadSummary(fromCloud: boolean): Promise<Summary> {
@@ -203,6 +205,7 @@ async function loadSummary(fromCloud: boolean): Promise<Summary> {
     streak: study.streak.current,
     studiedToday: study.streak.studiedToday,
     minutesToday: study.minutesToday,
+    everStudied: study.streak.longest > 0 || study.streak.current > 0 || study.minutesToday > 0,
   };
 }
 
@@ -351,7 +354,6 @@ export default function HomeScreen({ navigation }: Props) {
         <View style={styles.centerSection}>
           <View style={styles.heading}>
             <Text style={[styles.title, APP_NAME.length > 10 && styles.titleLong]}>{wordmarkText(APP_NAME)}</Text>
-            <Text style={styles.subtitle}>{session?.user.email}</Text>
           </View>
 
           {/* One course (the Spanish app) needs no language switcher. */}
@@ -368,6 +370,7 @@ export default function HomeScreen({ navigation }: Props) {
               <ContinueCard
                 label={newNext.label}
                 title={newNext.step.title}
+                note={newNext.step.minutes ? `About ${newNext.step.minutes} minutes` : undefined}
                 cta="Start lesson"
                 onPress={() => newNext.step && navigation.navigate("LessonRunner", { slug: newNext.step.slug, levelPath: newNext.step.track, newStep: newNext.step.key })}
               />
@@ -423,7 +426,10 @@ export default function HomeScreen({ navigation }: Props) {
           {/* Phrase of the day from the learner's dialect (src/lib/dialects). */}
           {summary && <PhraseOfTheDay course={language} onMore={() => navigation.navigate("Phrase", { course: language })} />}
 
-          {summary && (
+          {/* A brand-new learner saw three zeros here (0m, 0 to review,
+              0 days), which reads as a scorecard they're failing (app review
+              2026-12-10). The stats appear once they've studied. */}
+          {summary && (summary.everStudied || dueCount > 0) && (
             <View style={styles.statsRow}>
               <View style={styles.stat}>
                 <View style={styles.statHead}>
@@ -627,13 +633,14 @@ function LangPill({ label, active, onPress }: { label: string; active: boolean; 
 
 // The deep-red "pick up where you left off" card, with the website's
 // saffron call-to-action pill. The circles are static decoration.
-function ContinueCard({ label, title, cta, onPress }: { label: string; title: string; cta?: string; onPress: () => void }) {
+function ContinueCard({ label, title, note, cta, onPress }: { label: string; title: string; note?: string; cta?: string; onPress: () => void }) {
   return (
     <Pressable style={({ pressed }) => [styles.continueCard, pressed && styles.pressed]} onPress={onPress}>
       <View pointerEvents="none" style={styles.continueGlowA} />
       <View pointerEvents="none" style={styles.continueGlowB} />
       <Text style={styles.continueLabel}>{label}</Text>
       <Text style={styles.continueTitle}>{title}</Text>
+      {note ? <Text style={styles.continueNote}>{note}</Text> : null}
       {cta && (
         <View style={styles.continueCta}>
           <Text style={styles.continueCtaText}>{cta}</Text>
@@ -669,7 +676,6 @@ const styles = StyleSheet.create({
   },
   // "Deep End Languages" is twice as long as "Deep End".
   titleLong: { fontSize: 28, lineHeight: 54 },
-  subtitle: { fontSize: 13, color: colors.inkMuted, marginTop: 0 },
   langRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" },
   langPill: {
     borderWidth: 1,
@@ -722,6 +728,7 @@ const styles = StyleSheet.create({
   },
   continueLabel: { fontSize: 11.5, fontWeight: "700", letterSpacing: 1, color: colors.saffronSoft, textTransform: "uppercase", opacity: 0.9 },
   continueTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: "#fff", marginTop: 6 },
+  continueNote: { fontSize: 13.5, color: "#FFFFFFCC", marginTop: 4 },
   continueCta: {
     flexDirection: "row",
     alignItems: "center",

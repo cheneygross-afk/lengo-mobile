@@ -7,6 +7,7 @@ import { stopAllAudio } from "@/lib/speech";
 import { planCovers, useAuth } from "@/lib/auth/AuthContext";
 import type { AppStackParamList, AuthStackParamList } from "@/navigation/types";
 import LoginScreen from "@/screens/LoginScreen";
+import WelcomeScreen from "@/screens/WelcomeScreen";
 import SignupScreen from "@/screens/SignupScreen";
 import HomeScreen from "@/screens/HomeScreen";
 import LessonListScreen from "@/screens/LessonListScreen";
@@ -123,8 +124,9 @@ const AppStack = createNativeStackNavigator<AppStackParamList>();
 
 function AuthNavigator() {
   return (
-    <AuthStack.Navigator screenOptions={{ headerShown: false }}>
-      <AuthStack.Screen name="Login" component={LoginScreen} />
+    <AuthStack.Navigator screenOptions={{ headerShown: false }} initialRouteName="Welcome">
+      <AuthStack.Screen name="Welcome" component={WelcomeScreen} />
+      <AuthStack.Screen name="Login" component={LoginScreen} options={{ headerShown: true, title: "", headerBackTitle: "Back", headerTransparent: true, headerTintColor: "#8B0000" }} />
       <AuthStack.Screen name="Signup" component={SignupScreen} />
       <AuthStack.Screen name="TryLesson" component={TryLessonScreen} options={{ headerShown: true, title: "", headerBackTitle: "Back" }} />
     </AuthStack.Navigator>

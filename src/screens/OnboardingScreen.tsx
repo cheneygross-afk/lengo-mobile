@@ -11,6 +11,7 @@ import { getCompletedMap, markLessonsCompletedBulk } from "@/lib/lessons/complet
 import ExerciseBlock from "@/components/ExerciseBlock";
 import { PLACEMENT_LEVELS, ROUTER_QUESTIONS } from "@/lib/placementTest";
 import { trackEvent } from "@/lib/analytics";
+import { askForStudyReminders } from "@/lib/studyReminder";
 import { loadNewCourse, openingStepOf } from "@/lib/lessons/newCourse";
 import { syncPrefs, updatePrefs } from "@/lib/learnerPrefs";
 import {
@@ -111,6 +112,10 @@ export default function OnboardingScreen({ navigation }: Props) {
         for (const l of earlierLessons) await markLessonsCompletedBulk(l.levelPath, l.lessons);
       }
     }
+    // Study reminders are asked for here, before the first lesson, not only
+    // after a finished one: almost nobody finished their first lesson, so
+    // almost nobody was ever asked (app review 2026-12-10).
+    if (!skip) await askForStudyReminders();
     setSaving(false);
     if (skip || !level) return navigation.goBack();
     const to = await firstLessonRoute(level);
@@ -124,6 +129,7 @@ export default function OnboardingScreen({ navigation }: Props) {
     setSaving(true);
     trackEvent("onboarding_choice", { choice: how, level: levelPath });
     await updatePrefs({ startLevel: levelPath, onboardedAt: Date.now() });
+    await askForStudyReminders();
     const to = await firstLessonRoute(levelPath);
     setSaving(false);
     if (to) navigation.replace("LessonRunner", to);

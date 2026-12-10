@@ -230,8 +230,10 @@ export type AppStackParamList = {
 };
 
 export type AuthStackParamList = {
+  // The first screen signed out: start a lesson, or log in (WelcomeScreen).
+  Welcome: undefined;
   Login: undefined;
   Signup: undefined;
-  // A free lesson before making an account (LoginScreen's "Try a lesson first").
+  // A free lesson before making an account (WelcomeScreen's Start).
   TryLesson: { slug: string; levelPath?: string; newStep?: string };
 };
