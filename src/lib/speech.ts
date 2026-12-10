@@ -13,6 +13,8 @@
 // SpeechStatusToast).
 import { plainJa } from "./japanese";
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer, type AudioStatus } from "expo-audio";
+import { Platform } from "react-native";
+import { Directory, File, Paths } from "expo-file-system";
 import { supabase } from "@/lib/supabase/client";
 import {
   DEFAULT_PRONUNCIATION_VOICE,
@@ -318,11 +320,60 @@ function ensureAudioMode(): Promise<void> {
   return audioModePromise;
 }
 
+// ---- Clips kept on the phone (app review 2026-12-10) ----------------
+// Every clip a lesson gets ready is also saved in the app's cache folder,
+// so it plays with no connection (on a train, weak signal) and a lesson
+// opened again starts at once. Players are handed the saved file when
+// there is one, the cloud url otherwise. The phone may clear the cache
+// folder when it runs low on space; clips then simply download again.
+const DISK_CACHE = Platform.OS === "ios" || Platform.OS === "android";
+let clipDir: Directory | null = null;
+function clipFile(url: string): File | null {
+  if (!DISK_CACHE) return null;
+  try {
+    if (!clipDir) {
+      clipDir = new Directory(Paths.cache, "clips");
+      clipDir.create({ intermediates: true, idempotent: true });
+    }
+    return new File(clipDir, `${fnv1a(url, 0x811c9dc5).toString(16)}${fnv1a(url, 0x9e3779b9).toString(16)}.mp3`);
+  } catch {
+    return null;
+  }
+}
+
+/** The saved copy of a clip if the phone has one, else the cloud url. */
+function playable(url: string): string {
+  const f = clipFile(url);
+  try {
+    if (f?.exists && (f.size ?? 0) > 0) return f.uri;
+  } catch {
+    // fall back to the cloud
+  }
+  return url;
+}
+
+const saving = new Set<string>();
+/** Saves a clip that exists in the cloud to the phone (best-effort). */
+async function keepOnPhone(url: string): Promise<void> {
+  const f = clipFile(url);
+  if (!f || saving.has(url)) return;
+  try {
+    if (f.exists && (f.size ?? 0) > 0) return;
+    saving.add(url);
+    await File.downloadFileAsync(url, f, { idempotent: true });
+  } catch {
+    // played from the cloud instead
+  } finally {
+    saving.delete(url);
+  }
+}
+
 // A quick HEAD request says whether a clip is cached at all. Without it, a
 // clip nobody has requested yet sat in the player until its 4-second
 // timeout before generation even started, so a first tap stayed silent
 // long enough to look broken.
 async function clipExists(url: string): Promise<boolean> {
+  if (playable(url) !== url) return true;
   try {
     const res = await fetch(url, { method: "HEAD" });
     return res.ok;
@@ -350,7 +401,7 @@ function tryPlayRemote(url: string, rate = 1): Promise<boolean> {
     };
     let player: AudioPlayer;
     try {
-      player = createAudioPlayer(url);
+      player = createAudioPlayer(playable(url));
     } catch {
       finish(false);
       return;
@@ -551,7 +602,7 @@ function loadPlayer(url: string): void {
   if (tapPlayers.has(url) || prefetching.has(url) || prefetchMissing.has(url)) return;
   prefetching.add(url);
   try {
-    const player = createAudioPlayer(url);
+    const player = createAudioPlayer(playable(url));
     const sub = player.addListener("playbackStatusUpdate", (status: AudioStatus) => {
       if (status.error) {
         sub.remove();
@@ -685,7 +736,7 @@ function playClipToEnd(url: string): Promise<ClipResult> {
     const stop = () => finish("stopped");
     stopCurrentClip = stop;
     try {
-      player = createAudioPlayer(url);
+      player = createAudioPlayer(playable(url));
     } catch {
       finish("failed");
       return;
@@ -842,6 +893,7 @@ export async function preloadSpeech(
       const [url, { clean, lang }] = job;
       if (await clipExists(url)) knownClips.add(url);
       else if (!cancelled() && (await generate(clean, lang, voice, url))) knownClips.add(url);
+      if (knownClips.has(url)) void keepOnPhone(url);
       if (knownClips.has(url)) prefetchMissing.delete(url);
       done++;
       onProgress?.(done, total);

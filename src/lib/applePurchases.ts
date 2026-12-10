@@ -32,6 +32,8 @@ export function productIdsFor(course: CourseId): string[] {
 export type ApplePlan = {
   productId: string;
   price: string;
+  /** The price as a number, when the App Store gives one (for "save N%"). */
+  amount: number | null;
   period: "month" | "year";
   title: string;
 };
@@ -61,6 +63,7 @@ export async function loadPlans(course: CourseId): Promise<ApplePlan[]> {
     .map((p) => ({
       productId: p.id,
       price: p.displayPrice,
+      amount: typeof (p as { price?: number | null }).price === "number" ? (p as { price: number }).price : null,
       period: p.id.endsWith(".yearly") ? "year" : "month",
       title: p.title || p.displayName || "Premium",
     }));

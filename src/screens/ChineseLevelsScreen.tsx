@@ -46,11 +46,11 @@ export default function ChineseLevelsScreen({ navigation }: Props) {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.subtitle}>Bite-sized, self-paced lessons. Start with pinyin and tones.</Text>
-      <Pressable style={styles.reviewCard} onPress={() => navigation.navigate("ChineseReview")}>
+      <Pressable accessibilityRole="button" style={styles.reviewCard} onPress={() => navigation.navigate("ChineseReview")}>
         <Text style={styles.reviewTitle}>Today&apos;s review →</Text>
         <Text style={styles.reviewBody}>Topics from finished lessons, back when they&apos;re due.</Text>
       </Pressable>
-      <Pressable style={styles.reviewCard} onPress={() => navigation.navigate("ChinesePlacement")}>
+      <Pressable accessibilityRole="button" style={styles.reviewCard} onPress={() => navigation.navigate("ChinesePlacement")}>
         <Text style={styles.reviewTitle}>Placement test →</Text>
         <Text style={styles.reviewBody}>
           {placement ? `Your placement: start at ${placement.name}. Take it again any time.` : "Not sure where to start? Find your level."}
@@ -58,7 +58,7 @@ export default function ChineseLevelsScreen({ navigation }: Props) {
       </Pressable>
       <View style={styles.cards}>
         {MODULES.map((mod) => (
-          <Pressable
+          <Pressable accessibilityRole="button"
             key={mod.key}
             style={styles.card}
             onPress={() => navigation.navigate("LessonList", { moduleKey: mod.key })}

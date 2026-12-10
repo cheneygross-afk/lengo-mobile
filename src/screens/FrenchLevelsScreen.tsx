@@ -87,7 +87,7 @@ export default function FrenchLevelsScreen({ navigation }: Props) {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.subtitle}>Bite-sized, self-paced lessons organized by level, from DELF A1 to DALF C2.</Text>
       {next && (
-        <Pressable
+        <Pressable accessibilityRole="button"
           style={styles.continueCard}
           onPress={() => navigation.navigate("LessonRunner", { slug: next.lesson.slug, levelPath: next.levelPath })}
         >
@@ -105,7 +105,7 @@ export default function FrenchLevelsScreen({ navigation }: Props) {
         {FRENCH_LEVELS.map((level, i) => {
           const count = counts[level.key];
           return (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={level.key}
               style={[styles.card, { borderLeftColor: levelColor(i) }]}
               onPress={() => navigation.navigate("LessonList", { frenchLevel: level.key })}

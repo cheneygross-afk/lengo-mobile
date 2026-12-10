@@ -89,7 +89,7 @@ export default function ChineseReviewScreen({ navigation }: Props) {
               <>
                 <Text style={s.title}>All caught up</Text>
                 <Text style={s.body}>Finish a lesson and its topics will come back here when they&apos;re due.</Text>
-                <Pressable style={s.bigBtn} onPress={() => navigation.navigate("ChineseLevels")}>
+                <Pressable accessibilityRole="button" style={s.bigBtn} onPress={() => navigation.navigate("ChineseLevels")}>
                   <Text style={s.bigBtnText}>Go to the lessons</Text>
                 </Pressable>
               </>
@@ -102,7 +102,7 @@ export default function ChineseReviewScreen({ navigation }: Props) {
                   Topics from lessons you&apos;ve finished, back just as you&apos;re likely to start forgetting them --
                   sooner if you miss them, at longer gaps when you don&apos;t.
                 </Text>
-                <Pressable style={s.bigBtn} onPress={() => void start()}>
+                <Pressable accessibilityRole="button" style={s.bigBtn} onPress={() => void start()}>
                   <Text style={s.bigBtnText}>Start review</Text>
                 </Pressable>
               </>
@@ -129,7 +129,7 @@ export default function ChineseReviewScreen({ navigation }: Props) {
               <View style={[s.feedback, feedback.correct ? s.feedbackRight : s.feedbackWrong]}>
                 <Text style={s.feedbackTitle}>{feedback.correct ? "Correct!" : "Not quite -- this topic comes back sooner."}</Text>
                 <Text style={s.body}>{feedback.explanation}</Text>
-                <Pressable style={s.bigBtn} onPress={() => void goNext()}>
+                <Pressable accessibilityRole="button" style={s.bigBtn} onPress={() => void goNext()}>
                   <Text style={s.bigBtnText}>Continue</Text>
                 </Pressable>
               </View>

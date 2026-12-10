@@ -27,7 +27,7 @@ export default function PremiumSettings() {
           {open.length > 1 ? (
             <View style={s.chips}>
               {open.map((c) => (
-                <Pressable key={c} onPress={() => setPicked(c)} style={[s.chip, c === course && s.chipOn]}>
+                <Pressable accessibilityRole="button" key={c} onPress={() => setPicked(c)} style={[s.chip, c === course && s.chipOn]}>
                   <Text style={[s.chipText, c === course && s.chipTextOn]}>{courseName(c)}</Text>
                 </Pressable>
               ))}
@@ -38,7 +38,7 @@ export default function PremiumSettings() {
           </View>
         </>
       )}
-      <Pressable onPress={() => void manageAppleSubscriptions()} hitSlop={8} style={s.manage}>
+      <Pressable accessibilityRole="button" onPress={() => void manageAppleSubscriptions()} hitSlop={8} style={s.manage}>
         <Text style={s.link}>Manage Apple subscription</Text>
       </Pressable>
     </View>

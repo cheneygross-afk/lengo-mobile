@@ -93,7 +93,7 @@ export default function ItalianGlossaryScreen({ navigation, route }: Props) {
   const tabs = vocabulary ? null : (
     <View style={s.tabs}>
       {SECTIONS.map((t) => (
-        <Pressable key={t.id} onPress={() => setSection(t.id)} style={[s.tab, section === t.id && s.tabOn]}>
+        <Pressable accessibilityRole="button" key={t.id} onPress={() => setSection(t.id)} style={[s.tab, section === t.id && s.tabOn]}>
           <Text style={[s.tabText, section === t.id && s.tabTextOn]} numberOfLines={1}>
             {t.label}
           </Text>
@@ -217,7 +217,7 @@ function Words({ navigation, initialLevel }: { navigation: Props["navigation"]; 
           />
           <View style={s.chips}>
             {["all", ...IT_VOCAB_LEVELS.map((l) => l.path)].map((lv) => (
-              <Pressable
+              <Pressable accessibilityRole="button"
                 key={lv}
                 onPress={() => {
                   setLevel(lv);
@@ -246,7 +246,7 @@ function Words({ navigation, initialLevel }: { navigation: Props["navigation"]; 
                 Add them to your Italian flashcards and spaced repetition brings them up a few a day.
                 {levelSaved > 0 ? ` ${levelSaved.toLocaleString()} of these are in your flashcards.` : ""}
               </Text>
-              <Pressable
+              <Pressable accessibilityRole="button"
                 onPress={() => void saveLevel()}
                 disabled={levelSaved >= hits.length}
                 style={[s.levelBtn, levelSaved >= hits.length && { opacity: 0.5 }]}
@@ -273,18 +273,18 @@ function Words({ navigation, initialLevel }: { navigation: Props["navigation"]; 
             </View>
             <TapText text={e.row[1]} lang={LANG} mode="english" style={[s.meaning, { marginTop: 4 }]} />
             {lesson && (
-              <Pressable onPress={() => navigation.navigate("LessonRunner", { slug: lesson[0], levelPath: `it/${lesson[2]}` })}>
+              <Pressable accessibilityRole="button" onPress={() => navigation.navigate("LessonRunner", { slug: lesson[0], levelPath: `it/${lesson[2]}` })}>
                 <Text style={s.source}>{lesson[1]}</Text>
               </Pressable>
             )}
             <View style={s.actions}>
               {lesson && (
-                <Pressable onPress={() => void save(e, lesson)} disabled={saved} style={[s.action, saved && { opacity: 0.6 }]}>
+                <Pressable accessibilityRole="button" onPress={() => void save(e, lesson)} disabled={saved} style={[s.action, saved && { opacity: 0.6 }]}>
                   <Text style={s.actionText}>{saved ? "Saved to flashcards" : "Save to flashcards"}</Text>
                 </Pressable>
               )}
               {verb && (
-                <Pressable onPress={() => navigation.navigate("ItalianConjugation", { verb })} style={s.action}>
+                <Pressable accessibilityRole="button" onPress={() => navigation.navigate("ItalianConjugation", { verb })} style={s.action}>
                   <Text style={s.actionText}>Conjugate</Text>
                 </Pressable>
               )}

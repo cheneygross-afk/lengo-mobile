@@ -176,7 +176,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
               ? "You passed every level, up to Professional & Academic. Those lessons -- legal and medical Spanish, idioms, rhetoric and academic writing -- are there to polish the details."
               : "That's the first level where gaps started showing up. Each level builds on the one before it, so starting there is what closes those gaps."}
           </Text>
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={s.bigBtn}
             onPress={() => {
               const level = levelPathFromCode(result.recommendedLevel);
@@ -186,7 +186,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
           >
             <Text style={s.bigBtnText}>Start at {LEVEL_NAME[result.recommendedLevel]}</Text>
           </Pressable>
-          <Pressable style={s.secondaryBtn} onPress={() => navigation.navigate("SpanishLevels")}>
+          <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => navigation.navigate("SpanishLevels")}>
             <Text style={s.secondaryBtnText}>See all levels</Text>
           </Pressable>
         </View>
@@ -220,7 +220,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
                     style={s.missedQuestion}
                   />
                   {lesson ? (
-                    <Pressable
+                    <Pressable accessibilityRole="button"
                       onPress={() => navigation.navigate("LessonRunner", { slug: lesson.slug })}
                       hitSlop={6}
                     >
@@ -229,7 +229,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
                       </Text>
                     </Pressable>
                   ) : (
-                    <Pressable
+                    <Pressable accessibilityRole="button"
                       onPress={() => navigation.navigate("LessonList", { moduleKey: LEVEL_KEY[question.level] })}
                       hitSlop={6}
                     >
@@ -242,7 +242,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
           </>
         )}
 
-        <Pressable onPress={retake} hitSlop={8} style={{ marginTop: 18 }}>
+        <Pressable accessibilityRole="button" onPress={retake} hitSlop={8} style={{ marginTop: 18 }}>
           <Text style={s.retake}>← Retake the test</Text>
         </Pressable>
       </ScrollView>
@@ -276,12 +276,12 @@ export default function PlacementTestScreen({ navigation }: Props) {
         <Text style={s.progress}>Your progress is saved as you go, so you can stop and come back later.</Text>
         {saved && savedCount > 0 ? (
           <>
-            <Pressable style={s.bigBtn} onPress={() => begin(saved)}>
+            <Pressable accessibilityRole="button" style={s.bigBtn} onPress={() => begin(saved)}>
               <Text style={s.bigBtnText}>
                 Resume: question {savedCount + 1} of {PLACEMENT_TOTAL}
               </Text>
             </Pressable>
-            <Pressable
+            <Pressable accessibilityRole="button"
               style={s.secondaryBtn}
               onPress={() => {
                 saveProgress(null);
@@ -293,7 +293,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
             </Pressable>
           </>
         ) : (
-          <Pressable style={s.bigBtn} onPress={() => begin({})}>
+          <Pressable accessibilityRole="button" style={s.bigBtn} onPress={() => begin({})}>
             <Text style={s.bigBtnText}>Start the test</Text>
           </Pressable>
         )}
@@ -332,11 +332,11 @@ export default function PlacementTestScreen({ navigation }: Props) {
       </View>
 
       {answeredNow ? (
-        <Pressable style={s.bigBtn} onPress={goNext}>
+        <Pressable accessibilityRole="button" style={s.bigBtn} onPress={goNext}>
           <Text style={s.bigBtnText}>{nextPlacementQuestion(answers) ? "Next question" : "See my results"}</Text>
         </Pressable>
       ) : (
-        <Pressable
+        <Pressable accessibilityRole="button"
           hitSlop={8}
           onPress={() => {
             const next = answer(question.id, false);

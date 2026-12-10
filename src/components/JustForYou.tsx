@@ -67,7 +67,7 @@ export default function JustForYou(props: Props) {
       {choosing && (
         <View style={s.chips}>
           {available.map((t) => (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={t}
               onPress={() => {
                 setSwapped(t);
@@ -110,7 +110,7 @@ function Reading({ version, copy, accent }: { version: NonNullable<NewUnitData["
         ))}
         {version.english && (
           <>
-            <Pressable onPress={() => setEnglish((e) => !e)} hitSlop={8}>
+            <Pressable accessibilityRole="button" onPress={() => setEnglish((e) => !e)} hitSlop={8}>
               <Text style={s.link}>{english ? copy.hideEnglish : copy.showEnglish}</Text>
             </Pressable>
             {english && <Text style={s.english}>{version.english}</Text>}
@@ -127,7 +127,7 @@ function Reading({ version, copy, accent }: { version: NonNullable<NewUnitData["
                 const chosen = picked === oi;
                 const show = picked !== undefined;
                 return (
-                  <Pressable
+                  <Pressable accessibilityRole="button"
                     key={oi}
                     disabled={show}
                     onPress={() => setAnswers((a) => ({ ...a, [qi]: oi }))}
@@ -157,7 +157,7 @@ function Reading({ version, copy, accent }: { version: NonNullable<NewUnitData["
           style={[s.input, { borderColor: accent }]}
           autoCapitalize="sentences"
         />
-        <Pressable onPress={() => setModel((m) => !m)} hitSlop={8}>
+        <Pressable accessibilityRole="button" onPress={() => setModel((m) => !m)} hitSlop={8}>
           <Text style={s.link}>{copy.showModel}</Text>
         </Pressable>
         {model && (

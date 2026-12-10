@@ -95,7 +95,7 @@ function CourseWriting({ route, navigation }: Props) {
 
       <View style={styles.levels}>
         {LEVELS.map((l) => (
-          <Pressable
+          <Pressable accessibilityRole="button"
             key={l.level}
             onPress={() => {
               setLevel(l.level);
@@ -114,7 +114,7 @@ function CourseWriting({ route, navigation }: Props) {
           const isOpen = open === p.id;
           return (
             <View key={p.id} style={styles.card}>
-              <Pressable onPress={() => pick(isOpen ? null : p.id)}>
+              <Pressable accessibilityRole="button" onPress={() => pick(isOpen ? null : p.id)}>
                 <Text style={styles.meta}>
                   {p.genre} · {minWords}–{maxWords} {unit}
                 </Text>
@@ -124,7 +124,7 @@ function CourseWriting({ route, navigation }: Props) {
                 <View style={{ marginTop: 12 }}>
                   <Write key={attempt} exercise={exercise} lang={course.speech} level={gradeLevel} checked={done} submit={() => setDone(true)} />
                   {done && (
-                    <Pressable
+                    <Pressable accessibilityRole="button"
                       style={styles.again}
                       onPress={() => {
                         setDone(false);
@@ -194,7 +194,7 @@ function BetaWriting({ navigation, course: lang }: Props & { course: "ko" | "it"
     const isOpen = open === id;
     return (
       <View key={id} style={styles.card}>
-        <Pressable onPress={() => pick(isOpen ? null : id)}>
+        <Pressable accessibilityRole="button" onPress={() => pick(isOpen ? null : id)}>
           <Text style={styles.meta}>{meta}</Text>
           {heading ? <TapText text={heading} lang={speech} style={styles.cardHeading} /> : null}
           {!isOpen && <TapText text={exercise.prompt} lang={speech} style={styles.cardBody} />}
@@ -203,7 +203,7 @@ function BetaWriting({ navigation, course: lang }: Props & { course: "ko" | "it"
           <View style={{ marginTop: 12 }}>
             <Write key={attempt} exercise={exercise} lang={speech} level={gradeLevel} checked={done} submit={() => setDone(true)} />
             {done && (
-              <Pressable
+              <Pressable accessibilityRole="button"
                 style={styles.again}
                 onPress={() => {
                   setDone(false);
@@ -240,7 +240,7 @@ function BetaWriting({ navigation, course: lang }: Props & { course: "ko" | "it"
 
       <View style={styles.levels}>
         {KO_LEVELS.map((l) => (
-          <Pressable
+          <Pressable accessibilityRole="button"
             key={l.level}
             onPress={() => {
               setLevel(l.level);

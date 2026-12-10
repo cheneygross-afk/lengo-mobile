@@ -82,7 +82,7 @@ export function ExamAudioPlayer({
       <View style={s.rowCenter}>
         {audio.label ? <Text style={s.audioLabel}>{audio.label}</Text> : null}
         {playing ? (
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={s.secondaryBtn}
             onPress={() => {
               stopReadAloud();
@@ -92,7 +92,7 @@ export function ExamAudioPlayer({
             <Text style={s.secondaryBtnText}>■ Stop</Text>
           </Pressable>
         ) : (
-          <Pressable style={[s.primaryBtn, used && s.disabled]} disabled={used} onPress={play}>
+          <Pressable accessibilityRole="button" style={[s.primaryBtn, used && s.disabled]} disabled={used} onPress={play}>
             <Text style={s.primaryBtnText}>▶ {plays === 0 ? "Play" : "Play again"}</Text>
           </Pressable>
         )}
@@ -187,7 +187,7 @@ export function ExamItems({
                       ? s.optionSelected
                       : null;
                   return (
-                    <Pressable key={i} disabled={marked} onPress={() => onAnswer(key, i)} style={[sameOptions ? s.chip : s.option, style]}>
+                    <Pressable accessibilityRole="button" key={i} disabled={marked} onPress={() => onAnswer(key, i)} style={[sameOptions ? s.chip : s.option, style]}>
                       <Text style={s.optionText}>{label}</Text>
                     </Pressable>
                   );
@@ -222,7 +222,7 @@ export function ExamItems({
                   ? s.optionSelected
                   : null;
               return (
-                <Pressable
+                <Pressable accessibilityRole="button"
                   key={i}
                   disabled={marked}
                   onPress={() => {
@@ -308,7 +308,7 @@ export function SpeakTask({ task }: { task: ExamSpeakTask }) {
 
       <View style={s.rowCenter}>
         {phase.kind === "idle" || phase.kind === "done" ? (
-          <Pressable style={s.primaryBtn} onPress={start}>
+          <Pressable accessibilityRole="button" style={s.primaryBtn} onPress={start}>
             <Text style={s.primaryBtnText}>
               {phase.kind === "done"
                 ? "Start again"
@@ -320,7 +320,7 @@ export function SpeakTask({ task }: { task: ExamSpeakTask }) {
         ) : (
           <>
             <Text style={[s.timer, phase.kind === "speak" && s.timerHot]}>{clock(phase.endsAt - now)}</Text>
-            <Pressable
+            <Pressable accessibilityRole="button"
               style={s.secondaryBtn}
               onPress={() =>
                 phase.kind === "prep" ? setPhase({ kind: "speak", endsAt: Date.now() + task.speakMinutes * 60_000 }) : setPhase({ kind: "done" })
@@ -340,7 +340,7 @@ export function SpeakTask({ task }: { task: ExamSpeakTask }) {
           <Text style={s.muted}>The examiner may ask:</Text>
           {task.examinerQuestions.map((q, i) => (
             <View key={i} style={s.rowTop}>
-              <Pressable onPress={() => speak(q, LANG)} accessibilityLabel="Hear the question" hitSlop={8}>
+              <Pressable accessibilityRole="button" onPress={() => speak(q, LANG)} accessibilityLabel="Hear the question" hitSlop={8}>
                 <Text style={s.speaker}>🔊</Text>
               </Pressable>
               <TapText text={q} lang={LANG} mode="target" style={[s.body, s.flex1]} />
@@ -349,7 +349,7 @@ export function SpeakTask({ task }: { task: ExamSpeakTask }) {
         </View>
       ) : null}
 
-      <Pressable onPress={() => setShowModel((v) => !v)}>
+      <Pressable accessibilityRole="button" onPress={() => setShowModel((v) => !v)}>
         <Text style={s.link}>{showModel ? "Hide the model answer" : "Show a model answer"}</Text>
       </Pressable>
       {showModel ? (
@@ -386,7 +386,7 @@ export function MarkPicker({ value, onChange, suggested }: { value?: number; onC
       </Text>
       <View style={s.chips}>
         {exam.taskMarks.map((m) => (
-          <Pressable key={m.mark} onPress={() => onChange(m.mark)} style={[s.markBtn, value === m.mark && s.markBtnOn]}>
+          <Pressable accessibilityRole="button" key={m.mark} onPress={() => onChange(m.mark)} style={[s.markBtn, value === m.mark && s.markBtnOn]}>
             <Text style={[s.optionText, value === m.mark && s.markTextOn]}>{m.label}</Text>
           </Pressable>
         ))}
@@ -433,7 +433,7 @@ export function WriteTask({
               {o.label ? <Text style={s.cardTitle}>{o.label}</Text> : null}
               <TapText text={o.prompt} lang={LANG} mode="target" style={s.body} />
               {!done ? (
-                <Pressable style={s.secondaryBtn} onPress={() => setChoice(i)}>
+                <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => setChoice(i)}>
                   <Text style={s.secondaryBtnText}>{choice === i ? "✓ Chosen" : "Choose this option"}</Text>
                 </Pressable>
               ) : null}

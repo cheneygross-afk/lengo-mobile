@@ -72,7 +72,7 @@ export default function SpanishLevelsScreen({ navigation }: Props) {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.subtitle}>Bite-sized, self-paced lessons organized by level.</Text>
       {next && (
-        <Pressable style={styles.continueCard} onPress={() => navigation.navigate("LessonRunner", { slug: next.lesson.slug })}>
+        <Pressable accessibilityRole="button" style={styles.continueCard} onPress={() => navigation.navigate("LessonRunner", { slug: next.lesson.slug })}>
           <Text style={styles.continueKicker}>
             {next.levelPath === "a1" && next.lesson.number === 1 ? "Start" : "Continue"} ·{" "}
             {SPANISH_LEVELS.find((l) => l.levelPath === next.levelPath)?.label ?? "Colloquial Spanish & Culture"} · {next.unit.label}
@@ -89,7 +89,7 @@ export default function SpanishLevelsScreen({ navigation }: Props) {
           const done = completed[lvl.key] ?? 0;
           const total = requiredLessons(source.lessons).length;
           return (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={lvl.key}
               style={[styles.card, { borderLeftColor: levelColor(i) }]}
               onPress={() => navigation.navigate("LessonList", { moduleKey: lvl.key })}

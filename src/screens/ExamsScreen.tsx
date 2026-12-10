@@ -55,7 +55,7 @@ export default function ExamsScreen({ navigation, route }: Props) {
       {exams.map((exam) => {
         const total = exam.papers.reduce((m, p) => m + p.minutes, 0);
         return (
-          <Pressable
+          <Pressable accessibilityRole="button"
             key={exam.slug}
             style={s.card}
             onPress={() => navigation.navigate("Exam", course === "es" ? { slug: exam.slug } : { slug: exam.slug, course })}
@@ -91,7 +91,7 @@ function PortugueseExams({ exams, onOpen }: { exams: Exam[]; onOpen: (slug: stri
     const total = exam.papers.reduce((m, p) => m + p.minutes, 0);
     const tasks = exam.papers.reduce((m, p) => m + p.tasks.length, 0);
     return (
-      <Pressable key={exam.slug} style={s.card} onPress={() => onOpen(exam.slug)}>
+      <Pressable accessibilityRole="button" key={exam.slug} style={s.card} onPress={() => onOpen(exam.slug)}>
         <Text style={s.kicker}>{isPractice(exam) ? "Deep End A2 practice (not Celpe-Bras)" : "Celpe-Bras"}</Text>
         <Text style={s.title}>{exam.title}</Text>
         <TapText text={exam.description} lang={PORTUGUESE_LANG} mode="mixed" style={s.description} />
@@ -145,7 +145,7 @@ function KoreanExams({ exams, onOpen }: { exams: Exam[]; onOpen: (slug: string) 
     const writing = exam.papers.some((p) => p.kind === "writing");
     const levels = TOPIK_LEVELS[topikKind(exam)].map((l) => l.level);
     return (
-      <Pressable key={exam.slug} style={s.card} onPress={() => onOpen(exam.slug)}>
+      <Pressable accessibilityRole="button" key={exam.slug} style={s.card} onPress={() => onOpen(exam.slug)}>
         <Text style={s.kicker}>
           TOPIK {topikKind(exam)} · levels {levels[0]}-{levels[levels.length - 1]} · {levels.map((l) => COURSE_FOR_LEVEL[l].name).join(", ")}
         </Text>
@@ -192,7 +192,7 @@ function ItalianExams({ exams, onOpen }: { exams: Exam[]; onOpen: (slug: string)
     const minutes = exam.papers.reduce((m, p) => m + p.minutes, 0);
     const questions = exam.papers.reduce((m, p) => m + paperItems(p).length, 0);
     return (
-      <Pressable key={exam.slug} style={s.card} onPress={() => onOpen(exam.slug)}>
+      <Pressable accessibilityRole="button" key={exam.slug} style={s.card} onPress={() => onOpen(exam.slug)}>
         <Text style={s.title}>{exam.title}</Text>
         <TapText text={exam.description} lang={ITALIAN_LANG} mode="mixed" style={s.description} />
         <Text style={s.meta}>

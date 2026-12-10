@@ -58,7 +58,7 @@ export default function KoreanConjugationScreen({ route }: Props) {
     <View style={s.flex}>
       <View style={s.tabs}>
         {(["tables", "drill"] as const).map((t) => (
-          <Pressable key={t} onPress={() => setTab(t)} style={[s.tab, tab === t && s.tabOn]}>
+          <Pressable accessibilityRole="button" key={t} onPress={() => setTab(t)} style={[s.tab, tab === t && s.tabOn]}>
             <Text style={[s.tabText, tab === t && s.tabTextOn]}>{t === "tables" ? "Look up a word" : "Drill"}</Text>
           </Pressable>
         ))}
@@ -110,7 +110,7 @@ function Tables({ initial }: { initial: string | null }) {
             />
           )}
           {hits.map((h) => (
-            <Pressable key={h.word.slug} onPress={() => pick(h.word)} style={s.resultRow}>
+            <Pressable accessibilityRole="button" key={h.word.slug} onPress={() => pick(h.word)} style={s.resultRow}>
               <Text style={s.resultTitle}>
                 {h.word.dict}
                 <Text style={s.muted}> · {h.word.en}</Text>
@@ -123,7 +123,7 @@ function Tables({ initial }: { initial: string | null }) {
             </Pressable>
           ))}
           {hits.length === 0 && guess && (
-            <Pressable onPress={() => pick(guess)} style={s.resultRow}>
+            <Pressable accessibilityRole="button" onPress={() => pick(guess)} style={s.resultRow}>
               <Text style={s.resultTitle}>{guess.dict}</Text>
               <TapText
                 text={`Not in the word list: conjugated as ${guess.irr === "regular" ? "a regular" : `a ${IRR_LABEL[guess.irr]}`} ${guess.pos === "adj" ? "adjective" : "verb"}`}
@@ -144,7 +144,7 @@ function Tables({ initial }: { initial: string | null }) {
               const w = koWordBySlug(p);
               if (!w) return null;
               return (
-                <Pressable
+                <Pressable accessibilityRole="button"
                   key={p}
                   onPress={() => {
                     speak(w.dict, LANG);
@@ -171,7 +171,7 @@ function Tables({ initial }: { initial: string | null }) {
                     const w = koWordBySlug(slug);
                     if (!w) return null;
                     return (
-                      <Pressable key={slug} onPress={() => pick(w)} style={s.chip}>
+                      <Pressable accessibilityRole="button" key={slug} onPress={() => pick(w)} style={s.chip}>
                         <Text style={s.chipText}>{w.dict}</Text>
                       </Pressable>
                     );
@@ -255,7 +255,7 @@ function WordPage({ word, onPick }: { word: KoWord; onPick: (w: KoWord) => void 
         <View style={[s.chips, { marginTop: 12 }]}>
           <Text style={s.small}>After a noun ending in</Text>
           {COPULA_NOUNS.map((n, i) => (
-            <Pressable key={n} onPress={() => setNoun(n)} style={[s.chip, noun === n && s.chipOn]}>
+            <Pressable accessibilityRole="button" key={n} onPress={() => setNoun(n)} style={[s.chip, noun === n && s.chipOn]}>
               <Text style={[s.chipText, noun === n && s.chipTextOn]}>
                 {i === 0 ? "a consonant" : "a vowel"}: {n}
               </Text>
@@ -337,7 +337,7 @@ function WordPage({ word, onPick }: { word: KoWord; onPick: (w: KoWord) => void 
           <Text style={s.section}>CONJUGATED THE SAME WAY</Text>
           <View style={s.chips}>
             {family.map((w) => (
-              <Pressable key={w.slug} onPress={() => onPick(w)} style={s.chip}>
+              <Pressable accessibilityRole="button" key={w.slug} onPress={() => onPick(w)} style={s.chip}>
                 <Text style={s.chipText}>{w.dict}</Text>
               </Pressable>
             ))}
@@ -361,7 +361,7 @@ const SETS: { id: KoWordSet; label: string }[] = [
 
 function Chip({ on, onPress, label }: { on: boolean; onPress: () => void; label: string }) {
   return (
-    <Pressable onPress={onPress} style={[s.chip, on && s.chipOn]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={[s.chip, on && s.chipOn]}>
       <Text style={[s.chipText, on && s.chipTextOn]}>{label}</Text>
     </Pressable>
   );
@@ -420,7 +420,7 @@ function Drill() {
           <Text style={s.small}>
             Question {index + 1} of {questions.length} · {results.filter((r) => r.correct).length} right
           </Text>
-          <Pressable onPress={() => setQuestions(null)}>
+          <Pressable accessibilityRole="button" onPress={() => setQuestions(null)}>
             <Text style={s.link}>Change settings</Text>
           </Pressable>
         </View>
@@ -469,11 +469,11 @@ function Drill() {
               {q.irregular ? <Text style={s.small}>In bold red: the stem changes here.</Text> : null}
             </View>
           )}
-          <Pressable style={s.button} onPress={() => (checked ? next() : check())}>
+          <Pressable accessibilityRole="button" style={s.button} onPress={() => (checked ? next() : check())}>
             <Text style={s.buttonText}>{checked ? (index + 1 < questions.length ? "Next" : "See results") : "Check"}</Text>
           </Pressable>
           {!checked && (
-            <Pressable onPress={() => check(true)} style={{ marginTop: 10, alignItems: "center" }}>
+            <Pressable accessibilityRole="button" onPress={() => check(true)} style={{ marginTop: 10, alignItems: "center" }}>
               <Text style={s.link}>Show answer</Text>
             </Pressable>
           )}
@@ -500,10 +500,10 @@ function Drill() {
             {r.typed ? <Text style={s.typedWrong}>{r.typed}</Text> : null}
           </View>
         ))}
-        <Pressable style={s.button} onPress={start}>
+        <Pressable accessibilityRole="button" style={s.button} onPress={start}>
           <Text style={s.buttonText}>Again</Text>
         </Pressable>
-        <Pressable onPress={() => setQuestions(null)} style={{ marginTop: 12, alignItems: "center" }}>
+        <Pressable accessibilityRole="button" onPress={() => setQuestions(null)} style={{ marginTop: 12, alignItems: "center" }}>
           <Text style={s.link}>Change settings</Text>
         </Pressable>
       </ScrollView>
@@ -536,7 +536,7 @@ function Drill() {
           <Chip key={n} on={count === n} onPress={() => setCount(n)} label={String(n)} />
         ))}
       </View>
-      <Pressable style={[s.button, !ready && { opacity: 0.4 }]} onPress={start} disabled={!ready}>
+      <Pressable accessibilityRole="button" style={[s.button, !ready && { opacity: 0.4 }]} onPress={start} disabled={!ready}>
         <Text style={s.buttonText}>Start drill</Text>
       </Pressable>
       {!ready && <Text style={[s.small, { marginTop: 8 }]}>Pick at least one form and one level.</Text>}

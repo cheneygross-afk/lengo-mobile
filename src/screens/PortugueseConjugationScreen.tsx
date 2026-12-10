@@ -72,7 +72,7 @@ export default function PortugueseConjugationScreen({ route }: Props) {
     <View style={s.flex}>
       <View style={s.tabs}>
         {(["tables", "drill"] as const).map((t) => (
-          <Pressable key={t} onPress={() => setTab(t)} style={[s.tab, tab === t && s.tabOn]}>
+          <Pressable accessibilityRole="button" key={t} onPress={() => setTab(t)} style={[s.tab, tab === t && s.tabOn]}>
             <Text style={[s.tabText, tab === t && s.tabTextOn]}>{t === "tables" ? "Verb tables" : "Drill"}</Text>
           </Pressable>
         ))}
@@ -119,7 +119,7 @@ function Tables({ initialVerb }: { initialVerb: string | null }) {
         <View style={s.results}>
           {results.length === 0 && <Text style={s.muted}>No verb found.</Text>}
           {results.map((r) => (
-            <Pressable key={r.infinitive} onPress={() => pick(r.infinitive)} style={s.resultRow}>
+            <Pressable accessibilityRole="button" key={r.infinitive} onPress={() => pick(r.infinitive)} style={s.resultRow}>
               <Text style={s.resultTitle}>
                 {r.infinitive}
                 {r.en ? <Text style={s.muted}> · {r.en}</Text> : null}
@@ -144,7 +144,7 @@ function Tables({ initialVerb }: { initialVerb: string | null }) {
           <Text style={s.muted}>Popular verbs</Text>
           <View style={s.chips}>
             {POPULAR.map((v) => (
-              <Pressable
+              <Pressable accessibilityRole="button"
                 key={v}
                 onPress={() => {
                   speak(v, LANG);
@@ -181,7 +181,7 @@ function Cell({ person, tense, form, mark, subject }: { person: Person; tense: T
   return (
     <View style={[s.row, { flexWrap: "wrap" }]}>
       {form.split(" / ").map((alt, i) => (
-        <Pressable key={alt} onPress={() => speak(speechFor(person, tense, alt, subject), LANG)} style={s.row}>
+        <Pressable accessibilityRole="button" key={alt} onPress={() => speak(speechFor(person, tense, alt, subject), LANG)} style={s.row}>
           {i > 0 && <Text style={s.muted}> / </Text>}
           <Text style={s.form}>
             <Text style={s.prefix}>{subjectPrefix(person, tense, "table", subject)}</Text>
@@ -289,11 +289,11 @@ function VerbTables({ infinitive, onPick }: { infinitive: string; onPick: (inf: 
         ))}
       </View>
       {canToggle && (
-        <Pressable onPress={() => onPick(verb.reflexive ? verb.base : `${verb.base}-se`)}>
+        <Pressable accessibilityRole="button" onPress={() => onPick(verb.reflexive ? verb.base : `${verb.base}-se`)}>
           <Text style={s.link}>{verb.reflexive ? `Show ${verb.base} without se` : `Show the reflexive verb (${verb.base}-se)`}</Text>
         </Pressable>
       )}
-      <Pressable onPress={() => setExtra((v) => !v)}>
+      <Pressable accessibilityRole="button" onPress={() => setExtra((v) => !v)}>
         <Text style={s.link}>{extra ? "Hide tu and vós" : "Show tu and vós"}</Text>
       </Pressable>
       {extra && (
@@ -351,7 +351,7 @@ function VerbTables({ infinitive, onPick }: { infinitive: string; onPick: (inf: 
           </View>
         </View>
       ))}
-      <Pressable onPress={() => setShowRare((v) => !v)}>
+      <Pressable accessibilityRole="button" onPress={() => setShowRare((v) => !v)}>
         <Text style={[s.link, { marginTop: 16 }]}>{showRare ? "Hide" : "Show"} the literary tense</Text>
       </Pressable>
       {showRare && (
@@ -377,7 +377,7 @@ const full = (q: PtDrillQuestion, answer: string) => `${q.prefix}${answer}`.trim
 
 function Chip({ on, onPress, label }: { on: boolean; onPress: () => void; label: string }) {
   return (
-    <Pressable onPress={onPress} style={[s.chip, on && s.chipOn]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={[s.chip, on && s.chipOn]}>
       <Text style={[s.chipText, on && s.chipTextOn]}>{label}</Text>
     </Pressable>
   );
@@ -439,7 +439,7 @@ function Drill() {
           <Text style={s.small}>
             Question {index + 1} of {questions.length} · Score {results.filter((r) => r.correct).length}/{results.length}
           </Text>
-          <Pressable onPress={() => setQuestions(null)}>
+          <Pressable accessibilityRole="button" onPress={() => setQuestions(null)}>
             <Text style={s.link}>End drill</Text>
           </Pressable>
         </View>
@@ -468,7 +468,7 @@ function Drill() {
           {!checked && (
             <View style={[s.row, { gap: 6, marginTop: 8, flexWrap: "wrap" }]}>
               {SPECIAL.map((ch) => (
-                <Pressable key={ch} onPress={() => setTyped((t) => t + ch)} style={s.special}>
+                <Pressable accessibilityRole="button" key={ch} onPress={() => setTyped((t) => t + ch)} style={s.special}>
                   <Text style={s.chipText}>{ch}</Text>
                 </Pressable>
               ))}
@@ -492,7 +492,7 @@ function Drill() {
               </Text>
             </View>
           )}
-          <Pressable style={s.button} onPress={() => (checked ? next() : check())}>
+          <Pressable accessibilityRole="button" style={s.button} onPress={() => (checked ? next() : check())}>
             <Text style={s.buttonText}>{checked ? "Next" : "Check"}</Text>
           </Pressable>
         </View>
@@ -516,10 +516,10 @@ function Drill() {
             <TapText text={r.typed} lang={LANG} mode="target" />)
           </Text>
         ))}
-        <Pressable style={s.button} onPress={start}>
+        <Pressable accessibilityRole="button" style={s.button} onPress={start}>
           <Text style={s.buttonText}>New drill</Text>
         </Pressable>
-        <Pressable onPress={() => setQuestions(null)} style={{ marginTop: 12, alignItems: "center" }}>
+        <Pressable accessibilityRole="button" onPress={() => setQuestions(null)} style={{ marginTop: 12, alignItems: "center" }}>
           <Text style={s.link}>Change settings</Text>
         </Pressable>
       </ScrollView>
@@ -547,7 +547,7 @@ function Drill() {
           <Chip key={p} on={persons.includes(p)} onPress={() => setPersons((v) => toggle(v, p))} label={PERSON_LABEL[p]} />
         ))}
       </View>
-      <Pressable
+      <Pressable accessibilityRole="button"
         onPress={() => {
           if (!extra) setPersons((v) => [...new Set([...v, ...EXTRA_PERSONS])]);
           setExtra((v) => !v);
@@ -574,7 +574,7 @@ function Drill() {
           <Chip key={n} on={count === n} onPress={() => setCount(n)} label={String(n)} />
         ))}
       </View>
-      <Pressable style={[s.button, !ready && { opacity: 0.4 }]} onPress={start} disabled={!ready}>
+      <Pressable accessibilityRole="button" style={[s.button, !ready && { opacity: 0.4 }]} onPress={start} disabled={!ready}>
         <Text style={s.buttonText}>Start drill</Text>
       </Pressable>
       {!ready && <Text style={[s.small, { marginTop: 8 }]}>Pick at least one tense and one person.</Text>}

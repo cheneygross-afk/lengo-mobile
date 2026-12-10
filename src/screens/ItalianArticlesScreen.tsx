@@ -182,7 +182,7 @@ export default function ItalianArticlesScreen({ navigation }: Props) {
 
       <Section title="Lessons on this">
         {ARTICLES_LESSONS.map(([level, slug, title]) => (
-          <Pressable key={slug} onPress={() => navigation.navigate("LessonRunner", { slug, levelPath: `it/${level}` })}>
+          <Pressable accessibilityRole="button" key={slug} onPress={() => navigation.navigate("LessonRunner", { slug, levelPath: `it/${level}` })}>
             <Text style={s.body}>
               <Text style={s.link}>{title}</Text>
               <Text style={s.muted}> · {LEVEL_NAME[level] ?? level}</Text>
@@ -274,7 +274,7 @@ function shuffle<T>(list: T[]): T[] {
 
 function Chip({ on, onPress, children }: { on: boolean; onPress: () => void; children: ReactNode }) {
   return (
-    <Pressable onPress={onPress} style={[s.chip, on && s.chipOn]} accessibilityState={{ selected: on }}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={[s.chip, on && s.chipOn]} accessibilityState={{ selected: on }}>
       <Text style={[s.chipText, on && s.chipTextOn]}>{children}</Text>
     </Pressable>
   );
@@ -340,7 +340,7 @@ function ArticlesDrill() {
           <Text style={s.muted}>
             Question {index + 1} of {items.length}
           </Text>
-          <Pressable onPress={() => setItems(null)} hitSlop={8}>
+          <Pressable accessibilityRole="button" onPress={() => setItems(null)} hitSlop={8}>
             <Text style={[s.muted, s.underline]}>End drill</Text>
           </Pressable>
         </View>
@@ -354,7 +354,7 @@ function ArticlesDrill() {
                 const isAnswer = checked && o === item.answer;
                 const isWrongPick = checked && !checked.correct && o === checked.given;
                 return (
-                  <Pressable
+                  <Pressable accessibilityRole="button"
                     key={o}
                     disabled={!!checked}
                     onPress={() => check(o)}
@@ -384,7 +384,7 @@ function ArticlesDrill() {
                 blurOnSubmit={false}
                 onSubmitEditing={() => (checked ? next() : check(typed))}
               />
-              <Pressable style={s.btn} onPress={() => (checked ? next() : check(typed))}>
+              <Pressable accessibilityRole="button" style={s.btn} onPress={() => (checked ? next() : check(typed))}>
                 <Text style={s.btnText}>{checked ? "Next" : "Check"}</Text>
               </Pressable>
             </View>
@@ -400,7 +400,7 @@ function ArticlesDrill() {
             </View>
           ) : null}
           {checked && mode === "choose" ? (
-            <Pressable style={[s.btn, s.selfStart]} onPress={next}>
+            <Pressable accessibilityRole="button" style={[s.btn, s.selfStart]} onPress={next}>
               <Text style={s.btnText}>Next</Text>
             </Pressable>
           ) : null}
@@ -433,10 +433,10 @@ function ArticlesDrill() {
           </View>
         ) : null}
         <View style={s.row}>
-          <Pressable style={s.btn} onPress={start}>
+          <Pressable accessibilityRole="button" style={s.btn} onPress={start}>
             <Text style={s.btnText}>New drill</Text>
           </Pressable>
-          <Pressable style={s.btnOutline} onPress={() => setItems(null)}>
+          <Pressable accessibilityRole="button" style={s.btnOutline} onPress={() => setItems(null)}>
             <Text style={s.btnOutlineText}>Change settings</Text>
           </Pressable>
         </View>
@@ -483,7 +483,7 @@ function ArticlesDrill() {
           ))}
         </View>
       </View>
-      <Pressable style={[s.btn, s.selfStart, !available && s.disabled]} onPress={start} disabled={!available}>
+      <Pressable accessibilityRole="button" style={[s.btn, s.selfStart, !available && s.disabled]} onPress={start} disabled={!available}>
         <Text style={s.btnText}>Start drill</Text>
       </Pressable>
       {!available ? <Text style={s.muted}>Pick at least one thing to practice.</Text> : null}

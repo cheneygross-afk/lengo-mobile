@@ -9,7 +9,10 @@ import AuthBrand, { authStyles } from "@/ui/AuthBrand";
 import { requiredLessons } from "@/lib/lessons/levels";
 import { LESSON_SOURCES } from "@/lib/lessons/registry";
 import { loadNewCourse, openingStepOf } from "@/lib/lessons/newCourse";
-import { IS_LANGUAGES_APP } from "@/lib/appVariant";
+import { APP_COURSES, IS_LANGUAGES_APP } from "@/lib/appVariant";
+import { courseName, type CourseId } from "@/lib/courses";
+import { loadCourseNext, type LazyCourse } from "@/lib/lessons/courseNext";
+import { writeJSON } from "@/lib/storage/asyncStore";
 import { trackEvent } from "@/lib/analytics";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Welcome">;
@@ -17,11 +20,14 @@ type Props = NativeStackScreenProps<AuthStackParamList, "Welcome">;
 // The first screen a signed-out person sees (app review 2026-12-10). It
 // used to be the log-in form, with the free first lesson tucked under it,
 // so most new people met email and password boxes first. Now the big
-// button starts a lesson (Spanish: the new course's short opening lesson,
-// no account needed; Deep End: sign-up first, since its lessons need an
-// account) and logging in is the smaller second choice.
+// button starts a lesson with no account (Spanish: the new course's short
+// opening lesson; Deep End: pick a language, then its first lesson) and
+// logging in is the smaller second choice.
 export default function WelcomeScreen({ navigation }: Props) {
   const [opening, setOpening] = useState(false);
+  // Deep End: the language list is showing (after Start).
+  const [picking, setPicking] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   // Fetch the course outline early so "Start" opens at once.
   useEffect(() => {
@@ -32,7 +38,7 @@ export default function WelcomeScreen({ navigation }: Props) {
     if (opening) return;
     trackEvent("welcome_start", { app: IS_LANGUAGES_APP ? "languages" : "spanish" });
     if (IS_LANGUAGES_APP) {
-      navigation.navigate("Signup");
+      setPicking(true);
       return;
     }
     setOpening(true);
@@ -46,6 +52,51 @@ export default function WelcomeScreen({ navigation }: Props) {
     else navigation.navigate("TryLesson", { slug: FIRST_LESSON_SLUG });
   }
 
+  // Deep End's try-out: the chosen course's first lesson, before any account.
+  async function startCourse(course: CourseId) {
+    if (opening) return;
+    setOpening(true);
+    setFailed(false);
+    trackEvent("welcome_course", { course });
+    // Home opens on this language after sign-up (HomeScreen's saved choice).
+    void writeJSON("deepend-selected-language", course);
+    const next = await loadCourseNext(course as LazyCourse, false).catch(() => null);
+    setOpening(false);
+    if (next) navigation.navigate("TryLesson", { slug: next.slug, levelPath: next.levelPath });
+    else setFailed(true);
+  }
+
+  if (picking) {
+    return (
+      <View style={authStyles.flex}>
+        <GlowBackground />
+        <ScrollView contentContainerStyle={authStyles.container}>
+          <Text style={s.pickTitle}>Which language?</Text>
+          <Text style={s.pickSub}>Your first lesson is free, no account needed.</Text>
+          <View style={s.pickList}>
+            {APP_COURSES.map((c) => (
+              <Pressable
+                key={c}
+                style={({ pressed }) => [s.pick, pressed && authStyles.buttonPressed]}
+                onPress={() => void startCourse(c)}
+                disabled={opening}
+                accessibilityRole="button"
+              >
+                <Text style={s.pickText}>{courseName(c)}</Text>
+                <Icon name="arrow" size={16} color={colors.foreground} strokeWidth={2.2} />
+              </Pressable>
+            ))}
+          </View>
+          {opening ? <ActivityIndicator style={{ marginTop: 16 }} color={colors.foreground} /> : null}
+          {failed ? <Text style={s.failed}>That lesson needs an internet connection the first time. Connect and try again.</Text> : null}
+          <Pressable onPress={() => setPicking(false)} hitSlop={8} accessibilityRole="button">
+            <Text style={authStyles.footer}>Back</Text>
+          </Pressable>
+        </ScrollView>
+      </View>
+    );
+  }
+
   return (
     <View style={authStyles.flex}>
       <GlowBackground />
@@ -56,15 +107,13 @@ export default function WelcomeScreen({ navigation }: Props) {
           style={({ pressed }) => [s.startCard, pressed && authStyles.buttonPressed]}
           onPress={() => void start()}
           accessibilityRole="button"
-          accessibilityLabel={IS_LANGUAGES_APP ? "Get started" : "Start your first lesson"}
+          accessibilityLabel="Start your first lesson"
         >
           <View pointerEvents="none" style={s.glowA} />
           <View pointerEvents="none" style={s.glowB} />
           <Text style={s.kicker}>{IS_LANGUAGES_APP ? "New here?" : "New to Spanish?"}</Text>
-          <Text style={s.title}>{IS_LANGUAGES_APP ? "Pick a language and start" : "Start your first lesson"}</Text>
-          <Text style={s.sub}>
-            {IS_LANGUAGES_APP ? "Make a free account, then your first lesson." : "About 5 minutes. No account needed."}
-          </Text>
+          <Text style={s.title}>Start your first lesson</Text>
+          <Text style={s.sub}>{IS_LANGUAGES_APP ? "Pick a language. No account needed." : "About 5 minutes. No account needed."}</Text>
           <View style={s.cta}>
             {opening ? <ActivityIndicator color={colors.ink} /> : <Text style={s.ctaText}>Start</Text>}
             {!opening && <Icon name="arrow" size={16} color={colors.ink} strokeWidth={2.2} />}
@@ -121,4 +170,19 @@ const s = StyleSheet.create({
     backgroundColor: "#FFFFFFB3",
   },
   loginText: { color: colors.foreground, fontSize: 16, fontWeight: "700" },
+  pickTitle: { fontFamily: fonts.display, fontSize: 30, color: colors.ink, textAlign: "center" },
+  pickSub: { fontSize: 15, color: colors.inkSoft, textAlign: "center", marginTop: 6, marginBottom: 20 },
+  pickList: { gap: 10 },
+  pick: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    ...cardShadow,
+  },
+  pickText: { fontSize: 17, fontWeight: "700", color: colors.ink },
+  failed: { color: "#b91c1c", fontSize: 14, textAlign: "center", marginTop: 14 },
 });

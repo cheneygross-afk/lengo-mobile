@@ -89,7 +89,7 @@ export default function SignupScreen({ navigation }: Props) {
         <Text style={styles.confirmBody}>
           We sent a confirmation link to {email}. Tap it, then come back and log in.
         </Text>
-        <Pressable style={styles.button} onPress={() => navigation.navigate("Login")}>
+        <Pressable accessibilityRole="button" style={styles.button} onPress={() => navigation.navigate("Login")}>
           <Text style={styles.buttonText}>Back to log in</Text>
         </Pressable>
       </View>
@@ -142,7 +142,7 @@ export default function SignupScreen({ navigation }: Props) {
             onChangeText={setConfirmPassword}
           />
           {error ? <Text style={styles.error}>{error}</Text> : null}
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={({ pressed }) => [
               styles.button,
               pressed && styles.buttonPressed,
@@ -159,7 +159,7 @@ export default function SignupScreen({ navigation }: Props) {
           </Pressable>
         </View>
 
-        <Pressable onPress={() => navigation.navigate("Login")} hitSlop={8}>
+        <Pressable accessibilityRole="button" onPress={() => navigation.navigate("Login")} hitSlop={8}>
           <Text style={styles.footer}>Already have an account? Log in</Text>
         </Pressable>
       </ScrollView>

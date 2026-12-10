@@ -112,7 +112,7 @@ export default function NewCourseScreen({ navigation }: Props) {
   return (
     <ScrollView style={s.container} contentContainerStyle={s.content}>
       {next ? (
-        <Pressable style={({ pressed }) => [s.next, pressed && s.pressed]} onPress={() => open(next)}>
+        <Pressable accessibilityRole="button" style={({ pressed }) => [s.next, pressed && s.pressed]} onPress={() => open(next)}>
           <Text style={s.nextKicker}>
             Up next · {course.levels.find((l) => l.levelPath === nextUnit?.level)?.label} · {nextUnit?.spanishScreens ? "Unidad" : "Unit"} {nextUnit?.unit}
           </Text>
@@ -129,7 +129,7 @@ export default function NewCourseScreen({ navigation }: Props) {
           const n = steps.filter(done).length;
           const on = l.levelPath === shownLevel;
           return (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={l.levelPath}
               onPress={() => {
                 setLevel(l.levelPath);
@@ -227,7 +227,7 @@ function UnitTile({
                     const label =
                       st.kind === "lesson" ? (g.steps.length > 1 ? `Part ${pi + 1}` : "Start") : st.kind === "check" ? "Check" : "Read and write";
                     return (
-                      <Pressable
+                      <Pressable accessibilityRole="button"
                         key={st.key}
                         onPress={() => onOpen(st)}
                         style={[s.chip, isDone && s.chipDone, isNext && { borderColor: accent, backgroundColor: accent }]}

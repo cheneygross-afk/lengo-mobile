@@ -184,7 +184,7 @@ export default function ReviewDrillScreen({ route, navigation }: Props) {
             ) : (
               <Text style={s.body}>Nothing to review -- nothing you missed is due right now.</Text>
             )}
-            <Pressable style={s.bigBtn} onPress={startDrilling}>
+            <Pressable accessibilityRole="button" style={s.bigBtn} onPress={startDrilling}>
               <Text style={s.bigBtnText}>{totalQuestions > 0 ? "Start review" : "Continue"}</Text>
             </Pressable>
           </View>
@@ -221,7 +221,7 @@ export default function ReviewDrillScreen({ route, navigation }: Props) {
             ) : (
               <Text style={s.body}>Nothing needed reviewing this time.</Text>
             )}
-            <Pressable style={s.bigBtn} onPress={() => navigation.goBack()}>
+            <Pressable accessibilityRole="button" style={s.bigBtn} onPress={() => navigation.goBack()}>
               <Text style={s.bigBtnText}>Back to lessons</Text>
             </Pressable>
           </View>
@@ -240,7 +240,7 @@ export default function ReviewDrillScreen({ route, navigation }: Props) {
             {feedback.correct ? "Correct!" : feedback.forgotten ? "Not quite -- moving on." : "Not quite -- try again later."}
           </Text>
           <Text style={s.feedbackBody}>{feedback.explanation}</Text>
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={[s.bigBtn, { backgroundColor: feedback.correct ? "#16a34a" : "#dc2626" }]}
             onPress={goNext}
           >

@@ -169,26 +169,26 @@ export default function OnboardingScreen({ navigation }: Props) {
             <Text style={s.title}>Have you learned any Spanish before?</Text>
             <Text style={s.sub}>Your first lesson starts right after this. You can change your level any time.</Text>
             <View style={s.list}>
-              <Pressable style={[s.option, s.optionActive]} disabled={saving} onPress={() => startAt("a1", "new")}>
+              <Pressable accessibilityRole="button" style={[s.option, s.optionActive]} disabled={saving} onPress={() => startAt("a1", "new")}>
                 <Text style={[s.optionTitle, s.optionTitleActive]}>No, I&apos;m brand new</Text>
                 <Text style={[s.optionBody, s.optionBodyActive]}>
                   Start lesson 1 now: you&apos;ll introduce yourself in Spanish within a few minutes.
                 </Text>
               </Pressable>
-              <Pressable style={s.option} disabled={saving} onPress={() => setStep("check")}>
+              <Pressable accessibilityRole="button" style={s.option} disabled={saving} onPress={() => setStep("check")}>
                 <Text style={s.optionTitle}>Yes, some</Text>
                 <Text style={s.optionBody}>Answer up to 6 quick questions (about 2 minutes) and start at your level.</Text>
               </Pressable>
-              <Pressable style={s.option} disabled={saving} onPress={startExams}>
+              <Pressable accessibilityRole="button" style={s.option} disabled={saving} onPress={startExams}>
                 <Text style={s.optionTitle}>I&apos;m preparing for a DELE exam</Text>
                 <Text style={s.optionBody}>Go straight to the full mock exams, with lessons to back them up.</Text>
               </Pressable>
             </View>
             <View style={s.footer}>
-              <Pressable onPress={() => finish(true)} disabled={saving} hitSlop={8}>
+              <Pressable accessibilityRole="button" onPress={() => finish(true)} disabled={saving} hitSlop={8}>
                 <Text style={s.skip}>Skip setup</Text>
               </Pressable>
-              <Pressable onPress={() => setStep("level")} disabled={saving} hitSlop={8}>
+              <Pressable accessibilityRole="button" onPress={() => setStep("level")} disabled={saving} hitSlop={8}>
                 <Text style={s.skip}>I&apos;ll pick my level</Text>
               </Pressable>
             </View>
@@ -201,10 +201,10 @@ export default function OnboardingScreen({ navigation }: Props) {
               {found.right > 0 ? `You got ${found.right} of ${found.asked} right, so this` : "This"} is where the course should feel
               challenging but doable. You can switch levels any time.
             </Text>
-            <Pressable style={[s.primary, saving && s.disabled]} disabled={saving} onPress={() => startAt(found.level, "quick-check")}>
+            <Pressable accessibilityRole="button" style={[s.primary, saving && s.disabled]} disabled={saving} onPress={() => startAt(found.level, "quick-check")}>
               {saving ? <ActivityIndicator color="#fff" /> : <Text style={s.primaryText}>Start my first lesson</Text>}
             </Pressable>
-            <Pressable
+            <Pressable accessibilityRole="button"
               style={{ marginTop: 16, alignSelf: "center" }}
               hitSlop={8}
               onPress={() => {
@@ -230,10 +230,10 @@ export default function OnboardingScreen({ navigation }: Props) {
               onChecked={(correct) => setCheckAnswer(correct)}
             />
             <View style={s.footer}>
-              <Pressable onPress={() => setStep("start")} hitSlop={8}>
+              <Pressable accessibilityRole="button" onPress={() => setStep("start")} hitSlop={8}>
                 <Text style={s.skip}>Back</Text>
               </Pressable>
-              <Pressable style={[s.primary, checkAnswer === null && s.disabled]} onPress={nextCheck} disabled={checkAnswer === null}>
+              <Pressable accessibilityRole="button" style={[s.primary, checkAnswer === null && s.disabled]} onPress={nextCheck} disabled={checkAnswer === null}>
                 <Text style={s.primaryText}>Continue</Text>
               </Pressable>
             </View>
@@ -258,7 +258,7 @@ export default function OnboardingScreen({ navigation }: Props) {
             {SPANISH_LEVELS.map((l) => {
               const active = level === l.levelPath;
               return (
-                <Pressable
+                <Pressable accessibilityRole="button"
                   key={l.levelPath}
                   style={[s.option, active && s.optionActive]}
                   onPress={() => {
@@ -286,10 +286,10 @@ export default function OnboardingScreen({ navigation }: Props) {
           )}
 
           <View style={s.footer}>
-            <Pressable onPress={() => setStep("start")} disabled={saving} hitSlop={8}>
+            <Pressable accessibilityRole="button" onPress={() => setStep("start")} disabled={saving} hitSlop={8}>
               <Text style={s.skip}>Back</Text>
             </Pressable>
-            <Pressable style={[s.primary, !level && s.disabled]} onPress={continueFromLevel} disabled={!level}>
+            <Pressable accessibilityRole="button" style={[s.primary, !level && s.disabled]} onPress={continueFromLevel} disabled={!level}>
               <Text style={s.primaryText}>Continue</Text>
             </Pressable>
           </View>
@@ -302,7 +302,7 @@ export default function OnboardingScreen({ navigation }: Props) {
             {DAILY_GOAL_OPTIONS.map((m) => {
               const active = goal === m;
               return (
-                <Pressable key={m} style={[s.goal, active && s.optionActive]} onPress={() => setGoal(m)}>
+                <Pressable accessibilityRole="button" key={m} style={[s.goal, active && s.optionActive]} onPress={() => setGoal(m)}>
                   <Text style={[s.goalMinutes, active && s.optionTitleActive]}>{m} min</Text>
                   <Text style={[s.optionBody, active && s.optionBodyActive]}>{DAILY_GOAL_LABELS[m]}</Text>
                 </Pressable>
@@ -317,10 +317,10 @@ export default function OnboardingScreen({ navigation }: Props) {
           <SpanishVarietyPicker />
 
           <View style={s.footer}>
-            <Pressable onPress={() => setStep("level")} disabled={saving} hitSlop={8}>
+            <Pressable accessibilityRole="button" onPress={() => setStep("level")} disabled={saving} hitSlop={8}>
               <Text style={s.skip}>Back</Text>
             </Pressable>
-            <Pressable style={[s.primary, saving && s.disabled]} onPress={() => finish()} disabled={saving}>
+            <Pressable accessibilityRole="button" style={[s.primary, saving && s.disabled]} onPress={() => finish()} disabled={saving}>
               {saving ? <ActivityIndicator color="#fff" /> : <Text style={s.primaryText}>Finish</Text>}
             </Pressable>
           </View>

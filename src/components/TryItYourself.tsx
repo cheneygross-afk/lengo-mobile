@@ -106,7 +106,7 @@ export default function TryItYourself({
       />
       {kb.panel}
       {(state.kind !== "feedback" || stale) && (
-        <Pressable disabled={!canSend} onPress={() => void check()} style={[s.btn, { backgroundColor: accent }, !canSend && s.btnOff]}>
+        <Pressable accessibilityRole="button" disabled={!canSend} onPress={() => void check()} style={[s.btn, { backgroundColor: accent }, !canSend && s.btnOff]}>
           <Text style={s.btnText}>{state.kind === "sending" ? "Checking…" : stale ? "Check again" : "Check my writing"}</Text>
         </Pressable>
       )}

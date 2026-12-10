@@ -151,7 +151,7 @@ export default function ItalianPronunciationScreen({ navigation }: Props) {
 
       <Section title="Lessons on this">
         {PRONUNCIATION_LESSONS.map(([level, slug, title]) => (
-          <Pressable key={slug} onPress={() => navigation.navigate("LessonRunner", { slug, levelPath: `it/${level}` })}>
+          <Pressable accessibilityRole="button" key={slug} onPress={() => navigation.navigate("LessonRunner", { slug, levelPath: `it/${level}` })}>
             <Text style={s.body}>
               <Text style={s.link}>{title}</Text>
               <Text style={s.muted}> · {LEVEL_NAME[level] ?? level}</Text>
@@ -271,18 +271,18 @@ function ListenDrill() {
           <Text style={s.muted}>
             Question {index + 1} of {items.length}
           </Text>
-          <Pressable onPress={() => setItems(null)} hitSlop={8}>
+          <Pressable accessibilityRole="button" onPress={() => setItems(null)} hitSlop={8}>
             <Text style={[s.muted, s.underline]}>End drill</Text>
           </Pressable>
         </View>
         <View style={s.card}>
-          <Pressable style={[s.btnOutline, s.selfStart]} onPress={() => play(item)}>
+          <Pressable accessibilityRole="button" style={[s.btnOutline, s.selfStart]} onPress={() => play(item)}>
             <Text style={s.btnOutlineText}>🔊 Play again</Text>
           </Pressable>
           <Text style={[s.muted, s.mt8]}>Which word did you hear?</Text>
           <View style={s.choiceRow}>
             {item.options.map((o, i) => (
-              <Pressable
+              <Pressable accessibilityRole="button"
                 key={o.it}
                 onPress={() => (done ? speak(o.it, LANG) : choose(i))}
                 style={[s.choice, done && i === item.answer ? s.optionRight : done && i === picked ? s.optionWrong : null]}
@@ -305,7 +305,7 @@ function ListenDrill() {
             </View>
           ) : null}
           {done ? (
-            <Pressable style={[s.btn, s.selfStart, s.mt8]} onPress={next}>
+            <Pressable accessibilityRole="button" style={[s.btn, s.selfStart, s.mt8]} onPress={next}>
               <Text style={s.btnText}>{index + 1 < items.length ? "Next" : "See my score"}</Text>
             </Pressable>
           ) : null}
@@ -339,10 +339,10 @@ function ListenDrill() {
           </View>
         ) : null}
         <View style={s.row}>
-          <Pressable style={s.btn} onPress={start}>
+          <Pressable accessibilityRole="button" style={s.btn} onPress={start}>
             <Text style={s.btnText}>New drill</Text>
           </Pressable>
-          <Pressable style={s.btnOutline} onPress={() => setItems(null)}>
+          <Pressable accessibilityRole="button" style={s.btnOutline} onPress={() => setItems(null)}>
             <Text style={s.btnOutlineText}>Change settings</Text>
           </Pressable>
         </View>
@@ -360,13 +360,13 @@ function ListenDrill() {
         <Text style={s.h3}>Questions</Text>
         <View style={s.chips}>
           {COUNTS.map((n) => (
-            <Pressable key={n} onPress={() => setCount(n)} style={[s.chip, count === n && s.chipOn]} accessibilityState={{ selected: count === n }}>
+            <Pressable accessibilityRole="button" key={n} onPress={() => setCount(n)} style={[s.chip, count === n && s.chipOn]} accessibilityState={{ selected: count === n }}>
               <Text style={[s.chipText, count === n && s.chipTextOn]}>{n}</Text>
             </Pressable>
           ))}
         </View>
       </View>
-      <Pressable style={[s.btn, s.selfStart]} onPress={start}>
+      <Pressable accessibilityRole="button" style={[s.btn, s.selfStart]} onPress={start}>
         <Text style={s.btnText}>Start listening</Text>
       </Pressable>
     </View>

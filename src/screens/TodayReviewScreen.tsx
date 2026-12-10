@@ -390,12 +390,12 @@ export default function TodayReviewScreen({ navigation, route }: Props) {
                     : "Questions you missed, plus a few from lessons you finished earlier, so older grammar keeps coming back at longer and longer gaps. Then your flashcards."}
                 </Text>
                 {questionCount > 0 && (
-                  <Pressable style={s.bigBtn} onPress={() => void start()}>
+                  <Pressable accessibilityRole="button" style={s.bigBtn} onPress={() => void start()}>
                     <Text style={s.bigBtnText}>Start questions ({questionCount})</Text>
                   </Pressable>
                 )}
                 {counts.cards > 0 && (
-                  <Pressable
+                  <Pressable accessibilityRole="button"
                     style={questionCount > 0 ? s.outlineBtn : s.bigBtn}
                     onPress={() => navigation.navigate("Flashcards", { lang: course })}
                   >
@@ -406,7 +406,7 @@ export default function TodayReviewScreen({ navigation, route }: Props) {
                 )}
               </>
             )}
-            <Pressable style={s.linkRow} onPress={() => navigation.navigate("Review", { lang: course })}>
+            <Pressable accessibilityRole="button" style={s.linkRow} onPress={() => navigation.navigate("Review", { lang: course })}>
               <Text style={s.link}>Lessons you saved to try again →</Text>
             </Pressable>
           </View>
@@ -451,7 +451,7 @@ export default function TodayReviewScreen({ navigation, route }: Props) {
                   : "Not quite -- try again later."}
           </Text>
           <Text style={s.feedbackBody}>{feedback.explanation}</Text>
-          <Pressable style={[s.bigBtn, { backgroundColor: feedback.correct ? "#16a34a" : "#dc2626" }]} onPress={goNext}>
+          <Pressable accessibilityRole="button" style={[s.bigBtn, { backgroundColor: feedback.correct ? "#16a34a" : "#dc2626" }]} onPress={goNext}>
             <Text style={s.bigBtnText}>Continue</Text>
           </Pressable>
         </Animated.View>

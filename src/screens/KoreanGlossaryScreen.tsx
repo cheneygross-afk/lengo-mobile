@@ -194,7 +194,7 @@ export default function KoreanGlossaryScreen({ navigation, route }: Props) {
           />
           <View style={s.chips}>
             {["all", ...KO_VOCAB_LEVELS.map((l) => l.path)].map((lv) => (
-              <Pressable
+              <Pressable accessibilityRole="button"
                 key={lv}
                 onPress={() => {
                   setLevel(lv);
@@ -226,7 +226,7 @@ export default function KoreanGlossaryScreen({ navigation, route }: Props) {
                 Add them to your Korean flashcards and spaced repetition brings them up a few a day.
                 {levelSaved > 0 ? ` ${levelSaved.toLocaleString()} of these are in your flashcards.` : ""}
               </Text>
-              <Pressable
+              <Pressable accessibilityRole="button"
                 onPress={() => void saveLevel()}
                 disabled={levelSaved >= hits.length}
                 style={[s.levelBtn, levelSaved >= hits.length && { opacity: 0.5 }]}
@@ -259,18 +259,18 @@ export default function KoreanGlossaryScreen({ navigation, route }: Props) {
               </View>
               <TapText text={e.row[1]} lang={KOREAN_LANG} mode="english" style={[s.meaning, { marginTop: 4 }]} />
               {lesson && (
-                <Pressable onPress={() => navigation.navigate("LessonRunner", { slug: lesson[0], levelPath: `ko/${lesson[2]}` })}>
+                <Pressable accessibilityRole="button" onPress={() => navigation.navigate("LessonRunner", { slug: lesson[0], levelPath: `ko/${lesson[2]}` })}>
                   <Text style={s.source}>{lesson[1]}</Text>
                 </Pressable>
               )}
               <View style={s.actions}>
                 {lesson && (
-                  <Pressable onPress={() => void save(e, lesson)} disabled={saved} style={[s.action, saved && { opacity: 0.6 }]}>
+                  <Pressable accessibilityRole="button" onPress={() => void save(e, lesson)} disabled={saved} style={[s.action, saved && { opacity: 0.6 }]}>
                     <Text style={s.actionText}>{saved ? "Saved to flashcards" : "Save to flashcards"}</Text>
                   </Pressable>
                 )}
                 {conjugable && (
-                  <Pressable onPress={() => navigation.navigate("KoreanConjugation", { verb: verb })} style={s.action}>
+                  <Pressable accessibilityRole="button" onPress={() => navigation.navigate("KoreanConjugation", { verb: verb })} style={s.action}>
                     <Text style={s.actionText}>Conjugate</Text>
                   </Pressable>
                 )}

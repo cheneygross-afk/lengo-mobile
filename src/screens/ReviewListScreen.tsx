@@ -110,7 +110,7 @@ export default function ReviewListScreen({ navigation, route }: Props) {
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
           <View style={styles.row}>
-            <Pressable
+            <Pressable accessibilityRole="button"
               style={styles.rowBody}
               onPress={() =>
                 navigation.navigate(
@@ -124,7 +124,7 @@ export default function ReviewListScreen({ navigation, route }: Props) {
                 {item.lesson.summary}
               </Text>
             </Pressable>
-            <Pressable style={styles.removeBtn} onPress={() => handleRemove(item)} hitSlop={8}>
+            <Pressable accessibilityRole="button" style={styles.removeBtn} onPress={() => handleRemove(item)} hitSlop={8}>
               <Text style={styles.removeBtnText}>Remove</Text>
             </Pressable>
           </View>

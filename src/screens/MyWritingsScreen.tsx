@@ -149,15 +149,15 @@ export default function MyWritingsScreen({ route }: Props) {
                   <View style={s.actions}>
                     {confirming === r.id ? (
                       <View style={{ flexDirection: "row", gap: 14 }}>
-                        <Pressable hitSlop={8} onPress={() => remove(r.id)}>
+                        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => remove(r.id)}>
                           <Text style={s.deleteNow}>Delete</Text>
                         </Pressable>
-                        <Pressable hitSlop={8} onPress={() => setConfirming(null)}>
+                        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setConfirming(null)}>
                           <Text style={s.keep}>Keep</Text>
                         </Pressable>
                       </View>
                     ) : (
-                      <Pressable hitSlop={8} onPress={() => setConfirming(r.id)}>
+                      <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setConfirming(r.id)}>
                         <Text style={s.keep}>Delete</Text>
                       </Pressable>
                     )}

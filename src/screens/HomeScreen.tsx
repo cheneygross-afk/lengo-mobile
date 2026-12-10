@@ -15,7 +15,7 @@ import { card, cardShadow, colors, fonts, wordmarkText } from "@/ui/theme";
 import { readJSON, writeJSON } from "@/lib/storage/asyncStore";
 import { LESSON_SOURCES } from "@/lib/lessons/registry";
 import { getCompletedMap, syncCompletedMapFromCloud } from "@/lib/lessons/completion";
-import { displayTitle, spanishLevel } from "@/lib/lessons/levels";
+import { spanishLevel } from "@/lib/lessons/levels";
 import { loadFlashcards } from "@/lib/flashcards/store";
 import { getDueCardsForToday, loadPrefsLocal, syncPrefs } from "@/lib/learnerPrefs";
 import { getStudySummary, syncStudyDays } from "@/lib/studyDays";
@@ -33,97 +33,18 @@ import { formatMinutes } from "@/lib/duration";
 import { getSpanishVariety } from "@/lib/spanishVariety";
 import { VOSOTROS_ONLY_LESSONS } from "@/lib/vosotrosOnlyLessons";
 import { courseOfLevelPath } from "@/lib/courses";
-import { FRENCH_LEVELS, loadFrenchLevel, nextFrenchLesson } from "@/lib/lessons/french";
-import { GERMAN_LEVELS, loadGermanLevel, nextGermanLesson } from "@/lib/lessons/german";
-import { PORTUGUESE_LEVELS, loadPortugueseLevel, nextPortugueseLesson } from "@/lib/lessons/portuguese";
-import { KOREAN_PATH_LEVELS, loadKoreanLevel, nextKoreanLesson } from "@/lib/lessons/korean";
-import { ITALIAN_PATH_LEVELS, loadItalianLevel, nextItalianLesson } from "@/lib/lessons/italian";
 import { ITALIAN_TOOLS, italianToolsSummary } from "@/lib/italianTools";
-import {
-  REMOTE_COURSE_LEVELS,
-  loadRemoteCourseLevel,
-  nextRemoteCourseLesson,
-  type RemoteCourseId,
-} from "@/lib/lessons/remoteCourses";
 
 import { APP_COURSES, APP_NAME, IS_LANGUAGES_APP } from "@/lib/appVariant";
+import { isRemoteCourse, loadCourseNext, type CourseNext, type LazyCourse } from "@/lib/lessons/courseNext";
 import { carryOver, firstStepToDo, keptCourse, loadNewCourse, tracksOf, type Maps, type NewStep } from "@/lib/lessons/newCourse";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Home">;
 
 type Language = "es" | "fr" | "de" | "pt" | "ja" | "zh" | "ko" | "it" | "en";
 
-// French's, German's and Portuguese's "Continue" card: the next lesson on
-// its path, worked out only while that course is selected (its lessons
-// load on demand, lessons/french.ts, lessons/german.ts, lessons/portuguese.ts).
-type CourseNext = { slug: string; levelPath: string; label: string; number: number; title: string } | null;
-
-type LazyCourse = "fr" | "de" | "pt" | "ko" | "it" | "ja" | "zh" | "en";
-
-const isRemoteCourse = (course: LazyCourse): course is RemoteCourseId => course === "ja" || course === "zh" || course === "en";
 const isLazyCourse = (language: Language): language is LazyCourse => language !== "es";
 
-async function loadCourseNext(course: LazyCourse, fromCloud: boolean): Promise<CourseNext> {
-  // Japanese, Chinese and English share one implementation (lessons/remoteCourses.ts).
-  if (isRemoteCourse(course)) {
-    const levels = REMOTE_COURSE_LEVELS[course];
-    const maps = await Promise.all(
-      levels.map((l) => (fromCloud ? syncCompletedMapFromCloud(l.levelPath) : getCompletedMap(l.levelPath)))
-    );
-    const found = await nextRemoteCourseLesson(course, Object.fromEntries(levels.map((l, i) => [l.levelPath, maps[i]])));
-    if (!found) return null;
-    const data = await loadRemoteCourseLevel(found.level.levelPath);
-    return {
-      slug: found.lesson.slug,
-      levelPath: found.level.levelPath,
-      label: found.level.label,
-      number: found.lesson.number,
-      title: displayTitle(found.lesson, data.lessons),
-    };
-  }
-  const levels: { levelPath: string }[] =
-    course === "fr"
-      ? FRENCH_LEVELS
-      : course === "de"
-        ? GERMAN_LEVELS
-        : course === "pt"
-          ? PORTUGUESE_LEVELS
-          : course === "ko"
-            ? KOREAN_PATH_LEVELS
-            : ITALIAN_PATH_LEVELS;
-  const maps = await Promise.all(
-    levels.map((l) => (fromCloud ? syncCompletedMapFromCloud(l.levelPath) : getCompletedMap(l.levelPath)))
-  );
-  const completed = Object.fromEntries(levels.map((l, i) => [l.levelPath, maps[i]]));
-  const found =
-    course === "fr"
-      ? await nextFrenchLesson(completed)
-      : course === "de"
-        ? await nextGermanLesson(completed)
-        : course === "pt"
-          ? await nextPortugueseLesson(completed)
-          : course === "ko"
-            ? await nextKoreanLesson(completed)
-            : await nextItalianLesson(completed);
-  if (!found) return null;
-  const data =
-    course === "fr"
-      ? await loadFrenchLevel(found.level.key as Parameters<typeof loadFrenchLevel>[0])
-      : course === "de"
-        ? await loadGermanLevel(found.level.key as Parameters<typeof loadGermanLevel>[0])
-        : course === "pt"
-          ? await loadPortugueseLevel(found.level.key as Parameters<typeof loadPortugueseLevel>[0])
-          : course === "ko"
-            ? await loadKoreanLevel(found.level.key as Parameters<typeof loadKoreanLevel>[0])
-            : await loadItalianLevel(found.level.key as Parameters<typeof loadItalianLevel>[0]);
-  return {
-    slug: found.lesson.slug,
-    levelPath: found.level.levelPath,
-    label: found.level.label,
-    number: found.lesson.number,
-    title: displayTitle(found.lesson, data.lessons),
-  };
-}
 
 const LANGUAGE_STORAGE_KEY = "deepend-selected-language";
 
@@ -444,7 +365,7 @@ export default function HomeScreen({ navigation }: Props) {
                   />
                 </View>
               </View>
-              <Pressable
+              <Pressable accessibilityRole="button"
                 style={({ pressed }) => [styles.stat, pressed && styles.pressed]}
                 onPress={() =>
                   language === "es"
@@ -605,7 +526,7 @@ export default function HomeScreen({ navigation }: Props) {
           </View>
         </View>
 
-        <Pressable style={styles.settingsLink} onPress={() => navigation.navigate("Settings")}>
+        <Pressable accessibilityRole="button" style={styles.settingsLink} onPress={() => navigation.navigate("Settings")}>
           <Text style={styles.settingsLinkText}>Settings</Text>
         </Pressable>
       </ScrollView>
@@ -625,7 +546,7 @@ export default function HomeScreen({ navigation }: Props) {
 
 function LangPill({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
-    <Pressable style={[styles.langPill, active && styles.langPillActive]} onPress={onPress}>
+    <Pressable accessibilityRole="button" style={[styles.langPill, active && styles.langPillActive]} onPress={onPress}>
       <Text style={[styles.langPillText, active && styles.langPillTextActive]}>{label}</Text>
     </Pressable>
   );
@@ -635,7 +556,7 @@ function LangPill({ label, active, onPress }: { label: string; active: boolean; 
 // saffron call-to-action pill. The circles are static decoration.
 function ContinueCard({ label, title, note, cta, onPress }: { label: string; title: string; note?: string; cta?: string; onPress: () => void }) {
   return (
-    <Pressable style={({ pressed }) => [styles.continueCard, pressed && styles.pressed]} onPress={onPress}>
+    <Pressable accessibilityRole="button" style={({ pressed }) => [styles.continueCard, pressed && styles.pressed]} onPress={onPress}>
       <View pointerEvents="none" style={styles.continueGlowA} />
       <View pointerEvents="none" style={styles.continueGlowB} />
       <Text style={styles.continueLabel}>{label}</Text>

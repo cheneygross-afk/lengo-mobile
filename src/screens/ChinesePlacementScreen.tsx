@@ -81,7 +81,7 @@ export default function ChinesePlacementScreen({ navigation }: Props) {
               {stages[0]?.items.length ?? 0} questions; get {pct}% right and you move up.
             </Text>
             <Text style={s.note}>From the Advanced Chinese level the questions are entirely in Chinese, like the lessons.</Text>
-            <Pressable style={s.bigBtn} onPress={() => setPhase("testing")} disabled={!stages.length}>
+            <Pressable accessibilityRole="button" style={s.bigBtn} onPress={() => setPhase("testing")} disabled={!stages.length}>
               <Text style={s.bigBtnText}>Start</Text>
             </Pressable>
           </View>
@@ -105,7 +105,7 @@ export default function ChinesePlacementScreen({ navigation }: Props) {
               }}
             />
             {checked && (
-              <Pressable style={s.bigBtn} onPress={next}>
+              <Pressable accessibilityRole="button" style={s.bigBtn} onPress={next}>
                 <Text style={s.bigBtnText}>{index + 1 >= current.items.length ? "Finish this level" : "Next question"}</Text>
               </Pressable>
             )}
@@ -119,7 +119,7 @@ export default function ChinesePlacementScreen({ navigation }: Props) {
               {results[results.length - 1]?.right}/{results[results.length - 1]?.total} right. Next: {stages[stage + 1].name}{" "}
               {stages[stage + 1].name}.
             </Text>
-            <Pressable style={s.bigBtn} onPress={nextStage}>
+            <Pressable accessibilityRole="button" style={s.bigBtn} onPress={nextStage}>
               <Text style={s.bigBtnText}>On to {stages[stage + 1].name}</Text>
             </Pressable>
           </View>
@@ -140,13 +140,13 @@ export default function ChinesePlacementScreen({ navigation }: Props) {
                 {stages[i].name}: {r.right}/{r.total} {placementPassed(r.right, r.total) ? "· passed" : "· start here"}
               </Text>
             ))}
-            <Pressable
+            <Pressable accessibilityRole="button"
               style={s.bigBtn}
               onPress={() => navigation.replace("LessonList", { moduleKey: `zh-${at.path}` as LessonModuleKey })}
             >
               <Text style={s.bigBtnText}>Go to {at.name}</Text>
             </Pressable>
-            <Pressable style={s.linkBtn} onPress={() => navigation.goBack()}>
+            <Pressable accessibilityRole="button" style={s.linkBtn} onPress={() => navigation.goBack()}>
               <Text style={s.linkBtnText}>All Chinese levels</Text>
             </Pressable>
           </View>

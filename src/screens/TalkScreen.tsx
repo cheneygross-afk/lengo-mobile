@@ -3,6 +3,7 @@
 // translation starts hidden; a slip in the learner's message gets a fix in
 // the green feedback box under it. Replies are read aloud (switchable).
 // The chat is kept on the phone, one per level. Plan-only (PlanLock).
+import { trackEvent } from "@/lib/analytics";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -100,6 +101,7 @@ function TalkChat({ navigation }: Props) {
     const turns = withLearner.map((m) => (m.role === "partner" ? { role: "partner" as const, text: m.reply.reply } : { role: "learner" as const, text: m.text }));
     const r = await askLuz(level, turns);
     setBusy(false);
+    trackEvent("talk_message", { level, turn: withLearner.length, ok: r.ok, error: r.ok ? null : r.error });
     if (!r.ok) {
       setMsgs(before);
       setDraft(text);
@@ -159,10 +161,10 @@ function TalkChat({ navigation }: Props) {
                     <Text style={s.bubbleText}>{m.reply.reply}</Text>
                   </View>
                   <View style={s.actions}>
-                    <Pressable onPress={() => speak(m.reply.reply, SPANISH_LANG)} hitSlop={8}>
+                    <Pressable accessibilityRole="button" onPress={() => speak(m.reply.reply, SPANISH_LANG)} hitSlop={8}>
                       <Text style={s.action}>▶ Listen</Text>
                     </Pressable>
-                    <Pressable
+                    <Pressable accessibilityRole="button"
                       hitSlop={8}
                       onPress={() =>
                         setShown((prev) => {
@@ -187,7 +189,7 @@ function TalkChat({ navigation }: Props) {
                 {m.correction && (
                   <View style={s.fix}>
                     <Text style={s.fixLabel}>A more natural way to say it</Text>
-                    <Pressable onPress={() => speak(m.correction!.fixed, SPANISH_LANG)}>
+                    <Pressable accessibilityRole="button" onPress={() => speak(m.correction!.fixed, SPANISH_LANG)}>
                       <Text style={s.fixText}>{m.correction.fixed}</Text>
                     </Pressable>
                     <Text style={s.fixNote}>{m.correction.note}</Text>
@@ -212,7 +214,7 @@ function TalkChat({ navigation }: Props) {
           <Pressable onPress={toggleVoice} hitSlop={8} accessibilityRole="switch" accessibilityState={{ checked: voiceOn }}>
             <Text style={s.footerText}>{voiceOn ? "☑" : "☐"} Read {PARTNER_NAME}&apos;s replies aloud</Text>
           </Pressable>
-          <Pressable onPress={restart} hitSlop={8}>
+          <Pressable accessibilityRole="button" onPress={restart} hitSlop={8}>
             <Text style={s.footerText}>Start over</Text>
           </Pressable>
         </View>

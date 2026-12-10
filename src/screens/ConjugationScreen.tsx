@@ -51,7 +51,7 @@ export default function ConjugationScreen({ route }: Props) {
     <View style={s.flex}>
       <View style={s.tabs}>
         {(["tables", "drill"] as const).map((t) => (
-          <Pressable key={t} onPress={() => setTab(t)} style={[s.tab, tab === t && s.tabOn]}>
+          <Pressable accessibilityRole="button" key={t} onPress={() => setTab(t)} style={[s.tab, tab === t && s.tabOn]}>
             <Text style={[s.tabText, tab === t && s.tabTextOn]}>{t === "tables" ? "Verb tables" : "Drill"}</Text>
           </Pressable>
         ))}
@@ -92,7 +92,7 @@ function Tables({ initialVerb }: { initialVerb: string | null }) {
         <View style={s.results}>
           {results.length === 0 && <Text style={s.muted}>No verb found.</Text>}
           {results.map((r) => (
-            <Pressable key={r.infinitive} onPress={() => pick(r.infinitive)} style={s.resultRow}>
+            <Pressable accessibilityRole="button" key={r.infinitive} onPress={() => pick(r.infinitive)} style={s.resultRow}>
               <Text style={s.resultTitle}>
                 {r.infinitive}
                 {r.en ? <Text style={s.muted}> · {r.en}</Text> : null}
@@ -117,7 +117,7 @@ function Tables({ initialVerb }: { initialVerb: string | null }) {
           <Text style={s.muted}>Popular verbs</Text>
           <View style={s.chips}>
             {POPULAR.map((v) => (
-              <Pressable key={v} onPress={() => pick(v)} style={s.chip}>
+              <Pressable accessibilityRole="button" key={v} onPress={() => pick(v)} style={s.chip}>
                 <Text style={s.chipText}>{v}</Text>
               </Pressable>
             ))}
@@ -200,7 +200,7 @@ function VerbTables({ infinitive, onPick }: { infinitive: string; onPick: (inf: 
         <FlashcardStarButton key={verb.infinitive} card={{ source: "conjugation", sourceTitle: "Verb conjugation", es: verb.infinitive, en: verb.en, level: "", levelPath: "" }} />
       ) : null}
       {canToggle && (
-        <Pressable onPress={() => onPick(verb.pronominal ? verb.base : `${verb.base}se`)}>
+        <Pressable accessibilityRole="button" onPress={() => onPick(verb.pronominal ? verb.base : `${verb.base}se`)}>
           <Text style={s.link}>{verb.pronominal ? `Show ${verb.base} without se` : `Show ${verb.base}se`}</Text>
         </Pressable>
       )}
@@ -238,7 +238,7 @@ function VerbTables({ infinitive, onPick }: { infinitive: string; onPick: (inf: 
           </View>
         </View>
       ))}
-      <Pressable onPress={() => setShowRare((v) => !v)} style={{ marginTop: 18 }}>
+      <Pressable accessibilityRole="button" onPress={() => setShowRare((v) => !v)} style={{ marginTop: 18 }}>
         <Text style={s.link}>{showRare ? "Hide" : "Show"} rare and literary tenses</Text>
       </Pressable>
       {showRare && (
@@ -280,7 +280,7 @@ const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 function Chip({ on, onPress, label }: { on: boolean; onPress: () => void; label: string }) {
   return (
-    <Pressable onPress={onPress} style={[s.chip, on && s.chipOn]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={[s.chip, on && s.chipOn]}>
       <Text style={[s.chipText, on && s.chipTextOn]}>{label}</Text>
     </Pressable>
   );
@@ -360,7 +360,7 @@ function Drill() {
           <Text style={s.small}>
             Question {index + 1} of {questions.length} · Score {results.filter((r) => r.correct).length}/{results.length}
           </Text>
-          <Pressable onPress={() => setQuestions(null)}>
+          <Pressable accessibilityRole="button" onPress={() => setQuestions(null)}>
             <Text style={s.link}>End drill</Text>
           </Pressable>
         </View>
@@ -398,7 +398,7 @@ function Drill() {
               </Text>
             </View>
           )}
-          <Pressable style={s.button} onPress={() => (checked ? next() : check())}>
+          <Pressable accessibilityRole="button" style={s.button} onPress={() => (checked ? next() : check())}>
             <Text style={s.buttonText}>{checked ? "Next" : "Check"}</Text>
           </Pressable>
         </View>
@@ -423,10 +423,10 @@ function Drill() {
             <TapText text={r.typed} lang={SPANISH_LANG} mode="target" />)
           </Text>
         ))}
-        <Pressable style={s.button} onPress={start}>
+        <Pressable accessibilityRole="button" style={s.button} onPress={start}>
           <Text style={s.buttonText}>New drill</Text>
         </Pressable>
-        <Pressable onPress={() => setQuestions(null)} style={{ marginTop: 12, alignItems: "center" }}>
+        <Pressable accessibilityRole="button" onPress={() => setQuestions(null)} style={{ marginTop: 12, alignItems: "center" }}>
           <Text style={s.link}>Change settings</Text>
         </Pressable>
       </ScrollView>
@@ -467,7 +467,7 @@ function Drill() {
           <Chip key={n} on={count === n} onPress={() => setCount(n)} label={String(n)} />
         ))}
       </View>
-      <Pressable style={[s.button, !ready && { opacity: 0.4 }]} onPress={start} disabled={!ready}>
+      <Pressable accessibilityRole="button" style={[s.button, !ready && { opacity: 0.4 }]} onPress={start} disabled={!ready}>
         <Text style={s.buttonText}>Start drill</Text>
       </Pressable>
       {!ready && <Text style={[s.small, { marginTop: 8 }]}>Pick at least one tense and one person.</Text>}

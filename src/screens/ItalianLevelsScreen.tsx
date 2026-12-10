@@ -122,7 +122,7 @@ export default function ItalianLevelsScreen({ navigation }: Props) {
       );
     }
     return (
-      <Pressable
+      <Pressable accessibilityRole="button"
         key={level.key}
         style={[styles.card, { borderLeftColor: color }]}
         onPress={() => navigation.navigate("LessonList", { italianLevel: level.key })}
@@ -140,7 +140,7 @@ export default function ItalianLevelsScreen({ navigation }: Props) {
         Start at Beginner and work your way up.
       </Text>
       {next && (
-        <Pressable
+        <Pressable accessibilityRole="button"
           style={styles.continueCard}
           onPress={() => navigation.navigate("LessonRunner", { slug: next.lesson.slug, levelPath: next.levelPath })}
         >
@@ -162,27 +162,27 @@ export default function ItalianLevelsScreen({ navigation }: Props) {
         </>
       )}
       <View style={styles.links}>
-        <Pressable style={styles.link} onPress={() => navigation.navigate("TodayReview", { lang: "it" })}>
+        <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("TodayReview", { lang: "it" })}>
           <Text style={styles.linkTitle}>Today's review</Text>
           <Text style={styles.linkBody}>The questions you missed in Italian lessons, then your Italian flashcards.</Text>
         </Pressable>
         {ITALIAN_TOOLS.length > 0 && (
-          <Pressable style={styles.link} onPress={() => navigation.navigate("StudyTools", { lang: "it" })}>
+          <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("StudyTools", { lang: "it" })}>
             <Text style={styles.linkTitle}>Study tools</Text>
             <Text style={styles.linkBody}>{italianToolsSummary()}</Text>
           </Pressable>
         )}
-        <Pressable style={styles.link} onPress={() => navigation.navigate("ReadingLevels", { lang: "it" })}>
+        <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("ReadingLevels", { lang: "it" })}>
           <Text style={styles.linkTitle}>Stories</Text>
           <Text style={styles.linkBody}>
             Original Italian stories from Beginner to Mastery, with audio and questions. Tap any word for its meaning.
           </Text>
         </Pressable>
-        <Pressable style={styles.link} onPress={() => navigation.navigate("Flashcards", { lang: "it" })}>
+        <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("Flashcards", { lang: "it" })}>
           <Text style={styles.linkTitle}>Flashcards</Text>
           <Text style={styles.linkBody}>Star a word or sentence in any lesson to add it to your Italian flashcards.</Text>
         </Pressable>
-        <Pressable style={styles.link} onPress={() => navigation.navigate("Review", { lang: "it" })}>
+        <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("Review", { lang: "it" })}>
           <Text style={styles.linkTitle}>Saved lessons</Text>
           <Text style={styles.linkBody}>The Italian lessons you saved to review.</Text>
         </Pressable>

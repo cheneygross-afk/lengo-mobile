@@ -98,7 +98,7 @@ export default function GlossaryScreen({ navigation }: Props) {
           />
           <View style={s.chips}>
             {LEVELS.map((lv) => (
-              <Pressable key={lv} onPress={() => setLevel(lv)} style={[s.chip, level === lv && s.chipOn]}>
+              <Pressable accessibilityRole="button" key={lv} onPress={() => setLevel(lv)} style={[s.chip, level === lv && s.chipOn]}>
                 <Text style={[s.chipText, level === lv && s.chipTextOn]}>{lv === "All" ? "All levels" : lv}</Text>
               </Pressable>
             ))}
@@ -133,7 +133,7 @@ export default function GlossaryScreen({ navigation }: Props) {
               <TapText text={e.senses.join("; ")} lang={SPANISH_LANG} mode={e.def ? "target" : "english"} style={s.meaning} />
             </Text>
             {e.sources.map((src) => (
-              <Pressable
+              <Pressable accessibilityRole="button"
                 key={`${src.kind}:${src.slug}`}
                 onPress={() =>
                   src.kind === "lesson"
@@ -145,11 +145,11 @@ export default function GlossaryScreen({ navigation }: Props) {
               </Pressable>
             ))}
             <View style={s.actions}>
-              <Pressable onPress={() => void save(e)} disabled={saved} style={[s.action, saved && { opacity: 0.6 }]}>
+              <Pressable accessibilityRole="button" onPress={() => void save(e)} disabled={saved} style={[s.action, saved && { opacity: 0.6 }]}>
                 <Text style={s.actionText}>{saved ? "Saved to flashcards" : "Save to flashcards"}</Text>
               </Pressable>
               {verb && (
-                <Pressable onPress={() => navigation.navigate("Conjugation", { verb })} style={s.action}>
+                <Pressable accessibilityRole="button" onPress={() => navigation.navigate("Conjugation", { verb })} style={s.action}>
                   <Text style={s.actionText}>Conjugate</Text>
                 </Pressable>
               )}

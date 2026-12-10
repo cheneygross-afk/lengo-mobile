@@ -108,7 +108,7 @@ export default function JapaneseLevelsScreen({ navigation }: Props) {
           const source = LESSON_SOURCES[mod.key];
           const done = completed[mod.key];
           return (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={mod.key}
               style={styles.card}
               onPress={() => navigation.navigate("LessonList", { moduleKey: mod.key })}
