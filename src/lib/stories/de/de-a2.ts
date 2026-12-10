@@ -4,6 +4,8 @@ import { DE_A2_S01_STORIES } from "./batches/de-a2-s01";
 import { DE_A2_S02_STORIES } from "./batches/de-a2-s02";
 import { DE_A2_S03_STORIES } from "./batches/de-a2-s03";
 import { DE_A2_S04_STORIES } from "./batches/de-a2-s04";
+import { DE_A2_S05_STORIES } from "./batches/de-a2-s05";
+import { DE_A2_S06_STORIES } from "./batches/de-a2-s06";
 
 // German course: DE-A2 stories (see de-a1.ts for the conventions).
 export const DE_A2_STORIES: Story[] = [
@@ -11,4 +13,6 @@ export const DE_A2_STORIES: Story[] = [
   ...DE_A2_S02_STORIES,
   ...DE_A2_S03_STORIES,
   ...DE_A2_S04_STORIES,
+  ...DE_A2_S05_STORIES,
+  ...DE_A2_S06_STORIES,
 ];

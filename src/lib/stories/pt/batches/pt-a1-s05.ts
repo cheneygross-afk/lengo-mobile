@@ -1,0 +1,257 @@
+// Synced from cheneygross-afk/lengo:src/lib/stories/pt/batches/pt-a1-s05.ts by scripts/sync-content.mjs -- edit it there, not here.
+import type { Story, StoryGloss } from "../../types";
+
+// PT-A1 stories, batch 5 (see ../pt-a1.ts for the conventions).
+
+export const PT_A1_S05_STORIES: Story[] = [
+  {
+    slug: "pt-a-chuva-das-duas",
+    level: "PT-A1",
+    title: `A chuva das duas`,
+    subtitle: `Pedro is new in Belém and does not understand why his colleagues plan everything around the afternoon rain.`,
+    paragraphs: [
+      `Pedro é de Curitiba, mas agora mora em Belém. Hoje é o primeiro dia dele no trabalho novo. O escritório é grande e os colegas são simpáticos.`,
+      `Ao meio-dia, uma colega, a Jaqueline, pergunta: “Pedro, você quer tomar um sorvete com a gente hoje?” “Quero, sim! A que horas?” “Depois da chuva.” Pedro olha pela janela. O céu está azul e o sol está forte.`,
+      `“Que chuva?”, ele pergunta. Jaqueline ri. “Aqui em Belém chove quase todo dia à tarde. Você não tem guarda-chuva?” “Não. Em Curitiba eu só uso casaco.”`,
+      `Às duas horas, o céu fica escuro. Às duas e dez, chove muito. Pedro olha a rua, surpreso. Às três, a chuva para e o sol volta.`,
+      `Os colegas pegam as bolsas. “Vamos?”, diz Jaqueline. Na sorveteria, Pedro pede sorvete de cupuaçu. No caminho de volta, ele compra um guarda-chuva amarelo.`,
+    ],
+    questions: [
+      {
+        question: `Where is Pedro from?`,
+        options: [`Belém`, `Curitiba`, `Fortaleza`, `Manaus`],
+        correctIndex: 1,
+        explanation: `"Pedro é de Curitiba, mas agora mora em Belém."`,
+      },
+      {
+        question: `When do the colleagues want to go for ice cream?`,
+        options: [`Before lunch`, `At midday`, `After the rain`, `At night`],
+        correctIndex: 2,
+        explanation: `Jaqueline says "Depois da chuva."`,
+      },
+      {
+        question: `Why is Pedro surprised by the invitation?`,
+        options: [`The sky is blue and the sun is strong.`, `He does not like ice cream.`, `He has a lot of work.`, `The ice cream shop is closed.`],
+        correctIndex: 0,
+        explanation: `He looks out of the window: "O céu está azul e o sol está forte."`,
+      },
+      {
+        question: `What does Pedro buy on the way back?`,
+        options: [`A coat`, `A bag`, `Another ice cream`, `A yellow umbrella`],
+        correctIndex: 3,
+        explanation: `"Ele compra um guarda-chuva amarelo."`,
+      },
+    ],
+  },
+  {
+    slug: "pt-a-aula-de-samba",
+    level: "PT-A1",
+    title: `A aula de samba`,
+    subtitle: `Shy Júlia goes to her first samba class in Rio and finds a partner who dances even worse than she does.`,
+    paragraphs: [
+      `Júlia tem vinte e seis anos e mora no Rio de Janeiro. Ela é carioca, mas tem um segredo: ela não sabe sambar. Nas festas, ela sempre fica sentada.`,
+      `Hoje é sábado e Júlia está numa escola de dança na Lapa. É a primeira aula dela. Ela está nervosa. Na sala tem doze pessoas e um espelho muito grande.`,
+      `O professor fala: “Um, dois, três! Um, dois, três!” Júlia olha os pés dela. Eles não fazem um, dois, três. Eles fazem três, um, um.`,
+      `Do lado dela, um rapaz alto também dança muito mal. Ele pisa no pé de Júlia. “Desculpa! Eu sou gaúcho. Eu só sei dançar vanerão.” “Tudo bem. Eu sou carioca e não sei dançar nada.”`,
+      `Os dois riem. O nome dele é Rodrigo. No fim da aula, eles ainda dançam mal, mas dançam felizes. “Você vem no próximo sábado?”, ele pergunta. “Venho. Mas com um sapato mais forte.”`,
+    ],
+    questions: [
+      {
+        question: `What is Júlia's secret?`,
+        options: [`She is not from Rio.`, `She does not like parties.`, `She cannot dance samba.`, `She is a dance teacher.`],
+        correctIndex: 2,
+        explanation: `"Ela tem um segredo: ela não sabe sambar."`,
+      },
+      {
+        question: `How does Júlia feel at the start of the class?`,
+        options: [`Nervous`, `Tired`, `Angry`, `Bored`],
+        correctIndex: 0,
+        explanation: `"É a primeira aula dela. Ela está nervosa."`,
+      },
+      {
+        question: `What does Rodrigo do?`,
+        options: [`He teaches the class.`, `He leaves early.`, `He dances very well.`, `He steps on Júlia's foot.`],
+        correctIndex: 3,
+        explanation: `"Ele pisa no pé de Júlia."`,
+      },
+      {
+        question: `What will Júlia bring next Saturday?`,
+        options: [`A friend`, `A stronger shoe`, `A mirror`, `A bottle of water`],
+        correctIndex: 1,
+        explanation: `She says she will come "com um sapato mais forte".`,
+      },
+    ],
+  },
+  {
+    slug: "pt-o-suco-do-dia",
+    level: "PT-A1",
+    title: `O suco do dia`,
+    subtitle: `At a juice stand in Salvador, a visitor from the south reads a menu full of fruit she has never heard of.`,
+    paragraphs: [
+      `Camila é de Florianópolis e está de férias em Salvador. Faz muito calor. Ela vê uma lanchonete pequena com um cartaz: “Sucos naturais”. Ela entra.`,
+      `No cardápio tem muitos nomes: cajá, umbu, graviola, mangaba, seriguela. Camila não conhece nenhum. Em Florianópolis, ela sempre bebe suco de laranja ou de uva.`,
+      `“Bom dia! Qual suco a senhora quer?”, pergunta o atendente. “Eu não sei. Qual é o melhor?” “Depende. A senhora gosta de doce ou de azedo?” “De doce.” “Então é graviola.”`,
+      `O suco é branco e muito gelado. Camila bebe devagar. “Nossa, que delícia!” O atendente sorri. “Amanhã a senhora prova o de cajá.”`,
+      `Camila volta no dia seguinte, e no outro também. Em seis dias, ela prova seis sucos. No último dia, ela compra uma caixa de frutas para a mãe. No aeroporto, a mala dela tem um cheiro muito bom.`,
+    ],
+    questions: [
+      {
+        question: `Why does Camila go into the juice stand?`,
+        options: [`She is hungry.`, `She knows the attendant.`, `It is raining.`, `It is very hot.`],
+        correctIndex: 3,
+        explanation: `"Faz muito calor", and she sees a sign for natural juices.`,
+      },
+      {
+        question: `What is Camila's problem with the menu?`,
+        options: [`It is too expensive.`, `She does not know any of the fruits.`, `It has only orange juice.`, `She cannot read it.`],
+        correctIndex: 1,
+        explanation: `"Camila não conhece nenhum."`,
+      },
+      {
+        question: `Which juice does the attendant suggest first?`,
+        options: [`Graviola`, `Cajá`, `Orange`, `Grape`],
+        correctIndex: 0,
+        explanation: `She likes sweet things, so he says "Então é graviola."`,
+      },
+      {
+        question: `What does Camila buy on the last day?`,
+        options: [`Six juices`, `A new suitcase`, `A box of fruit for her mother`, `A menu`],
+        correctIndex: 2,
+        explanation: `"Ela compra uma caixa de frutas para a mãe."`,
+      },
+    ],
+  },
+  {
+    slug: "pt-o-prato-da-vizinha",
+    level: "PT-A1",
+    title: `O prato da vizinha`,
+    subtitle: `Lucas learns from his mother that in Brazil you never give a neighbour's plate back empty.`,
+    paragraphs: [
+      `Lucas mora sozinho num apartamento em Belo Horizonte. Ele é novo no prédio. Um dia, a vizinha do 302, dona Marlene, toca a campainha. Ela tem um prato na mão. “Oi, meu filho! É bolo de fubá. É para você.”`,
+      `O bolo é muito gostoso. Lucas come tudo em dois dias. Depois, ele lava o prato e liga para a mãe.`,
+      `“Mãe, a vizinha me deu um bolo. Agora eu vou devolver o prato.” “Vazio?” “É, vazio.” “Não, Lucas! Prato de vizinha nunca volta vazio. Você precisa colocar alguma coisa.”`,
+      `Lucas olha a cozinha. Ele não sabe fazer bolo. Ele só sabe fazer brigadeiro. Então ele faz vinte brigadeiros e coloca no prato.`,
+      `Dona Marlene abre a porta e fica muito feliz. “Que lindo! Obrigada!” Três dias depois, a campainha toca de novo. É dona Marlene, com o mesmo prato. Agora tem pão de queijo.`,
+    ],
+    questions: [
+      {
+        question: `What does dona Marlene bring Lucas?`,
+        options: [`Cheese bread`, `A corn cake`, `Brigadeiros`, `An empty plate`],
+        correctIndex: 1,
+        explanation: `She says "É bolo de fubá. É para você."`,
+      },
+      {
+        question: `What does Lucas's mother tell him?`,
+        options: [`To wash the plate again`, `To keep the plate`, `To buy a new plate`, `That a neighbour's plate never goes back empty`],
+        correctIndex: 3,
+        explanation: `"Prato de vizinha nunca volta vazio."`,
+      },
+      {
+        question: `What does Lucas put on the plate?`,
+        options: [`Twenty brigadeiros`, `A cake`, `Fruit`, `Nothing`],
+        correctIndex: 0,
+        explanation: `"Ele faz vinte brigadeiros e coloca no prato."`,
+      },
+      {
+        question: `What happens three days later?`,
+        options: [`Lucas moves out.`, `Lucas's mother visits.`, `Dona Marlene comes back with the same plate and cheese bread.`, `Dona Marlene asks for the recipe.`],
+        correctIndex: 2,
+        explanation: `She rings again "com o mesmo prato. Agora tem pão de queijo."`,
+      },
+    ],
+  },
+  {
+    slug: "pt-segunda-sem-cafe",
+    level: "PT-A1",
+    title: `Segunda sem café`,
+    subtitle: `On a Monday morning Marcos discovers there is no coffee at home, and the whole day starts going wrong.`,
+    paragraphs: [
+      `É segunda-feira, seis e meia da manhã. Marcos acorda com sono e vai para a cozinha. Ele abre o armário. O pote de café está vazio. “Ah, não!”`,
+      `Sem café, Marcos não funciona. Ele coloca uma meia azul e uma meia preta. Ele pega a chave do carro, mas hoje ele vai de metrô. Ele sai de casa de chinelo e precisa voltar.`,
+      `No metrô, ele dorme em pé. Ele passa da estação e chega atrasado. No escritório, a máquina de café está quebrada. Marcos quer chorar.`,
+      `Às dez horas, a chefe, dona Helena, olha para ele. “Marcos, você está bem?” “Estou sem café desde ontem.” Ela ri e abre a bolsa. Dentro tem uma garrafa térmica. “Eu sempre trago de casa. Quer um pouco?”`,
+      `Marcos bebe uma xícara, depois outra. O mundo fica bonito de novo. À noite, ele passa no mercado e compra três pacotes de café. Nunca mais.`,
+    ],
+    questions: [
+      {
+        question: `What does Marcos discover in the kitchen?`,
+        options: [`The coffee jar is empty.`, `The kitchen is dirty.`, `He has no milk.`, `His keys are missing.`],
+        correctIndex: 0,
+        explanation: `"O pote de café está vazio."`,
+      },
+      {
+        question: `What mistake does Marcos make at home?`,
+        options: [`He forgets his phone.`, `He eats too much.`, `He puts on one blue sock and one black sock.`, `He breaks a cup.`],
+        correctIndex: 2,
+        explanation: `"Ele coloca uma meia azul e uma meia preta."`,
+      },
+      {
+        question: `What is wrong at the office?`,
+        options: [`The boss is angry.`, `The coffee machine is broken.`, `The office is closed.`, `There are no chairs.`],
+        correctIndex: 1,
+        explanation: `"No escritório, a máquina de café está quebrada."`,
+      },
+      {
+        question: `How does dona Helena help?`,
+        options: [`She sends him home.`, `She fixes the machine.`, `She buys him lunch.`, `She shares coffee from her thermos.`],
+        correctIndex: 3,
+        explanation: `She has "uma garrafa térmica" in her bag and offers him some.`,
+      },
+    ],
+  },
+];
+
+export const PT_A1_S05_GLOSSES: Record<string, StoryGloss[]> = {
+  "pt-a-chuva-das-duas": [
+    { es: "o escritório", en: "office", forms: ["escritório"] },
+    { es: "o sorvete", en: "ice cream", forms: ["sorvete"] },
+    { es: "a chuva", en: "rain", forms: ["chuva"] },
+    { es: "o céu", en: "sky", forms: ["céu"] },
+    { es: "chover", en: "to rain", forms: ["chove"] },
+    { es: "o guarda-chuva", en: "umbrella", forms: ["guarda-chuva"] },
+    { es: "o casaco", en: "coat", forms: ["casaco"] },
+    { es: "escuro", en: "dark", forms: ["escuro"] },
+  ],
+  "pt-a-aula-de-samba": [
+    { es: "o segredo", en: "secret", forms: ["segredo"] },
+    { es: "sambar", en: "to dance samba", forms: ["sambar"] },
+    { es: "sentado", en: "sitting, seated", forms: ["sentada"] },
+    { es: "o espelho", en: "mirror", forms: ["espelho"] },
+    { es: "o pé", en: "foot", forms: ["pé", "pés"] },
+    { es: "o rapaz", en: "young man", forms: ["rapaz"] },
+    { es: "pisar", en: "to step on", forms: ["pisa"] },
+    { es: "o sapato", en: "shoe", forms: ["sapato"] },
+  ],
+  "pt-o-suco-do-dia": [
+    { es: "as férias", en: "holidays, vacation", forms: ["férias"] },
+    { es: "a lanchonete", en: "snack bar", forms: ["lanchonete"] },
+    { es: "o cartaz", en: "sign, poster", forms: ["cartaz"] },
+    { es: "o cardápio", en: "menu", forms: ["cardápio"] },
+    { es: "o atendente", en: "attendant, server", forms: ["atendente"] },
+    { es: "azedo", en: "sour", forms: ["azedo"] },
+    { es: "gelado", en: "ice-cold", forms: ["gelado"] },
+    { es: "provar", en: "to try, to taste", forms: ["prova"] },
+    { es: "o cheiro", en: "smell", forms: ["cheiro"] },
+  ],
+  "pt-o-prato-da-vizinha": [
+    { es: "o prédio", en: "building", forms: ["prédio"] },
+    { es: "a vizinha", en: "neighbour (woman)", forms: ["vizinha"] },
+    { es: "a campainha", en: "doorbell", forms: ["campainha"] },
+    { es: "o prato", en: "plate", forms: ["prato"] },
+    { es: "o bolo de fubá", en: "cornmeal cake", forms: ["fubá"] },
+    { es: "devolver", en: "to give back", forms: ["devolver"] },
+    { es: "vazio", en: "empty", forms: ["vazio"] },
+    { es: "o brigadeiro", en: "Brazilian chocolate sweet", forms: ["brigadeiro", "brigadeiros"] },
+  ],
+  "pt-segunda-sem-cafe": [
+    { es: "o sono", en: "sleepiness", forms: ["sono"] },
+    { es: "o armário", en: "cupboard", forms: ["armário"] },
+    { es: "o pote", en: "jar", forms: ["pote"] },
+    { es: "a meia", en: "sock", forms: ["meia"] },
+    { es: "o chinelo", en: "flip-flop, slipper", forms: ["chinelo"] },
+    { es: "atrasado", en: "late", forms: ["atrasado"] },
+    { es: "quebrado", en: "broken", forms: ["quebrada"] },
+    { es: "a garrafa térmica", en: "thermos flask", forms: ["garrafa"] },
+    { es: "a xícara", en: "cup", forms: ["xícara"] },
+  ],
+};

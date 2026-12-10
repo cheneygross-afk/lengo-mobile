@@ -8,6 +8,10 @@ import { FR_B2_S05_STORIES } from "./batches/fr-b2-s05";
 import { FR_B2_S06_STORIES } from "./batches/fr-b2-s06";
 import { FR_B2_S07_STORIES } from "./batches/fr-b2-s07";
 import { FR_B2_S08_STORIES } from "./batches/fr-b2-s08";
+import { FR_B2_S09_STORIES } from "./batches/fr-b2-s09";
+import { FR_B2_S10_STORIES } from "./batches/fr-b2-s10";
+import { FR_B2_S11_STORIES } from "./batches/fr-b2-s11";
+import { FR_B2_S12_STORIES } from "./batches/fr-b2-s12";
 
 // French course: FR-B2 stories (see fr-a1.ts for the conventions).
 export const FR_B2_STORIES: Story[] = [
@@ -19,4 +23,8 @@ export const FR_B2_STORIES: Story[] = [
   ...FR_B2_S06_STORIES,
   ...FR_B2_S07_STORIES,
   ...FR_B2_S08_STORIES,
+  ...FR_B2_S09_STORIES,
+  ...FR_B2_S10_STORIES,
+  ...FR_B2_S11_STORIES,
+  ...FR_B2_S12_STORIES,
 ];

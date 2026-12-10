@@ -1,5 +1,6 @@
 // Synced from cheneygross-afk/lengo:src/lib/stories/a2.ts by scripts/sync-content.mjs -- edit it there, not here.
 import type { Story } from "./types";
+import { A2_ADDED_STORIES } from "./a2-added";
 import { A2_NONFICTION } from "./nonfiction-a2";
 
 const A2_FICTION: Story[] = [
@@ -4038,4 +4039,4 @@ const A2_FICTION: Story[] = [
 ];
 
 // Fiction first, then the nonfiction texts (explainers, articles, columns).
-export const A2_STORIES: Story[] = [...A2_FICTION, ...A2_NONFICTION];
+export const A2_STORIES: Story[] = [...A2_FICTION, ...A2_NONFICTION, ...A2_ADDED_STORIES];

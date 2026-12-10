@@ -8,6 +8,10 @@ import { IT_C1_S05_STORIES, IT_C1_S05_GLOSSES } from "./batches/it-c1-s05";
 import { IT_C1_S06_STORIES, IT_C1_S06_GLOSSES } from "./batches/it-c1-s06";
 import { IT_C1_S07_STORIES, IT_C1_S07_GLOSSES } from "./batches/it-c1-s07";
 import { IT_C1_S08_STORIES, IT_C1_S08_GLOSSES } from "./batches/it-c1-s08";
+import { IT_C1_S09_STORIES, IT_C1_S09_GLOSSES } from "./batches/it-c1-s09";
+import { IT_C1_S10_STORIES, IT_C1_S10_GLOSSES } from "./batches/it-c1-s10";
+import { IT_C1_S11_STORIES, IT_C1_S11_GLOSSES } from "./batches/it-c1-s11";
+import { IT_C1_S12_STORIES, IT_C1_S12_GLOSSES } from "./batches/it-c1-s12";
 
 // Italian course: IT-C1 stories (conventions in ./it-a1.ts). Batches
 // it-c1-s01 ... it-c1-s08 are imported as they're written.
@@ -20,6 +24,10 @@ export const IT_C1_STORIES: Story[] = [
   ...IT_C1_S06_STORIES,
   ...IT_C1_S07_STORIES,
   ...IT_C1_S08_STORIES,
+  ...IT_C1_S09_STORIES,
+  ...IT_C1_S10_STORIES,
+  ...IT_C1_S11_STORIES,
+  ...IT_C1_S12_STORIES,
 ];
 
 export const IT_C1_STORY_GLOSSES: Record<string, StoryGloss[]> = {
@@ -31,4 +39,8 @@ export const IT_C1_STORY_GLOSSES: Record<string, StoryGloss[]> = {
   ...IT_C1_S06_GLOSSES,
   ...IT_C1_S07_GLOSSES,
   ...IT_C1_S08_GLOSSES,
+  ...IT_C1_S09_GLOSSES,
+  ...IT_C1_S10_GLOSSES,
+  ...IT_C1_S11_GLOSSES,
+  ...IT_C1_S12_GLOSSES,
 };

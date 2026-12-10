@@ -1,0 +1,257 @@
+// Synced from cheneygross-afk/lengo:src/lib/stories/pt/batches/pt-a1-s06.ts by scripts/sync-content.mjs -- edit it there, not here.
+import type { Story, StoryGloss } from "../../types";
+
+// PT-A1 stories, batch 6 (see ../pt-a1.ts for the conventions).
+
+export const PT_A1_S06_STORIES: Story[] = [
+  {
+    slug: "pt-a-bola-no-quintal",
+    level: "PT-A1",
+    title: `A bola no quintal`,
+    subtitle: `The children of the street lose their football in the yard of the neighbour everyone is afraid of.`,
+    paragraphs: [
+      `Na Rua das Acácias, as crianças jogam futebol todo dia depois da escola. O gol é o portão da casa do Tiago. A bola é velha, mas é boa.`,
+      `Hoje, o Tiago chuta forte demais. A bola voa por cima do muro e cai no quintal do seu Alberto. As crianças ficam em silêncio. Seu Alberto é um senhor sério. Ele nunca sorri e não gosta de barulho.`,
+      `“Quem vai lá?”, pergunta a Bia. Ninguém responde. “Eu vou”, diz a Bia. Ela tem nove anos e não tem medo de nada. Ela toca a campainha.`,
+      `Seu Alberto abre a porta com a bola na mão. “É de vocês?” “É, sim. Desculpa, seu Alberto.” Ele olha a bola, depois olha as crianças. “Essa bola está muito velha. Esperem aqui.”`,
+      `Ele entra e volta com uma bola nova, branca e azul. “Era do meu neto. Ele mora longe agora. Podem jogar, mas com uma condição: eu sou o juiz.” No dia seguinte, a rua tem um juiz de setenta e dois anos, com apito e tudo.`,
+    ],
+    questions: [
+      {
+        question: `Where does the ball land?`,
+        options: [`In seu Alberto's yard`, `On the roof of the school`, `In Tiago's house`, `In the street`],
+        correctIndex: 0,
+        explanation: `"A bola voa por cima do muro e cai no quintal do seu Alberto."`,
+      },
+      {
+        question: `Why are the children silent?`,
+        options: [`The game is over.`, `Tiago is hurt.`, `Seu Alberto is a serious man who does not like noise.`, `It starts to rain.`],
+        correctIndex: 2,
+        explanation: `"Seu Alberto é um senhor sério. Ele nunca sorri e não gosta de barulho."`,
+      },
+      {
+        question: `Who goes to ring the bell?`,
+        options: [`Tiago`, `Seu Alberto's grandson`, `All the children together`, `Bia`],
+        correctIndex: 3,
+        explanation: `Bia says "Eu vou", and then "ela toca a campainha".`,
+      },
+      {
+        question: `What is seu Alberto's condition?`,
+        options: [`The children must play quietly.`, `He is the referee.`, `They must play in another street.`, `They must pay for the ball.`],
+        correctIndex: 1,
+        explanation: `He says: "com uma condição: eu sou o juiz."`,
+      },
+    ],
+  },
+  {
+    slug: "pt-o-carrinho-errado",
+    level: "PT-A1",
+    title: `O carrinho errado`,
+    subtitle: `At the supermarket Ana reaches the checkout and finds that the things in her trolley are not hers.`,
+    paragraphs: [
+      `É sábado de manhã e o supermercado está cheio. Ana tem uma lista: arroz, feijão, tomate, queijo e sabão. Ela coloca tudo no carrinho e para na frente dos iogurtes.`,
+      `Ela escolhe um iogurte de morango, coloca no carrinho e vai para o caixa. A fila é grande. Ana olha o celular e espera.`,
+      `No caixa, ela começa a tirar as compras. Uma caixa de cerveja. Três pacotes de carvão. Dois quilos de carne. Um iogurte de morango. “Ué! Isso não é meu!”`,
+      `Atrás dela, um homem chega correndo com outro carrinho. Dentro tem arroz, feijão, tomate, queijo e sabão. “Moça, eu acho que este carrinho é seu. Eu sou vegetariano? Não! Cadê minha carne?”`,
+      `Os dois riem e trocam os carrinhos. “Churrasco hoje?”, pergunta Ana. “É. Aniversário do meu pai.” “Então leva o iogurte também. É de sobremesa.”`,
+    ],
+    questions: [
+      {
+        question: `What is on Ana's list?`,
+        options: [`Beer, charcoal and meat`, `Rice, beans, tomato, cheese and soap`, `Only yoghurt`, `Bread and coffee`],
+        correctIndex: 1,
+        explanation: `"Ana tem uma lista: arroz, feijão, tomate, queijo e sabão."`,
+      },
+      {
+        question: `What does Ana find in the trolley at the checkout?`,
+        options: [`Nothing at all`, `Her phone`, `Beer, charcoal and meat`, `Two strawberry yoghurts`],
+        correctIndex: 2,
+        explanation: `She takes out "uma caixa de cerveja", "três pacotes de carvão" and "dois quilos de carne".`,
+      },
+      {
+        question: `Why does the man come running?`,
+        options: [`He works at the supermarket.`, `He wants to pay for Ana.`, `He has lost his wallet.`, `He has Ana's trolley and wants his meat.`],
+        correctIndex: 3,
+        explanation: `He says "eu acho que este carrinho é seu" and asks "Cadê minha carne?"`,
+      },
+      {
+        question: `Why is the man buying meat and charcoal?`,
+        options: [`For a barbecue on his father's birthday`, `For his restaurant`, `For Ana`, `For a school party`],
+        correctIndex: 0,
+        explanation: `Ana asks "Churrasco hoje?" and he answers "É. Aniversário do meu pai."`,
+      },
+    ],
+  },
+  {
+    slug: "pt-duas-malas-azuis",
+    level: "PT-A1",
+    title: `Duas malas azuis`,
+    subtitle: `Renata arrives at her hotel in Recife, opens her blue suitcase, and finds a wedding suit inside.`,
+    paragraphs: [
+      `Renata chega ao aeroporto de Recife às oito da noite. Ela está cansada. Ela pega a mala azul na esteira, chama um táxi e vai para o hotel.`,
+      `No quarto, ela abre a mala para pegar o pijama. Mas não tem pijama. Tem um terno preto, uma gravata e um sapato de homem, número quarenta e quatro. “Meu Deus! Esta mala não é minha!”`,
+      `Na mala tem uma etiqueta com um nome, Fábio, e um telefone. Renata liga. “Alô? Fábio? Eu acho que estou com a sua mala.” “Graças a Deus! E eu estou com a sua. Tem um vestido verde aqui.”`,
+      `“O senhor precisa do terno hoje?” “Preciso amanhã cedo. É o meu casamento!” “Seu casamento? Parabéns! Onde o senhor está?” “No Hotel Atlântico.” Renata olha a chave do quarto dela. Hotel Atlântico.`,
+      `Cinco minutos depois, os dois trocam as malas no corredor do terceiro andar. Fábio está muito feliz. “Você salvou meu casamento. Quer ir à festa?” No dia seguinte, Renata usa o vestido verde.`,
+    ],
+    questions: [
+      {
+        question: `What does Renata find in the suitcase?`,
+        options: [`Her pyjamas`, `A green dress`, `A black suit, a tie and a man's shoes`, `Nothing`],
+        correctIndex: 2,
+        explanation: `"Tem um terno preto, uma gravata e um sapato de homem."`,
+      },
+      {
+        question: `How does Renata find the owner?`,
+        options: [`She goes back to the airport.`, `She asks at reception.`, `She waits for a call.`, `There is a tag with a name and a phone number.`],
+        correctIndex: 3,
+        explanation: `"Na mala tem uma etiqueta com um nome, Fábio, e um telefone."`,
+      },
+      {
+        question: `Why does Fábio need the suit?`,
+        options: [`His wedding is the next morning.`, `He has a job interview.`, `He is going to a funeral.`, `He works at the hotel.`],
+        correctIndex: 0,
+        explanation: `He says: "Preciso amanhã cedo. É o meu casamento!"`,
+      },
+      {
+        question: `Where is Fábio staying?`,
+        options: [`At the airport`, `In the same hotel as Renata`, `At his parents' house`, `In another city`],
+        correctIndex: 1,
+        explanation: `He is at the Hotel Atlântico, and Renata's room key says "Hotel Atlântico" too.`,
+      },
+    ],
+  },
+  {
+    slug: "pt-o-churrasco-da-namorada",
+    level: "PT-A1",
+    title: `O churrasco da namorada`,
+    subtitle: `Gustavo takes his vegetarian girlfriend to meet his family in Porto Alegre, where Sunday lunch is always a barbecue.`,
+    paragraphs: [
+      `A família do Gustavo é de Porto Alegre. Todo domingo, eles fazem churrasco. O pai, seu Jorge, cuida da carne. A mãe faz salada de batata. Os tios trazem o chimarrão.`,
+      `Neste domingo, Gustavo vai apresentar a namorada, a Marina. Ele está nervoso. Marina é de São Paulo e é vegetariana. “Pai, a Marina não come carne.” Seu Jorge fica em silêncio. “Nem frango?” “Nem frango.”`,
+      `Ao meio-dia, Marina chega com uma sacola. “Oi, seu Jorge! Eu trouxe uma coisa para a churrasqueira. Posso?” Na sacola tem abacaxi, queijo, pão com alho e legumes.`,
+      `Seu Jorge olha o abacaxi, desconfiado. Mas ele coloca tudo no fogo, do lado da carne. Meia hora depois, o tio Beto prova o abacaxi com canela. “Bah, que coisa boa!”`,
+      `No fim do almoço, não tem mais abacaxi nem queijo. Seu Jorge fala baixinho para Marina: “Domingo que vem, você traz mais?” Gustavo sorri. Agora ela é da família.`,
+    ],
+    questions: [
+      {
+        question: `What does Gustavo's family do every Sunday?`,
+        options: [`They go to the beach.`, `They visit São Paulo.`, `They eat at a restaurant.`, `They have a barbecue.`],
+        correctIndex: 3,
+        explanation: `"Todo domingo, eles fazem churrasco."`,
+      },
+      {
+        question: `Why is Gustavo nervous?`,
+        options: [`His girlfriend is vegetarian.`, `He cannot cook.`, `His father is ill.`, `Marina is late.`],
+        correctIndex: 0,
+        explanation: `"Marina é de São Paulo e é vegetariana."`,
+      },
+      {
+        question: `What does Marina bring?`,
+        options: [`Chicken`, `Pineapple, cheese, garlic bread and vegetables`, `Potato salad`, `Nothing`],
+        correctIndex: 1,
+        explanation: `"Na sacola tem abacaxi, queijo, pão com alho e legumes."`,
+      },
+      {
+        question: `What does seu Jorge ask Marina at the end?`,
+        options: [`To eat some meat`, `To go home`, `To bring more next Sunday`, `To make the salad`],
+        correctIndex: 2,
+        explanation: `He asks quietly whether she will bring more "domingo que vem".`,
+      },
+    ],
+  },
+  {
+    slug: "pt-o-elevador-parado",
+    level: "PT-A1",
+    title: `O elevador parado`,
+    subtitle: `Two neighbours who have never said more than good morning get stuck in the lift together for forty minutes.`,
+    paragraphs: [
+      `Patrícia mora no oitavo andar. O vizinho dela, o Henrique, mora no nono. Eles se veem todo dia no elevador. Ela diz “bom dia”, ele diz “bom dia”, e é só isso. Faz dois anos.`,
+      `Hoje, às sete da noite, os dois entram no elevador. Entre o quarto e o quinto andar, o elevador para. A luz fica fraca. Patrícia aperta o botão vermelho. O porteiro responde: “Calma! O técnico chega em quarenta minutos.”`,
+      `Quarenta minutos! Os dois sentam no chão. No começo, ninguém fala. Depois, a barriga do Henrique faz um barulho. Patrícia ri. “Eu tenho pão de queijo na bolsa. Você quer?”`,
+      `Eles comem e conversam. Henrique é professor de música. Patrícia é enfermeira. Os dois gostam de filmes antigos e os dois têm gatos. O gato dela se chama Pelé. O gato dele se chama Garrincha.`,
+      `Quando a porta abre, eles quase ficam tristes. “Sexta-feira tem um filme antigo no cinema da praça”, diz Henrique. “Eu sei”, diz Patrícia. “A gente vai de escada?”`,
+    ],
+    questions: [
+      {
+        question: `How long have the two neighbours only said good morning?`,
+        options: [`Two days`, `Two months`, `Two years`, `Forty minutes`],
+        correctIndex: 2,
+        explanation: `They say "bom dia" and nothing more: "Faz dois anos."`,
+      },
+      {
+        question: `What happens between the fourth and fifth floors?`,
+        options: [`Patrícia gets out.`, `The lift stops.`, `Henrique falls asleep.`, `The doorman gets in.`],
+        correctIndex: 1,
+        explanation: `"Entre o quarto e o quinto andar, o elevador para."`,
+      },
+      {
+        question: `What makes Patrícia laugh?`,
+        options: [`A joke by the doorman`, `A message on her phone`, `The name of Henrique's cat`, `Henrique's stomach makes a noise.`],
+        correctIndex: 3,
+        explanation: `"A barriga do Henrique faz um barulho. Patrícia ri."`,
+      },
+      {
+        question: `What do the two have in common?`,
+        options: [`They both like old films and have cats.`, `They are both teachers.`, `They both live on the ninth floor.`, `They are both from Rio.`],
+        correctIndex: 0,
+        explanation: `"Os dois gostam de filmes antigos e os dois têm gatos."`,
+      },
+    ],
+  },
+];
+
+export const PT_A1_S06_GLOSSES: Record<string, StoryGloss[]> = {
+  "pt-a-bola-no-quintal": [
+    { es: "o portão", en: "gate", forms: ["portão"] },
+    { es: "chutar", en: "to kick", forms: ["chuta"] },
+    { es: "o muro", en: "wall", forms: ["muro"] },
+    { es: "o quintal", en: "backyard", forms: ["quintal"] },
+    { es: "o barulho", en: "noise", forms: ["barulho"] },
+    { es: "o medo", en: "fear", forms: ["medo"] },
+    { es: "o neto", en: "grandson", forms: ["neto"] },
+    { es: "o juiz", en: "referee, judge", forms: ["juiz"] },
+    { es: "o apito", en: "whistle", forms: ["apito"] },
+  ],
+  "pt-o-carrinho-errado": [
+    { es: "cheio", en: "full, crowded", forms: ["cheio"] },
+    { es: "o carrinho", en: "shopping trolley", forms: ["carrinho", "carrinhos"] },
+    { es: "o sabão", en: "soap", forms: ["sabão"] },
+    { es: "o caixa", en: "checkout", forms: ["caixa"] },
+    { es: "a fila", en: "queue, line", forms: ["fila"] },
+    { es: "o carvão", en: "charcoal", forms: ["carvão"] },
+    { es: "trocar", en: "to swap, to exchange", forms: ["trocam"] },
+    { es: "a sobremesa", en: "dessert", forms: ["sobremesa"] },
+  ],
+  "pt-duas-malas-azuis": [
+    { es: "a mala", en: "suitcase", forms: ["mala", "malas"] },
+    { es: "a esteira", en: "baggage belt", forms: ["esteira"] },
+    { es: "o terno", en: "suit", forms: ["terno"] },
+    { es: "a gravata", en: "tie", forms: ["gravata"] },
+    { es: "a etiqueta", en: "tag, label", forms: ["etiqueta"] },
+    { es: "o vestido", en: "dress", forms: ["vestido"] },
+    { es: "o casamento", en: "wedding", forms: ["casamento"] },
+    { es: "o corredor", en: "corridor", forms: ["corredor"] },
+  ],
+  "pt-o-churrasco-da-namorada": [
+    { es: "o churrasco", en: "barbecue", forms: ["churrasco"] },
+    { es: "cuidar", en: "to take care of", forms: ["cuida"] },
+    { es: "o chimarrão", en: "hot mate tea of the south", forms: ["chimarrão"] },
+    { es: "apresentar", en: "to introduce", forms: ["apresentar"] },
+    { es: "a sacola", en: "bag", forms: ["sacola"] },
+    { es: "a churrasqueira", en: "barbecue grill", forms: ["churrasqueira"] },
+    { es: "o abacaxi", en: "pineapple", forms: ["abacaxi"] },
+    { es: "desconfiado", en: "suspicious, wary", forms: ["desconfiado"] },
+    { es: "a canela", en: "cinnamon", forms: ["canela"] },
+  ],
+  "pt-o-elevador-parado": [
+    { es: "o andar", en: "floor, storey", forms: ["andar"] },
+    { es: "fraco", en: "weak, dim", forms: ["fraca"] },
+    { es: "apertar", en: "to press", forms: ["aperta"] },
+    { es: "o porteiro", en: "doorman", forms: ["porteiro"] },
+    { es: "o chão", en: "floor, ground", forms: ["chão"] },
+    { es: "a barriga", en: "belly, stomach", forms: ["barriga"] },
+    { es: "a enfermeira", en: "nurse", forms: ["enfermeira"] },
+    { es: "a escada", en: "stairs", forms: ["escada"] },
+  ],
+};

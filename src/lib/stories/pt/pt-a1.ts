@@ -4,6 +4,8 @@ import { PT_A1_S01_STORIES, PT_A1_S01_GLOSSES } from "./batches/pt-a1-s01";
 import { PT_A1_S02_STORIES, PT_A1_S02_GLOSSES } from "./batches/pt-a1-s02";
 import { PT_A1_S03_STORIES, PT_A1_S03_GLOSSES } from "./batches/pt-a1-s03";
 import { PT_A1_S04_STORIES, PT_A1_S04_GLOSSES } from "./batches/pt-a1-s04";
+import { PT_A1_S05_STORIES, PT_A1_S05_GLOSSES } from "./batches/pt-a1-s05";
+import { PT_A1_S06_STORIES, PT_A1_S06_GLOSSES } from "./batches/pt-a1-s06";
 
 // Brazilian Portuguese course: PT-A1 stories. Conventions for every file in
 // this folder (checked by scripts/check-portuguese-stories.ts):
@@ -24,6 +26,8 @@ export const PT_A1_STORIES: Story[] = [
   ...PT_A1_S02_STORIES,
   ...PT_A1_S03_STORIES,
   ...PT_A1_S04_STORIES,
+  ...PT_A1_S05_STORIES,
+  ...PT_A1_S06_STORIES,
 ];
 
 export const PT_A1_STORY_GLOSSES: Record<string, StoryGloss[]> = {
@@ -31,4 +35,6 @@ export const PT_A1_STORY_GLOSSES: Record<string, StoryGloss[]> = {
   ...PT_A1_S02_GLOSSES,
   ...PT_A1_S03_GLOSSES,
   ...PT_A1_S04_GLOSSES,
+  ...PT_A1_S05_GLOSSES,
+  ...PT_A1_S06_GLOSSES,
 };

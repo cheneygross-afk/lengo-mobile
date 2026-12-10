@@ -1,10 +1,12 @@
 // Synced from cheneygross-afk/lengo:src/lib/stories/a1-glosses.ts by scripts/sync-content.mjs -- edit it there, not here.
 import { A1_STARTER_GLOSSES } from "./a1-starter";
+import { A1_ADDED_GLOSSES } from "./a1-added";
 import type { StoryGloss } from "./types";
 
 // English glosses for the A1 stories, keyed by story slug. See glosses.ts.
 export const A1_STORY_GLOSSES: Record<string, StoryGloss[]> = {
   ...A1_STARTER_GLOSSES,
+  ...A1_ADDED_GLOSSES,
   "marta-driving-test": [
     { es: "la señal", en: "sign", forms: ["señales"] },
     { es: "conducir", en: "to drive", forms: ["conduce", "conducir"] },

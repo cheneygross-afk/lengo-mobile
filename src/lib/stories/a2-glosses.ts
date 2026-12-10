@@ -1,8 +1,10 @@
 // Synced from cheneygross-afk/lengo:src/lib/stories/a2-glosses.ts by scripts/sync-content.mjs -- edit it there, not here.
 import type { StoryGloss } from "./types";
+import { A2_ADDED_GLOSSES } from "./a2-added";
 
 // English glosses for the A2 stories, keyed by story slug. See glosses.ts.
 export const A2_STORY_GLOSSES: Record<string, StoryGloss[]> = {
+  ...A2_ADDED_GLOSSES,
   "first-day-new-school": [
     { es: "desaparecer", en: "to disappear", forms: ["desapareció"] },
     { es: "elegir", en: "to choose", forms: ["eligió"] },

@@ -1,5 +1,6 @@
 // Synced from cheneygross-afk/lengo:src/lib/stories/b1.ts by scripts/sync-content.mjs -- edit it there, not here.
 import type { Story } from "./types";
+import { B1_ADDED_STORIES } from "./b1-added";
 import { B1_NONFICTION } from "./nonfiction-b1";
 
 const B1_FICTION: Story[] = [
@@ -4156,4 +4157,4 @@ const B1_FICTION: Story[] = [
 ];
 
 // Fiction first, then the nonfiction texts (explainers, articles, columns).
-export const B1_STORIES: Story[] = [...B1_FICTION, ...B1_NONFICTION];
+export const B1_STORIES: Story[] = [...B1_FICTION, ...B1_NONFICTION, ...B1_ADDED_STORIES];

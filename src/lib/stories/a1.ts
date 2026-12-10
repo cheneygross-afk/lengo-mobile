@@ -1,5 +1,6 @@
 // Synced from cheneygross-afk/lengo:src/lib/stories/a1.ts by scripts/sync-content.mjs -- edit it there, not here.
 import { A1_STARTER_STORIES } from "./a1-starter";
+import { A1_ADDED_STORIES } from "./a1-added";
 import type { Story } from "./types";
 
 export const A1_STORIES: Story[] = [
@@ -3953,4 +3954,5 @@ export const A1_STORIES: Story[] = [
       },
     ],
   },
+  ...A1_ADDED_STORIES,
 ];

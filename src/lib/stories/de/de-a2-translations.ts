@@ -3,6 +3,8 @@ import { DE_A2_S01_ENGLISH } from "./batches/de-a2-s01";
 import { DE_A2_S02_ENGLISH } from "./batches/de-a2-s02";
 import { DE_A2_S03_ENGLISH } from "./batches/de-a2-s03";
 import { DE_A2_S04_ENGLISH } from "./batches/de-a2-s04";
+import { DE_A2_S05_ENGLISH } from "./batches/de-a2-s05";
+import { DE_A2_S06_ENGLISH } from "./batches/de-a2-s06";
 
 // English translations of the DE-A2 stories, one per paragraph, keyed by
 // story slug. Keep each list the same length as the story's paragraphs.
@@ -11,4 +13,6 @@ export const DE_A2_STORY_ENGLISH: Record<string, string[]> = {
   ...DE_A2_S02_ENGLISH,
   ...DE_A2_S03_ENGLISH,
   ...DE_A2_S04_ENGLISH,
+  ...DE_A2_S05_ENGLISH,
+  ...DE_A2_S06_ENGLISH,
 };
