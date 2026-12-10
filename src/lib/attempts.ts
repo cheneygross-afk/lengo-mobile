@@ -27,6 +27,7 @@ import { RECENT_ITEM_DAYS, composeReview, type ReviewCandidate } from "@/lib/cur
 import { attemptConcepts, itemIdOf, lessonConceptId, lessonItems } from "@/lib/curriculum/items";
 import { curriculumFor } from "@/lib/lessons/curricula";
 import { LESSON_SOURCES, type LessonModuleKey } from "@/lib/lessons/registry";
+import { loadOldSpanishStudied, oldSpanishVersion } from "@/lib/lessons/old-spanish/load";
 import { getMissedQuestions, isMissedQuestionDue } from "@/lib/lessons/missedQuestions";
 import { MIX_STORAGE_KEY, SPACED_INTERVAL_DAYS, type SpacedSchedule } from "@/lib/dailyReview";
 import { supabase } from "@/lib/supabase/client";
@@ -203,8 +204,11 @@ export async function getDueConcepts(course: string, now: number = Date.now()): 
 
 /** The question bank by concept, built once from the content the app ships. */
 let bank: Map<string, ReviewCandidate[]> | null = null;
+// Rebuilt when more of the older Spanish course has come from the website.
+let bankVersion = -1;
 function localBank(): Map<string, ReviewCandidate[]> {
-  if (bank) return bank;
+  if (bank && bankVersion === oldSpanishVersion()) return bank;
+  bankVersion = oldSpanishVersion();
   bank = new Map();
   for (const key of Object.keys(LESSON_SOURCES) as LessonModuleKey[]) {
     const source = LESSON_SOURCES[key];
@@ -234,6 +238,9 @@ function localBank(): Map<string, ReviewCandidate[]> {
 export async function buildUnifiedReview(course: string, now: number = Date.now()): Promise<ReviewCandidate[]> {
   if (course === "es") await migrateLegacyOnce();
   const due = (await getDueConcepts(course, now)).slice(0, 40);
+  // The older Spanish course's questions for the levels the learner has
+  // studied (downloaded the first time, see lessons/old-spanish/load.ts).
+  if (course === "es") await loadOldSpanishStudied();
   const dueSet = new Set(due.map((d) => d.concept));
   const candidates = new Map<string, ReviewCandidate[]>();
   for (const lp of course === "es" ? SPANISH_TRACKS : [])

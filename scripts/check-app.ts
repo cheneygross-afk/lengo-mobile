@@ -74,5 +74,16 @@ check("streak alive before studying today", streakFromDays(days, "2026-12-11").c
 check("streak broken after a missed day", streakFromDays(days, "2026-12-12").current === 0);
 check("minutes on a day", minutesOn(days, "2026-12-10") === 4);
 
+// ---- the older Spanish course's outline (old-spanish/skeleton.json) ----
+// The app carries only this outline (metro.config.js); after a content
+// sync, run scripts/build-old-spanish-skeleton.ts so it matches again.
+{
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const skeleton = require("../src/lib/lessons/old-spanish/skeleton.json") as Record<string, { slug: string }[]>;
+  const keys = ["a1", "a2", "b1", "b2", "c1", "c2", "cosas-coloquiales"] as const;
+  const off = keys.filter((k) => skeleton[k]?.map((l) => l.slug).join(" ") !== LESSON_SOURCES[k].lessons.map((l) => l.slug).join(" "));
+  check("old Spanish outline matches the lessons", off.length === 0, off.length ? `rebuild for ${off.join(", ")}` : "");
+}
+
 console.log(`check-app: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

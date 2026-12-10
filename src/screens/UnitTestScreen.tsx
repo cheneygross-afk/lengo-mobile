@@ -20,11 +20,14 @@ import { curriculumFor } from "@/lib/lessons/curricula";
 import { testOutItems } from "@/lib/curriculum/assess";
 import type { Lesson } from "@/lib/lessons/types";
 import { isLazyLevelPath, lazyLevelIfLoaded, loadLazyLevel } from "@/lib/lessons/lazyLevels";
+import { isOldSpanishLevel, loadOldSpanishLevel, oldSpanishReady } from "@/lib/lessons/old-spanish/load";
 
 /** A unit from units.ts (Spanish), a module's assembled units (Chinese),
  * or a French, German or Portuguese level's units (once that level is loaded). */
 function lookUpUnit(levelPath: string, unitId: string): { label: string; required: Lesson[] } | undefined {
   if (isLazyLevelPath(levelPath)) return lazyLevelIfLoaded(levelPath)?.units.find((u) => u.id === unitId);
+  // The older Spanish course's questions come from the website (old-spanish/load.ts).
+  if (isOldSpanishLevel(levelPath) && !oldSpanishReady(levelPath)) return undefined;
   return findUnit(levelPath, unitId) ?? LESSON_SOURCES[levelPath as LessonModuleKey]?.units?.find((u) => u.id === unitId);
 }
 
@@ -55,9 +58,12 @@ export default function UnitTestScreen({ route, navigation }: Props) {
   // A French, German or Portuguese level is normally loaded already (the test is opened
   // from its lesson list); if not, it's loaded here and the unit looked up again.
   const [lazyLoads, setLazyLoads] = useState(0);
+  const [oldFailed, setOldFailed] = useState(false);
   useEffect(() => {
     if (isLazyLevelPath(levelPath) && !lazyLevelIfLoaded(levelPath))
       void loadLazyLevel(levelPath)?.then(() => setLazyLoads((n) => n + 1));
+    else if (isOldSpanishLevel(levelPath) && !oldSpanishReady(levelPath))
+      void loadOldSpanishLevel(levelPath).then((ok) => (ok ? setLazyLoads((n) => n + 1) : setOldFailed(true)));
   }, [levelPath]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const unit = useMemo(() => lookUpUnit(levelPath, unitId), [levelPath, unitId, lazyLoads]);
@@ -90,7 +96,13 @@ export default function UnitTestScreen({ route, navigation }: Props) {
   if (!unit) {
     return (
       <View style={s.screen}>
-        <Text style={s.body}>This unit couldn't be found.</Text>
+        <Text style={s.body}>
+          {isOldSpanishLevel(levelPath) && !oldSpanishReady(levelPath)
+            ? oldFailed
+              ? "The test needs an internet connection the first time. Connect and come back."
+              : "Getting the test ready…"
+            : "This unit couldn't be found."}
+        </Text>
       </View>
     );
   }

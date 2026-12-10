@@ -24,7 +24,8 @@ import type { BuildStep, Exercise, Lesson, LessonSection, LessonTable } from "@/
 import type { SpeechLang } from "@/lib/speech";
 import { displayTitle } from "@/lib/lessons/levels";
 import { unitOf } from "@/lib/lessons/units";
-import { LEVEL_EXIT_SLUGS } from "@/lib/lessons/sequencing";
+import { LEVEL_EXIT_SLUGS } from "@/lib/lessons/level-exits";
+import { isOldSpanishLevel, loadOldSpanishLevel, oldSpanishReady } from "@/lib/lessons/old-spanish/load";
 import { authoredQuestions, buildReviewQuestions } from "@/lib/lessons/drill";
 import { helpOf, lessonFlow, lessonTables, RETEACH_AFTER, RETEACH_FOLLOW, stageOf, type BodyPiece, type Stage } from "@/lib/lessons/lessonFlow";
 import { OPENING_LESSON_MAX, capLesson, coreQuestions, practiceRound } from "@/lib/lessons/practiceCap";
@@ -224,6 +225,33 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
       cancelled = true;
     };
   }, [lazyPath, lazyData?.levelPath, lazyRetry]);
+  // A lesson of the older Spanish course: the app carries its outline, and
+  // its sections and questions come from the website the first time
+  // (lessons/old-spanish/load.ts) -- until then, the same spinner.
+  const oldLevel = useMemo(() => {
+    if (lazyPath || newKey) return null;
+    const found = findLessonBySlug(slug);
+    const key = found ? moduleKeyForLesson(found) : null;
+    return isOldSpanishLevel(key) ? key : null;
+  }, [slug, lazyPath, newKey]);
+  const [oldReady, setOldReady] = useState(() => !oldLevel || oldSpanishReady(oldLevel));
+  const [oldFailed, setOldFailed] = useState(false);
+  const [oldRetry, setOldRetry] = useState(0);
+  useEffect(() => {
+    if (!oldLevel) return setOldReady(true);
+    if (oldSpanishReady(oldLevel)) return setOldReady(true);
+    let cancelled = false;
+    setOldReady(false);
+    setOldFailed(false);
+    void loadOldSpanishLevel(oldLevel).then((ok) => {
+      if (cancelled) return;
+      if (ok) setOldReady(true);
+      else setOldFailed(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [oldLevel, oldRetry]);
   // Every other track's slugs are unique across the Spanish, Japanese and
   // Chinese courses, so the slug alone finds the lesson regardless of which
   // one the learner came from -- LessonList, Review, or a level picker.
@@ -231,11 +259,12 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
   const track = useMemo<{ levelPath: string; lessons: Lesson[] } | null>(() => {
     if (newKey) return newData ? { levelPath: route.params.levelPath ?? newData.unit.level, lessons: Object.values(newData.data.parts) } : null;
     if (lazyPath) return lazyData && lazyData.levelPath === lazyPath ? lazyData : null;
+    if (oldLevel && !oldReady) return null;
     const found = findLessonBySlug(slug);
     if (!found) return null;
     const source = LESSON_SOURCES[moduleKeyForLesson(found)];
     return { levelPath: source.levelPath, lessons: source.lessons };
-  }, [slug, lazyPath, lazyData, newKey, newData, route.params.levelPath]);
+  }, [slug, lazyPath, lazyData, newKey, newData, route.params.levelPath, oldLevel, oldReady]);
   const rawLesson = useMemo(
     () =>
       newKey
@@ -244,8 +273,10 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
           : undefined
         : lazyPath
           ? track?.lessons.find((l) => l.slug === slug)
-          : findLessonBySlug(slug),
-    [slug, lazyPath, track, newKey, newData, shownTopic]
+          : oldLevel && !oldReady
+            ? undefined
+            : findLessonBySlug(slug),
+    [slug, lazyPath, track, newKey, newData, shownTopic, oldLevel, oldReady]
   );
   const remote = !!lazyPath || !!newKey;
   const levelPath = track?.levelPath ?? "a1";
@@ -790,6 +821,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
 
   if (lazyPath && !track) return <LevelDownload failed={lazyFailed} onRetry={() => setLazyRetry((n) => n + 1)} />;
   if (newKey && !newData) return <LevelDownload failed={newFailed} onRetry={() => setNewRetry((n) => n + 1)} />;
+  if (oldLevel && !oldReady) return <LevelDownload failed={oldFailed} onRetry={() => setOldRetry((n) => n + 1)} />;
   if (!lesson) {
     return (
       <View style={s.center}>
