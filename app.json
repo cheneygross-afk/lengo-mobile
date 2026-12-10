@@ -55,7 +55,17 @@
       "./plugins/withOptionalPortrait",
       "expo-iap",
       "./plugins/withoutPushEntitlement",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow $(PRODUCT_NAME) to use your microphone so you can record yourself speaking and compare it with the model. Recordings stay on your device.",
+          "speechRecognitionPermission": "Allow $(PRODUCT_NAME) to turn what you say into text so you can talk to Luz out loud.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
+      ]
     ],
     "splash": {
       "image": "./assets/splash-icon.png",
