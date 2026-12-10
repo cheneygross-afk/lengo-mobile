@@ -146,6 +146,8 @@ export type AppStackParamList = {
   // lang "ko": the Korean course's (missed questions, then Korean flashcards).
   // lang "it": the Italian course's, the same way.
   TodayReview: { lang?: ToolsLangBeta } | undefined;
+  // Phrase of the day from the learner's dialect (src/lib/dialects).
+  Phrase: { course: string } | undefined;
   // Hub for the Spanish reference/practice tools below (grammar,
   // conjugation, DELE practice, glossary) plus the placement test.
   // lang "fr": the French course's tools (grammar, conjugation, DELF/DALF,

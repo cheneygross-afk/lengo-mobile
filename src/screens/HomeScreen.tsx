@@ -5,6 +5,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AppStackParamList } from "@/navigation/types";
 import { useAuth } from "@/lib/auth/AuthContext";
 import TranslateBar from "@/components/TranslateBar";
+import PhraseOfTheDay from "@/components/PhraseOfTheDay";
 import GlowBackground from "@/ui/GlowBackground";
 import FeatureTile, { TILE_COLORS } from "@/ui/FeatureTile";
 import { FlashcardPreview, LessonPreview, ReviewPreview, StoryPreview, VerbPreview, WritingPreview } from "@/ui/FeaturePreviews";
@@ -418,6 +419,9 @@ export default function HomeScreen({ navigation }: Props) {
               />
             )
           )}
+
+          {/* Phrase of the day from the learner's dialect (src/lib/dialects). */}
+          {summary && <PhraseOfTheDay course={language} onMore={() => navigation.navigate("Phrase", { course: language })} />}
 
           {summary && (
             <View style={styles.statsRow}>
