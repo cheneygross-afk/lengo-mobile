@@ -5,7 +5,7 @@ import { courseName } from "@/lib/courses";
 import type { CourseId } from "@/lib/courses";
 import { APP_WEBSITE, IS_LANGUAGES_APP } from "@/lib/appVariant";
 import ApplePlans from "./ApplePlans";
-import { APPLE_IAP } from "@/lib/applePurchases";
+import { STORE_IAP } from "@/lib/applePurchases";
 import { trackEvent } from "@/lib/analytics";
 import { cardShadow, colors, fonts } from "@/ui/theme";
 import { Icon } from "@/ui/Icon";
@@ -42,7 +42,7 @@ export default function PlanLock({
   const [opening, setOpening] = useState(false);
   const language = courseName(course);
   const includes = course === "es" ? SPANISH_INCLUDES : COURSE_INCLUDES(course, language);
-  const planName = APPLE_IAP || IS_LANGUAGES_APP ? `${language} Premium` : `Focused Lessons for ${language}`;
+  const planName = STORE_IAP || IS_LANGUAGES_APP ? `${language} Premium` : `Focused Lessons for ${language}`;
 
   useEffect(() => {
     trackEvent("paywall_view", { course, kind, title: title?.slice(0, 80) ?? null });
@@ -68,11 +68,11 @@ export default function PlanLock({
         </View>
       </View>
 
-      {APPLE_IAP ? <ApplePlans course={course} /> : null}
+      {STORE_IAP ? <ApplePlans course={course} /> : null}
       {canLinkToWebPlans() ? (
         <>
           <Pressable
-            style={[s.btn, APPLE_IAP && s.btnQuiet, opening && s.btnDisabled]}
+            style={[s.btn, STORE_IAP && s.btnQuiet, opening && s.btnDisabled]}
             disabled={opening}
             accessibilityRole="button"
             onPress={async () => {
@@ -82,7 +82,7 @@ export default function PlanLock({
               setOpening(false);
             }}
           >
-            <Text style={[s.btnText, APPLE_IAP && s.btnTextQuiet]}>{opening ? "Opening…" : APPLE_IAP ? "Or buy on the website" : "See plans"}</Text>
+            <Text style={[s.btnText, STORE_IAP && s.btnTextQuiet]}>{opening ? "Opening…" : STORE_IAP ? "Or buy on the website" : "See plans"}</Text>
           </Pressable>
           <Text style={s.note}>Opens {APP_WEBSITE.replace("https://", "")} in your browser, already signed in.</Text>
         </>
