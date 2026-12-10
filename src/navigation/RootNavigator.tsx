@@ -2,7 +2,7 @@ import { levelName, withLevelNames } from "@/lib/levelNames";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useEffect } from "react";
-import { View, ActivityIndicator, AppState } from "react-native";
+import { View, ActivityIndicator, AppState, StyleSheet } from "react-native";
 import { stopAllAudio } from "@/lib/speech";
 import { planCovers, useAuth } from "@/lib/auth/AuthContext";
 import type { AppStackParamList, AuthStackParamList } from "@/navigation/types";
@@ -277,12 +277,24 @@ export default function RootNavigator() {
   }
 
   return (
-    <NavigationContainer
-      // A new screen stops every sound (a screen that plays a question as
-      // it opens has just started its own, which is left playing).
-      onStateChange={() => stopAllAudio(300)}
-    >
-      {session ? <AppNavigator /> : <AuthNavigator />}
-    </NavigationContainer>
+    // On an iPad (or any wide screen) the app keeps a phone-like column in
+    // the middle instead of stretching cards and lessons edge to edge; on a
+    // phone the column is simply the whole screen.
+    <View style={frame.outer}>
+      <View style={frame.column}>
+        <NavigationContainer
+          // A new screen stops every sound (a screen that plays a question as
+          // it opens has just started its own, which is left playing).
+          onStateChange={() => stopAllAudio(300)}
+        >
+          {session ? <AppNavigator /> : <AuthNavigator />}
+        </NavigationContainer>
+      </View>
+    </View>
   );
 }
+
+const frame = StyleSheet.create({
+  outer: { flex: 1, backgroundColor: "#F1EBE1", alignItems: "center" },
+  column: { flex: 1, width: "100%", maxWidth: 720, backgroundColor: "#FAF7F2" },
+});
