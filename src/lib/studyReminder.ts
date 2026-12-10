@@ -6,7 +6,9 @@
 // so someone who studies every day never sees one. Nothing is sent from a
 // server; turning notifications off in Settings stops them.
 //
-// Permission is asked once, at the end of a lesson (never on first open).
+// Permission is asked once: after the setup questions, when leaving a
+// lesson partway, or at the end of a lesson, whichever comes first (never
+// on first open).
 import * as Notifications from "expo-notifications";
 import { readJSON, writeJSON } from "./storage/asyncStore";
 
@@ -44,7 +46,7 @@ async function allowed(): Promise<boolean> {
   }
 }
 
-/** Ask for permission once, at the end of a lesson. */
+/** Ask for permission once (setup, leaving a lesson, or a lesson's end). */
 export async function askForStudyReminders(): Promise<void> {
   try {
     if (await readJSON<boolean>(ASKED_KEY, false)) return;

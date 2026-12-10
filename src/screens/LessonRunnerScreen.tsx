@@ -322,7 +322,11 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
   // A level's opening part (a new learner's first lesson) asks fewer, and
   // finishing it counts as done, so the first session ends with a win.
   const opening = !!newData && newData.step.kind === "lesson" && isOpeningStep(newData.course, newData.step.key);
-  const passPercent = opening ? 0 : LESSON_PASS_PERCENT;
+  // No pass mark anywhere in the first unit of the course either (app
+  // review 2026-12-10): a new learner who got 7 of 16 on part 2 of lesson 1
+  // was told to try again and left. Missed questions still go to review.
+  const firstUnit = !!newData && newData.step.kind === "lesson" && newData.step.unit === "a1/1";
+  const passPercent = opening || firstUnit ? 0 : LESSON_PASS_PERCENT;
   const capped = useMemo(() => (lesson ? capLesson(lesson, opening ? OPENING_LESSON_MAX : undefined) : null), [lesson, opening]);
   const baseSteps = useMemo<Step[]>(() => {
     if (!lesson || !capped || dueMissed === null || variety === null) return [];
@@ -971,9 +975,18 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
       navigation.goBack();
       return;
     }
-    Alert.alert("Exit lesson?", "Your progress in this lesson won't be saved.", [
+    // The app keeps the learner's place (resume, above), so say so; the old
+    // "won't be saved" wording was wrong. Leaving partway is also a moment
+    // to offer the reminder to come back (lib/studyReminder.ts).
+    Alert.alert("Leave the lesson?", "We'll keep your place, so you can pick up right here next time.", [
       { text: "Keep going", style: "cancel" },
-      { text: "Exit", style: "destructive", onPress: () => navigation.goBack() },
+      {
+        text: "Leave",
+        onPress: () => {
+          navigation.goBack();
+          void askForStudyReminders().then(queueStudyReminders);
+        },
+      },
     ]);
   }
 

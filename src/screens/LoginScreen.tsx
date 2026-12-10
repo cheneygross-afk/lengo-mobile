@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   View,
   Text,
@@ -12,15 +12,10 @@ import {
 } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AuthStackParamList } from "@/navigation/types";
-import { cardShadow, colors, fonts } from "@/ui/theme";
-import { Icon } from "@/ui/Icon";
 import GlowBackground from "@/ui/GlowBackground";
 import AuthBrand, { authStyles } from "@/ui/AuthBrand";
-import { requiredLessons } from "@/lib/lessons/levels";
-import { LESSON_SOURCES } from "@/lib/lessons/registry";
-import { loadNewCourse, openingStepOf } from "@/lib/lessons/newCourse";
 import { supabase } from "@/lib/supabase/client";
-import { IS_LANGUAGES_APP } from "@/lib/appVariant";
+import { APP_WEBSITE } from "@/lib/appVariant";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Login">;
 
@@ -33,28 +28,26 @@ export default function LoginScreen({ navigation }: Props) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [opening, setOpening] = useState(false);
+  const [resetNote, setResetNote] = useState<string | null>(null);
+  const [resetting, setResetting] = useState(false);
 
-  // Fetch the course outline early so "Try your first lesson" opens at once.
-  useEffect(() => {
-    if (!IS_LANGUAGES_APP) void loadNewCourse().catch(() => null);
-  }, []);
-
-  // The try-out lesson is the new course's short opening lesson (10
-  // questions, can't be failed), the same one a new account starts with.
-  // Before 2026-12-04 it was the old course's lesson 1 (about 30 minutes,
-  // with a pass mark), and nearly every guest quit it partway.
-  async function tryFirstLesson() {
-    if (opening) return;
-    setOpening(true);
-    const course = await Promise.race([
-      loadNewCourse().catch(() => null),
-      new Promise<null>((r) => setTimeout(() => r(null), 4000)),
-    ]);
-    setOpening(false);
-    const step = course?.live ? openingStepOf(course, "a1") : undefined;
-    if (step) navigation.navigate("TryLesson", { slug: step.slug, levelPath: step.track, newStep: step.key });
-    else navigation.navigate("TryLesson", { slug: FIRST_LESSON_SLUG });
+  // Forgot password (app review 2026-12-10: the app had no way back in).
+  // Sends the same email as the website's /forgot-password; its link opens
+  // the website's /reset-password page, then the person logs in here.
+  async function forgotPassword() {
+    if (resetting) return;
+    setError(null);
+    setResetNote(null);
+    const address = email.trim();
+    if (!/^\S+@\S+\.\S+$/.test(address)) {
+      setError("Type your email address above, then tap “Forgot password?” again.");
+      return;
+    }
+    setResetting(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(address, { redirectTo: `${APP_WEBSITE}/reset-password` });
+    setResetting(false);
+    if (error) setError(error.message);
+    else setResetNote(`We sent a link to ${address}. Open it to choose a new password, then log in here.`);
   }
 
   async function handleSubmit() {
@@ -94,6 +87,7 @@ export default function LoginScreen({ navigation }: Props) {
             onChangeText={setPassword}
           />
           {error ? <Text style={styles.error}>{error}</Text> : null}
+          {resetNote ? <Text style={styles.note}>{resetNote}</Text> : null}
           <Pressable
             style={({ pressed }) => [
               styles.button,
@@ -111,60 +105,19 @@ export default function LoginScreen({ navigation }: Props) {
           </Pressable>
         </View>
 
+        <Pressable onPress={() => void forgotPassword()} hitSlop={8} disabled={resetting} accessibilityRole="button">
+          <Text style={styles.forgot}>{resetting ? "Sending…" : "Forgot password?"}</Text>
+        </Pressable>
         <Pressable onPress={() => navigation.navigate("Signup")} hitSlop={8}>
           <Text style={styles.footer}>Don't have an account? Sign up</Text>
         </Pressable>
-        {/* New here: the first lesson right away, account after (TryLesson).
-            Spanish only for now: its first lesson ships inside the app.
-            Drawn like Home's deep-red "Continue" card. */}
-        {!IS_LANGUAGES_APP && <Pressable
-          style={({ pressed }) => [styles.tryCard, pressed && styles.buttonPressed]}
-          onPress={() => void tryFirstLesson()}
-          accessibilityRole="button"
-        >
-          <View pointerEvents="none" style={styles.tryGlowA} />
-          <View pointerEvents="none" style={styles.tryGlowB} />
-          <Text style={styles.tryKicker}>New to Spanish?</Text>
-          <Text style={styles.tryTitle}>Try your first lesson free</Text>
-          <Text style={styles.trySub}>About 5 minutes, no account needed.</Text>
-          <View style={styles.tryCta}>
-            {opening ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.tryCtaText}>Start</Text>}
-            {!opening && <Icon name="arrow" size={16} color={colors.ink} strokeWidth={2.2} />}
-          </View>
-        </Pressable>}
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
-const FIRST_LESSON_SLUG = requiredLessons(LESSON_SOURCES.a1.lessons)[0]?.slug ?? "greetings-pronouns-ser-1";
-
 const styles = StyleSheet.create({
   ...authStyles,
-  tryCard: {
-    marginTop: 28,
-    borderRadius: 22,
-    padding: 20,
-    backgroundColor: colors.foreground,
-    overflow: "hidden",
-    ...cardShadow,
-  },
-  tryGlowA: { position: "absolute", width: 170, height: 170, borderRadius: 85, right: -60, top: -70, backgroundColor: colors.saffron, opacity: 0.22 },
-  tryGlowB: { position: "absolute", width: 110, height: 110, borderRadius: 55, right: 50, bottom: -75, backgroundColor: "#fff", opacity: 0.06 },
-  tryKicker: { fontSize: 11.5, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", color: colors.saffronSoft, opacity: 0.9 },
-  tryTitle: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28, color: "#fff", marginTop: 4 },
-  trySub: { fontSize: 13.5, color: "#FFFFFFCC", marginTop: 4 },
-  tryCta: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    gap: 6,
-    marginTop: 14,
-    paddingVertical: 9,
-    paddingHorizontal: 16,
-    borderRadius: 999,
-    backgroundColor: colors.saffron,
-    minHeight: 38,
-  },
-  tryCtaText: { fontSize: 14, fontWeight: "700", color: colors.ink },
+  forgot: { textAlign: "center", color: authStyles.footer.color, fontSize: 14, marginTop: 18, fontWeight: "600" },
+  note: { color: "#166534", fontSize: 14, lineHeight: 20 },
 });
