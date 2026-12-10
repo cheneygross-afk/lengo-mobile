@@ -1,0 +1,93 @@
+// One-tap sign-in (app review 2026-12-10): "Continue with Apple" on
+// iPhone and "Continue with Google" on both, straight into a Supabase
+// session with the provider's id token (supabase.auth.signInWithIdToken),
+// so there is no password to make up or forget. Both need native modules
+// (expo-apple-authentication, @react-native-google-signin/google-signin),
+// so they appear from the store build that carries them; in older builds
+// and on the web the buttons stay hidden.
+import { Platform } from "react-native";
+import { supabase } from "@/lib/supabase/client";
+import { trackEvent } from "@/lib/analytics";
+import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from "./oauthIds";
+
+type AppleModule = typeof import("expo-apple-authentication");
+type GoogleModule = typeof import("@react-native-google-signin/google-signin");
+
+function load<T>(get: () => T): T | null {
+  try {
+    return get();
+  } catch {
+    return null;
+  }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const apple = (): AppleModule | null => (Platform.OS === "ios" ? load(() => require("expo-apple-authentication") as AppleModule) : null);
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const google = (): GoogleModule | null => (Platform.OS !== "web" && GOOGLE_WEB_CLIENT_ID ? load(() => require("@react-native-google-signin/google-signin") as GoogleModule) : null);
+
+export async function appleSignInAvailable(): Promise<boolean> {
+  const m = apple();
+  if (!m) return false;
+  try {
+    return await m.isAvailableAsync();
+  } catch {
+    return false;
+  }
+}
+
+export function googleSignInAvailable(): boolean {
+  return !!google();
+}
+
+export type SocialResult = { ok: true } | { ok: false; cancelled?: boolean; message?: string };
+
+export async function signInWithApple(): Promise<SocialResult> {
+  const m = apple();
+  if (!m) return { ok: false, message: "Sign in with Apple needs the latest version of the app." };
+  try {
+    const cred = await m.signInAsync({
+      requestedScopes: [m.AppleAuthenticationScope.FULL_NAME, m.AppleAuthenticationScope.EMAIL],
+    });
+    if (!cred.identityToken) return { ok: false, message: "Apple didn't send a sign-in. Please try again." };
+    const { error } = await supabase.auth.signInWithIdToken({ provider: "apple", token: cred.identityToken });
+    if (error) return { ok: false, message: error.message };
+    // Apple only shares the name the first time: keep it for the welcome email.
+    const first = cred.fullName?.givenName;
+    if (first) void supabase.auth.updateUser({ data: { first_name: first } });
+    trackEvent("signin_social", { provider: "apple" });
+    return { ok: true };
+  } catch (e) {
+    const code = (e as { code?: string })?.code ?? "";
+    if (code === "ERR_REQUEST_CANCELED") return { ok: false, cancelled: true };
+    return { ok: false, message: "Sign in with Apple didn't work. Please try again." };
+  }
+}
+
+let configured = false;
+
+export async function signInWithGoogle(): Promise<SocialResult> {
+  const m = google();
+  if (!m) return { ok: false, message: "Google sign-in needs the latest version of the app." };
+  const { GoogleSignin, isSuccessResponse, isErrorWithCode, statusCodes } = m;
+  try {
+    if (!configured) {
+      GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID, iosClientId: GOOGLE_IOS_CLIENT_ID || undefined });
+      configured = true;
+    }
+    if (Platform.OS === "android") await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+    const res = await GoogleSignin.signIn();
+    if (!isSuccessResponse(res)) return { ok: false, cancelled: true };
+    const token = res.data.idToken;
+    if (!token) return { ok: false, message: "Google didn't send a sign-in. Please try again." };
+    const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token });
+    if (error) return { ok: false, message: error.message };
+    const first = res.data.user.givenName;
+    if (first) void supabase.auth.updateUser({ data: { first_name: first } });
+    trackEvent("signin_social", { provider: "google" });
+    return { ok: true };
+  } catch (e) {
+    if (isErrorWithCode(e) && (e.code === statusCodes.SIGN_IN_CANCELLED || e.code === statusCodes.IN_PROGRESS)) return { ok: false, cancelled: true };
+    return { ok: false, message: "Google sign-in didn't work. Please try again." };
+  }
+}

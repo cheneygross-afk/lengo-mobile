@@ -1,4 +1,5 @@
 import { useState } from "react";
+import SocialSignIn from "@/components/SocialSignIn";
 import {
   View,
   Text,
@@ -67,6 +68,7 @@ export default function LoginScreen({ navigation }: Props) {
         <AuthBrand tagline="Log in to keep going." />
 
         <View style={styles.form}>
+          <SocialSignIn mode="login" onError={setError} />
           <TextInput
             style={styles.input}
             placeholder="you@example.com"

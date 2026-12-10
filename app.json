@@ -15,7 +15,8 @@
       "bundleIdentifier": "com.deependspanish.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -65,7 +66,8 @@
             "com.google.android.googlequicksearchbox"
           ]
         }
-      ]
+      ],
+      "expo-apple-authentication"
     ],
     "splash": {
       "image": "./assets/splash-icon.png",

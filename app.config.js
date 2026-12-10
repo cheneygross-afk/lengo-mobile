@@ -11,7 +11,22 @@
 // The two apps are separate installs with separate update channels
 // (eas.json), so an update published for one never reaches the other.
 
-module.exports = ({ config }) => {
+const fs = require("fs");
+const path = require("path");
+
+// "Continue with Google" needs the iOS client id's reversed form as a URL
+// scheme. The ids live in src/lib/auth/oauthIds.ts; until the iOS one is
+// filled in, the Google sign-in plugin is left out.
+function withGoogleSignIn(config) {
+  const ids = fs.readFileSync(path.join(__dirname, "src/lib/auth/oauthIds.ts"), "utf8");
+  const ios = ids.match(/GOOGLE_IOS_CLIENT_ID = "([^"]+)"/)?.[1];
+  if (!ios) return config;
+  const scheme = `com.googleusercontent.apps.${ios.replace(/\.apps\.googleusercontent\.com$/, "")}`;
+  return { ...config, plugins: [...(config.plugins ?? []), ["@react-native-google-signin/google-signin", { iosUrlScheme: scheme }]] };
+}
+
+module.exports = ({ config: base }) => {
+  const config = withGoogleSignIn(base);
   if (process.env.APP_VARIANT !== "languages") return config;
   return {
     ...config,

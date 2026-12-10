@@ -1,4 +1,5 @@
 import { useState } from "react";
+import SocialSignIn from "@/components/SocialSignIn";
 import {
   View,
   Text,
@@ -103,6 +104,7 @@ export default function SignupScreen({ navigation }: Props) {
         <AuthBrand tagline="Create an account to get started." />
 
         <View style={styles.form}>
+          <SocialSignIn mode="signup" onError={setError} />
           <TextInput
             style={styles.input}
             placeholder="First name (optional)"
