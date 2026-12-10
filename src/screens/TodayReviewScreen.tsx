@@ -12,6 +12,7 @@ import {
 } from "@/lib/lessons/missedQuestions";
 import { authoredQuestions } from "@/lib/lessons/drill";
 import { LESSON_SOURCES, type LessonModuleKey } from "@/lib/lessons/registry";
+import { isOldSpanishLevel, loadOldSpanishLevels, oldSpanishReady } from "@/lib/lessons/old-spanish/load";
 import type { Exercise } from "@/lib/lessons/types";
 import ExerciseBlock from "@/components/ExerciseBlock";
 import AudioGate from "@/components/AudioGate";
@@ -144,7 +145,13 @@ async function buildQueue(): Promise<{ items: Item[]; mixLeft: Record<string, { 
   const mixLeft: Record<string, { left: number; allCorrect: boolean }> = {};
   let schedule = await loadSchedule();
   const before = schedule;
-  for (const entry of pickDailyMix(schedule, now)) {
+  const mix = pickDailyMix(schedule, now);
+  // The older Spanish course's questions come from the website the first
+  // time (lessons/old-spanish/load.ts); a level that can't load yet (offline)
+  // is left for another day, never dropped from the schedule.
+  await loadOldSpanishLevels(mix.map((e) => e.levelPath));
+  for (const entry of mix) {
+    if (isOldSpanishLevel(entry.levelPath) && !oldSpanishReady(entry.levelPath)) continue;
     const key = spacedKey(entry.levelPath, entry.slug);
     const source = LESSON_SOURCES[entry.levelPath as LessonModuleKey];
     const lesson = source?.lessons.find((l) => l.slug === entry.slug);
