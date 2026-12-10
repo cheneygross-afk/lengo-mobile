@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useAuth, planCovers } from "@/lib/auth/AuthContext";
 import { APP_COURSES } from "@/lib/appVariant";
 import { courseName, type CourseId } from "@/lib/courses";
-import { APPLE_IAP, manageAppleSubscriptions } from "@/lib/applePurchases";
+import { GOOGLE_IAP, STORE_IAP, manageAppleSubscriptions } from "@/lib/applePurchases";
 import ApplePlans from "./ApplePlans";
 
 // Settings > Premium on iPhone: buy a course's Premium through Apple
@@ -13,7 +13,7 @@ export default function PremiumSettings() {
   const { lessonsCourses } = useAuth();
   const open = APP_COURSES.filter((c) => !planCovers(lessonsCourses, c));
   const [picked, setPicked] = useState<CourseId | null>(null);
-  if (!APPLE_IAP) return null;
+  if (!STORE_IAP) return null;
   const course = picked && open.includes(picked) ? picked : open[0];
 
   return (
@@ -39,7 +39,7 @@ export default function PremiumSettings() {
         </>
       )}
       <Pressable accessibilityRole="button" onPress={() => void manageAppleSubscriptions()} hitSlop={8} style={s.manage}>
-        <Text style={s.link}>Manage Apple subscription</Text>
+        <Text style={s.link}>{GOOGLE_IAP ? "Manage Google Play subscription" : "Manage Apple subscription"}</Text>
       </Pressable>
     </View>
   );

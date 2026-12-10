@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { View, Text, Pressable, StyleSheet, ActivityIndicator, Alert, Linking } from "react-native";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { courseName, type CourseId } from "@/lib/courses";
-import { APPLE_IAP, buy, loadPlans, restore, PRIVACY_URL, TERMS_URL, type ApplePlan } from "@/lib/applePurchases";
+import { GOOGLE_IAP, STORE_IAP, buy, loadPlans, restore, PRIVACY_URL, TERMS_URL, type ApplePlan } from "@/lib/applePurchases";
 import { trackEvent } from "@/lib/analytics";
 
-// Premium through Apple In-App Purchase (iOS): the course's plans with
-// Apple's price, a Subscribe button per plan, Restore purchases, and the
+// Premium through Apple In-App Purchase (iOS) or Google Play (Android):
+// the course's plans with the store's price, a Subscribe button per plan, Restore purchases, and the
 // renewal terms Apple asks every subscription screen to show.
 export default function ApplePlans({ course, dark = false }: { course: CourseId; dark?: boolean }) {
   const { session, reloadAccess } = useAuth();
@@ -14,7 +14,7 @@ export default function ApplePlans({ course, dark = false }: { course: CourseId;
   const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!APPLE_IAP) return;
+    if (!STORE_IAP) return;
     let live = true;
     loadPlans(course)
       // Yearly first: it's the better deal (app review 2026-12-10).
@@ -25,14 +25,14 @@ export default function ApplePlans({ course, dark = false }: { course: CourseId;
     };
   }, [course]);
 
-  if (!APPLE_IAP) return null;
+  if (!STORE_IAP) return null;
   const userId = session?.user?.id;
 
   async function subscribe(plan: ApplePlan) {
     if (busy || !userId) return;
-    setBusy(plan.productId);
+    setBusy(plan.key);
     trackEvent("purchase_started", { course, product: plan.productId });
-    const result = await buy(plan.productId, userId);
+    const result = await buy(plan, userId);
     setBusy(null);
     trackEvent(result.ok ? "purchase_done" : result.cancelled ? "purchase_cancelled" : "purchase_failed", {
       course,
@@ -59,7 +59,9 @@ export default function ApplePlans({ course, dark = false }: { course: CourseId;
         ? "Your subscription is active on this account."
         : r.found > 0
           ? "We found your subscription but couldn't confirm it. Please try again in a minute."
-          : "This Apple ID has no active Deep End subscription.",
+          : GOOGLE_IAP
+            ? "This Google account has no active Deep End subscription."
+            : "This Apple ID has no active Deep End subscription.",
     );
   }
 
@@ -77,12 +79,12 @@ export default function ApplePlans({ course, dark = false }: { course: CourseId;
       ) : (
         plans.map((p) => (
           <Pressable accessibilityRole="button"
-            key={p.productId}
+            key={p.key}
             style={[s.btn, p.period === "month" && plans.length > 1 && s.btnSecond, dark && s.btnDark, !!busy && s.btnDisabled]}
             disabled={!!busy}
             onPress={() => subscribe(p)}
           >
-            {busy === p.productId ? (
+            {busy === p.key ? (
               <ActivityIndicator color={dark ? "#8B0000" : "#fff"} />
             ) : (
               <>
@@ -104,8 +106,9 @@ export default function ApplePlans({ course, dark = false }: { course: CourseId;
         <Text style={[s.link, text]}>{busy === "restore" ? "Restoring…" : "Restore purchases"}</Text>
       </Pressable>
       <Text style={[s.fine, text]}>
-        Payment is charged to your Apple ID. The subscription renews automatically at the same price unless you cancel at
-        least 24 hours before the period ends. Manage or cancel it in your Apple ID settings.
+        {GOOGLE_IAP
+          ? "Payment is charged to your Google Play account. The subscription renews automatically at the same price unless you cancel it before the period ends. Manage or cancel it in Google Play under Payments & subscriptions."
+          : "Payment is charged to your Apple ID. The subscription renews automatically at the same price unless you cancel at least 24 hours before the period ends. Manage or cancel it in your Apple ID settings."}
       </Text>
       <View style={s.links}>
         <Pressable accessibilityRole="button" onPress={() => Linking.openURL(TERMS_URL)} hitSlop={8}>
