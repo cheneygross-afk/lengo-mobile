@@ -30,6 +30,10 @@ export const MAX_CORE_QUESTIONS = 20;
 // fix, 2026-12-01: most new learners left lesson 1 partway). The rest of
 // its questions wait as keep-practicing rounds, nothing is cut.
 export const OPENING_LESSON_MAX = 10;
+// The rest of a course's first unit stays short too (retention, 2026-12-11:
+// the first learner to finish the opening part quit lesson 2 at question 20
+// of 27). Extra questions still wait as keep-practicing rounds.
+export const FIRST_UNIT_MAX = 12;
 export const ROUND_MIN = 4;
 export const ROUND_SIZE = 5;
 export const ROUND_MAX = 6;
