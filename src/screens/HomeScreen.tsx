@@ -1,3 +1,4 @@
+import TabBar, { HAS_TAB_BAR } from "@/ui/TabBar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, StyleSheet, ScrollView } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
@@ -275,12 +276,13 @@ export default function HomeScreen({ navigation }: Props) {
 
   return (
     <View style={styles.flex}>
+      <View style={styles.flex}>
       <GlowBackground />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.centerSection}>
           <View style={styles.heading}>
-            {/* Settings one tap away, not only as a small link at the very bottom. */}
-            <Pressable
+            {/* Settings one tap away when there's no tab bar (the languages app). */}
+            {!HAS_TAB_BAR && <Pressable
               accessibilityRole="button"
               accessibilityLabel="Settings"
               hitSlop={12}
@@ -288,7 +290,7 @@ export default function HomeScreen({ navigation }: Props) {
               onPress={() => navigation.navigate("Settings")}
             >
               <Icon name="settings" size={22} color={colors.inkMuted} strokeWidth={1.8} />
-            </Pressable>
+            </Pressable>}
             <Text style={[styles.title, APP_NAME.length > 10 && styles.titleLong]}>{wordmarkText(APP_NAME)}</Text>
           </View>
 
@@ -439,7 +441,7 @@ export default function HomeScreen({ navigation }: Props) {
 
             {/* Talk with Luz, the AI conversation partner (Spanish only;
                 plan-only, TalkScreen shows the lock otherwise). */}
-            {language === "es" && (
+            {language === "es" && !HAS_TAB_BAR && (
               <FeatureTile icon="writing" bg={TILE_COLORS.deepSea} preview={<TalkPreview />}
                 kicker="New"
                 title="Talk with Luz"
@@ -493,7 +495,8 @@ export default function HomeScreen({ navigation }: Props) {
                 onPress={() => navigation.navigate("TodayReview", { lang: language })}
               />
             ) : language === "es" ? (
-              <FeatureTile icon="review" bg={TILE_COLORS.brick} preview={<ReviewPreview lang={language} due={summary ? dueCount : undefined} />}
+              // In the Spanish app, Review is a tab (ui/TabBar), so no tile.
+              HAS_TAB_BAR ? null : <FeatureTile icon="review" bg={TILE_COLORS.brick} preview={<ReviewPreview lang={language} due={summary ? dueCount : undefined} />}
                 title="Today's review"
                 body="Missed questions, earlier lessons and flashcards due today, in one place."
                 onPress={() => navigation.navigate("TodayReview")}
@@ -543,9 +546,11 @@ export default function HomeScreen({ navigation }: Props) {
           </View>
         </View>
 
-        <Pressable accessibilityRole="button" style={styles.settingsLink} onPress={() => navigation.navigate("Settings")}>
-          <Text style={styles.settingsLinkText}>Settings</Text>
-        </Pressable>
+        {!HAS_TAB_BAR && (
+          <Pressable accessibilityRole="button" style={styles.settingsLink} onPress={() => navigation.navigate("Settings")}>
+            <Text style={styles.settingsLinkText}>Settings</Text>
+          </Pressable>
+        )}
       </ScrollView>
 
       {/* Only on Home (screen 3) -- not globally across the app, and not
@@ -557,6 +562,8 @@ export default function HomeScreen({ navigation }: Props) {
           react to it opening. */}
       {/* The translator covers Spanish, French, German, Portuguese, Japanese and Italian (it-en / en-it). */}
       {language !== "zh" && language !== "ko" && language !== "en" && <TranslateBar language={language} />}
+      </View>
+      <TabBar active="learn" />
     </View>
   );
 }

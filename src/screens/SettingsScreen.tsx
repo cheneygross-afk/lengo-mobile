@@ -1,4 +1,5 @@
 import EmailPrefs from "@/components/EmailPrefs";
+import TabBar from "@/ui/TabBar";
 import { useEffect, useState } from "react";
 import { View, Text, TextInput, Pressable, Switch, StyleSheet, ActivityIndicator, ScrollView, Alert } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -288,6 +289,7 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
   }
 
   return (
+    <View style={{ flex: 1 }}>
     <ScrollView style={s.container} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
       <View style={s.section}>
         <Text style={s.sectionTitle}>Personal info</Text>
@@ -538,6 +540,8 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
         <Text style={s.deleteAccountText}>{deletingAccount ? "Deleting account…" : "Delete account"}</Text>
       </Pressable>
     </ScrollView>
+      <TabBar active="me" />
+    </View>
   );
 }
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import TabBar from "@/ui/TabBar";
 import { View, Text, ScrollView, Pressable, StyleSheet, Animated } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -463,6 +464,7 @@ export default function TodayReviewScreen({ navigation, route }: Props) {
           </Pressable>
         </Animated.View>
       )}
+      {phase !== "drilling" && <TabBar active="review" />}
     </View>
   );
 }
