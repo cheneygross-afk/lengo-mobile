@@ -1,5 +1,5 @@
 // The bar along the bottom of the four main screens (Spanish app): Learn
-// (Home), Review (Today's review), Talk (Talk with Luz) and Me (Settings),
+// (Home), Review (Today's review), Talk (Talk with Luz) and Settings,
 // so each is one tap from the others instead of only through Home.
 //
 // Built on the one stack navigator the app already has (no new package,
@@ -23,7 +23,7 @@ const TABS: { key: TabKey; label: string; icon: IconName; route: TabRoute }[] = 
   { key: "learn", label: "Learn", icon: "lessons", route: "Home" },
   { key: "review", label: "Review", icon: "review", route: "TodayReview" },
   { key: "talk", label: "Talk", icon: "chat", route: "Talk" },
-  { key: "me", label: "Me", icon: "user", route: "Settings" },
+  { key: "me", label: "Settings", icon: "settings", route: "Settings" },
 ];
 
 /** Whether the tab bar is shown at all (the Deep End languages app has no Talk or Spanish review). */
