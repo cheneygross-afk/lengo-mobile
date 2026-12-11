@@ -31,13 +31,16 @@ export function levelsBelow(level: SpanishLevelPath): SpanishLevelPath[] {
 // ---------------------------------------------------------------------------
 // Prefs
 
-// Stored goals from before these options (5, 10, 20) aren't in the list,
-// so normalizePrefs() maps them to the default.
-export const DAILY_GOAL_OPTIONS = [30, 75, 120] as const;
+// Stored goals not in the list (older 5 and 10) map to the default in
+// normalizePrefs(). 20 minutes is the first choice and the default (user,
+// 2026-12-11): lessons are about 8 minutes, so 30 was more than most
+// learners do on day one.
+export const DAILY_GOAL_OPTIONS = [20, 30, 75, 120] as const;
 export type DailyGoalMinutes = (typeof DAILY_GOAL_OPTIONS)[number];
-export const DEFAULT_DAILY_GOAL: DailyGoalMinutes = 30;
+export const DEFAULT_DAILY_GOAL: DailyGoalMinutes = 20;
 
 export const DAILY_GOAL_LABELS: Record<DailyGoalMinutes, string> = {
+  20: "Steady",
   30: "Regular",
   75: "Serious",
   120: "Intense",

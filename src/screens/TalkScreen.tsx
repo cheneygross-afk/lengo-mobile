@@ -3,6 +3,7 @@
 // translation starts hidden; a slip in the learner's message gets a fix in
 // the green feedback box under it. Replies are read aloud (switchable).
 // The chat is kept on the phone, one per level. Plan-only (PlanLock).
+import TabBar from "@/ui/TabBar";
 import { trackEvent } from "@/lib/analytics";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -26,8 +27,14 @@ const PREFS = "deepend-talk-prefs";
 
 export default function TalkScreen(props: Props) {
   const { lessonsCourses } = useAuth();
-  if (!planCovers(lessonsCourses, "es")) return <PlanLock course="es" kind="tool" title={`Talk with ${PARTNER_NAME}`} />;
-  return <TalkChat {...props} />;
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>
+        {planCovers(lessonsCourses, "es") ? <TalkChat {...props} /> : <PlanLock course="es" kind="tool" title={`Talk with ${PARTNER_NAME}`} />}
+      </View>
+      <TabBar active="talk" />
+    </View>
+  );
 }
 
 function TalkChat({ navigation }: Props) {
