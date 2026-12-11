@@ -14,6 +14,7 @@ import {
   Image,
   AppState,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AppStackParamList } from "@/navigation/types";
 import { findLessonBySlug, isSpanishLessonLevel, moduleKeyForLesson, LESSON_SOURCES } from "@/lib/lessons/registry";
@@ -162,6 +163,7 @@ type Step =
   | { kind: "complete" };
 
 export default function LessonRunnerScreen({ route, navigation }: Props) {
+  const insets = useSafeAreaInsets();
   const { slug } = route.params;
   // A step of the new Spanish course (lessons/newCourse.ts): its lesson
   // comes from its unit, downloaded from the website, and its progress is
@@ -297,7 +299,8 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
   const rawUnitLabel = useMemo(
     () =>
       newData
-        ? `${newData.unit.spanishScreens ? "Unidad" : "Unit"} ${newData.unit.unit} · ${newData.unit.title}`
+        ? // The unit's short plain name ("Meet people"), not its full list of topics.
+          `${newData.unit.spanishScreens ? "Unidad" : "Unit"} ${newData.unit.unit} · ${newData.unit.look?.title ?? newData.unit.title}`
         : rawLesson
         ? lazyData && lazyPath
           ? lazyData.units.find((u) => [...u.required, ...u.optional].some((l) => l.slug === rawLesson.slug))?.label
@@ -659,12 +662,27 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
       hide.remove();
     };
   }, []);
+  // Where the question card sits in the scroll view, and how tall the view
+  // is, so a checked answer scrolls just far enough to sit above the sheet
+  // (the reference tables under it used to pull it to the very bottom).
+  const questionTop = useRef(0);
+  const questionHeight = useRef(0);
+  const [viewHeight, setViewHeight] = useState(0);
   useEffect(() => {
     if (!feedback) return;
     Keyboard.dismiss();
-    const t = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120);
+    const t = setTimeout(() => {
+      const box = { y: questionTop.current, height: questionHeight.current };
+      if (!box.height || !viewHeight) {
+        scrollRef.current?.scrollToEnd({ animated: true });
+        return;
+      }
+      const visible = viewHeight - sheetHeight - 16;
+      const y = Math.max(0, Math.min(box.y, box.y + box.height - visible));
+      scrollRef.current?.scrollTo({ y, animated: true });
+    }, 120);
     return () => clearTimeout(t);
-  }, [feedback, sheetHeight]);
+  }, [feedback, sheetHeight, viewHeight]);
 
   useEffect(() => {
     if (!feedback) return;
@@ -673,6 +691,13 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
   }, [feedback, markAnim]);
 
   const currentStep = steps[stepIndex];
+
+  // Each new screen (question, teaching card, choice) starts at its top.
+  // The scroll view is shared, so without this a question opened where the
+  // last one was left: often on the tables below, with the question out of view.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [stepIndex]);
 
   // Every sound a step can make (lib/lessonAudio.ts).
   const stepSpeech = (step: Step | undefined): SpeechItem[] => {
@@ -822,6 +847,14 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
       SPANISH_LEVELS.find((l) => l.levelPath === levelPath)?.name ?? (lesson ? shortLevel(lesson.level) : ""),
   });
   const [notepadOpen, setNotepadOpen] = useState(false);
+
+  // The lesson draws its own top bar (✕, progress, notes), so the stack's
+  // back-arrow bar is hidden once it shows; it stays for the loading,
+  // download and locked screens, which have no other way back.
+  const ownTopBar = !!lesson && !!allowed && steps.length > 0 && !(lazyPath && !track) && !(newKey && !newData) && !(oldLevel && !oldReady);
+  useEffect(() => {
+    navigation.setOptions({ headerShown: !ownTopBar });
+  }, [navigation, ownTopBar]);
 
   if (lazyPath && !track) return <LevelDownload failed={lazyFailed} onRetry={() => setLazyRetry((n) => n + 1)} />;
   if (newKey && !newData) return <LevelDownload failed={newFailed} onRetry={() => setNewRetry((n) => n + 1)} />;
@@ -1049,7 +1082,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
         accent={accent}
         pad={notepad}
       />
-      <View style={s.topbar}>
+      <View style={[s.topbar, { paddingTop: insets.top + 10 }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Leave the lesson" hitSlop={12} onPress={handleExit}>
           <Text style={s.closeBtn}>✕</Text>
         </Pressable>
@@ -1075,11 +1108,11 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
           </Pressable>
         )}
       </View>
-      {/* Where the learner is, on every step: the lesson's level and name. */}
-      <View style={s.lessonHeader} accessibilityLabel={`Level ${shortLevel(lesson.level)}, ${shownTitle}`}>
-        <View style={[s.levelBadge, { backgroundColor: accent }]}>
-          <Text style={s.levelBadgeText}>{shortLevel(lesson.level)}</Text>
-        </View>
+      {/* Where the learner is, on every step: the lesson's name. */}
+      {/* (No level code here: learners never see A1-C2 codes, and the
+          lesson's name says where they are.) */}
+      <View style={s.lessonHeader}>
+        <View style={[s.lessonDot, { backgroundColor: accent }]} />
         <View style={s.lessonHeaderTitle}>
           <TapText text={shownTitle} lang={lang} style={s.lessonHeaderTitleText} />
         </View>
@@ -1094,6 +1127,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
         ]}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
+        onLayout={(e) => setViewHeight(e.nativeEvent.layout.height)}
       >
         {/* Read and write: the topic it's about, which the learner can swap before starting (website: VersionedLesson). */}
         {shownTopic && stepIndex === 0 && newTopics.length > 1 && (
@@ -1184,7 +1218,12 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
         ) : null}
 
         {audioReady && currentStep?.kind === "exercise" && (
-          <View>
+          <View onLayout={(e) => (questionTop.current = e.nativeEvent.layout.y)}>
+            <View
+              onLayout={(e) => {
+                questionHeight.current = e.nativeEvent.layout.height;
+              }}
+            >
             <Text style={s.badge}>
               {currentStep.extra
                 ? `🔁 Extra practice · ${currentStep.number} of ${nextRoundSize(extraSteps)}`
@@ -1257,6 +1296,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
                 setFeedback({ correct, explanation, title });
               }}
             />
+            </View>
             {/* Help that fades: the table beside warm-ups, behind a peek in
                 guided practice, gone when learners are on their own. */}
             {allTables.length > 0 && !currentStep.extra && !currentStep.review && currentStep.stage && helpOf(currentStep.stage) !== "none" ? (
@@ -1875,8 +1915,7 @@ const s = StyleSheet.create({
   progressTrack: { flex: 1, height: 10, backgroundColor: "#2A151314", borderRadius: 999, overflow: "hidden" },
   progressFill: { height: "100%", backgroundColor: "#8B0000", borderRadius: 999 },
   lessonHeader: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 18, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: "#2A151310" },
-  levelBadge: { backgroundColor: "#8B0000", borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
-  levelBadgeText: { color: "#fff", fontSize: 12, fontWeight: "700" },
+  lessonDot: { width: 8, height: 8, borderRadius: 4 },
   lessonHeaderTitle: { flex: 1 },
   lessonHeaderTitleText: { fontSize: 14, fontWeight: "600", color: "#2A1513cc" },
 

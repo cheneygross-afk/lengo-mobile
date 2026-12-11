@@ -196,7 +196,7 @@ export default function HomeScreen({ navigation }: Props) {
   // everyone on it: Continue and Lessons open it, as on the website.
   // undefined until known; null: not available (offline the very first
   // time, or not live), so the current course shows as before.
-  const [newNext, setNewNext] = useState<{ step: NewStep | null; label: string } | null | undefined>(undefined);
+  const [newNext, setNewNext] = useState<{ step: NewStep | null; label: string; unitTitle?: string } | null | undefined>(undefined);
   useFocusEffect(
     useCallback(() => {
       if (IS_LANGUAGES_APP || !summary) return;
@@ -211,7 +211,12 @@ export default function HomeScreen({ navigation }: Props) {
         const step = firstStepToDo(fresh, (st) => !!maps[st.track]?.[st.slug]) ?? null;
         const unit = step ? fresh.units.find((u) => `${u.level}/${u.unit}` === step.unit) : undefined;
         const level = fresh.levels.find((l) => l.levelPath === unit?.level)?.label ?? "";
-        if (!cancelled) setNewNext({ step, label: unit ? `Continue · ${level} · ${unit.spanishScreens ? "Unidad" : "Unit"} ${unit.unit}` : "" });
+        if (!cancelled)
+          setNewNext({
+            step,
+            label: unit ? `Continue · ${level} · ${unit.spanishScreens ? "Unidad" : "Unit"} ${unit.unit}` : "",
+            unitTitle: unit?.look?.title,
+          });
       })().catch(() => {
         if (!cancelled) setNewNext(null);
       });
@@ -274,6 +279,16 @@ export default function HomeScreen({ navigation }: Props) {
       <ScrollView style={styles.scroll} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.centerSection}>
           <View style={styles.heading}>
+            {/* Settings one tap away, not only as a small link at the very bottom. */}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Settings"
+              hitSlop={12}
+              style={({ pressed }) => [styles.gear, pressed && styles.pressed]}
+              onPress={() => navigation.navigate("Settings")}
+            >
+              <Icon name="settings" size={22} color={colors.inkMuted} strokeWidth={1.8} />
+            </Pressable>
             <Text style={[styles.title, APP_NAME.length > 10 && styles.titleLong]}>{wordmarkText(APP_NAME)}</Text>
           </View>
 
@@ -290,8 +305,10 @@ export default function HomeScreen({ navigation }: Props) {
             newNext.step ? (
               <ContinueCard
                 label={newNext.label}
-                title={newNext.step.title}
-                note={newNext.step.minutes ? `About ${newNext.step.minutes} minutes` : undefined}
+                // The unit's plain name leads ("Meet people"); the lesson's
+                // own, more grammar-like name goes underneath.
+                title={newNext.unitTitle ?? newNext.step.title}
+                note={[newNext.unitTitle ? newNext.step.title : null, newNext.step.minutes ? `About ${newNext.step.minutes} minutes` : null].filter(Boolean).join(" · ") || undefined}
                 cta="Start lesson"
                 onPress={() => newNext.step && navigation.navigate("LessonRunner", { slug: newNext.step.slug, levelPath: newNext.step.track, newStep: newNext.step.key })}
               />
@@ -345,7 +362,7 @@ export default function HomeScreen({ navigation }: Props) {
           )}
 
           {/* Phrase of the day from the learner's dialect (src/lib/dialects). */}
-          {summary && <PhraseOfTheDay course={language} onMore={() => navigation.navigate("Phrase", { course: language })} />}
+          {summary && <PhraseOfTheDay compact course={language} onMore={() => navigation.navigate("Phrase", { course: language })} />}
 
           {/* A brand-new learner saw three zeros here (0m, 0 to review,
               0 days), which reads as a scorecard they're failing (app review
@@ -460,7 +477,7 @@ export default function HomeScreen({ navigation }: Props) {
             )}
 
             {language === "fr" || language === "de" || language === "pt" || language === "ko" || language === "it" ? (
-              <FeatureTile icon="review" bg={TILE_COLORS.brick} preview={<ReviewPreview lang={language} />}
+              <FeatureTile icon="review" bg={TILE_COLORS.brick} preview={<ReviewPreview lang={language} due={summary ? dueCount : undefined} />}
                 title="Today's review"
                 body={`Questions you missed in your ${
                   language === "fr"
@@ -476,7 +493,7 @@ export default function HomeScreen({ navigation }: Props) {
                 onPress={() => navigation.navigate("TodayReview", { lang: language })}
               />
             ) : language === "es" ? (
-              <FeatureTile icon="review" bg={TILE_COLORS.brick} preview={<ReviewPreview lang={language} />}
+              <FeatureTile icon="review" bg={TILE_COLORS.brick} preview={<ReviewPreview lang={language} due={summary ? dueCount : undefined} />}
                 title="Today's review"
                 body="Missed questions, earlier lessons and flashcards due today, in one place."
                 onPress={() => navigation.navigate("TodayReview")}
@@ -584,6 +601,7 @@ const styles = StyleSheet.create({
   // crowded right underneath it.
   centerSection: { flex: 1, justifyContent: "center", gap: 18 },
   heading: { alignItems: "center" },
+  gear: { position: "absolute", right: 0, top: 4, padding: 8, zIndex: 1 },
   // Pacifico's script letters swing past the box the OS measures for them
   // (the "D" on the left, the "p" below, the "d" on the right), so the
   // wordmark gets side padding and a taller line to draw into.
