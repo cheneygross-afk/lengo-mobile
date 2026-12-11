@@ -28,7 +28,7 @@ import { LEVEL_EXIT_SLUGS } from "@/lib/lessons/level-exits";
 import { isOldSpanishLevel, loadOldSpanishLevel, oldSpanishReady } from "@/lib/lessons/old-spanish/load";
 import { authoredQuestions, buildReviewQuestions } from "@/lib/lessons/drill";
 import { helpOf, lessonFlow, lessonTables, RETEACH_AFTER, RETEACH_FOLLOW, stageOf, type BodyPiece, type Stage } from "@/lib/lessons/lessonFlow";
-import { OPENING_LESSON_MAX, capLesson, coreQuestions, practiceRound } from "@/lib/lessons/practiceCap";
+import { FIRST_UNIT_MAX, OPENING_LESSON_MAX, capLesson, coreQuestions, practiceRound } from "@/lib/lessons/practiceCap";
 import { trackEvent } from "@/lib/analytics";
 import { readJSON, writeJSON } from "@/lib/storage/asyncStore";
 import { askForStudyReminders, queueStudyReminders } from "@/lib/studyReminder";
