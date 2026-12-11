@@ -365,7 +365,7 @@ const s = StyleSheet.create({
   goalGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   goal: {
     flexGrow: 1,
-    flexBasis: "30%",
+    flexBasis: "45%",
     ...card,
     borderRadius: 18,
     padding: 12,
