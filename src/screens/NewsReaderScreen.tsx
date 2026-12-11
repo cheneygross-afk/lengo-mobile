@@ -12,6 +12,11 @@ import { rememberNewsLevel } from "@/lib/news/level";
 import type { NewsLevel } from "@/lib/news/types";
 import NewsLevelTabs from "@/components/NewsLevelTabs";
 
+// Links in a news credit come from the source's feed: open only web pages.
+function openWebLink(url: string) {
+  if (/^https:\/\//i.test(url)) Linking.openURL(url).catch(() => {});
+}
+
 type Props = NativeStackScreenProps<AppStackParamList, "NewsReader">;
 
 // One news article at the level picked in the tabs: the credit the
@@ -52,11 +57,11 @@ export default function NewsReaderScreen({ route }: Props) {
       <Text style={s.note}>{NEWS_LEVEL_NOTE[level]}</Text>
       <Text style={s.credit}>
         From{" "}
-        <Text style={s.link} onPress={() => Linking.openURL(article.url)}>
+        <Text style={s.link} onPress={() => openWebLink(article.url)}>
           {article.versions.orig.title}
         </Text>{" "}
         by {article.author}, first published by {article.credit.sourceName} on {newsDate(article.publishedAt)}, under{" "}
-        <Text style={s.link} onPress={() => Linking.openURL(article.credit.licenceUrl)}>
+        <Text style={s.link} onPress={() => openWebLink(article.credit.licenceUrl)}>
           {article.credit.licenceName}
         </Text>
         . {newsChanges(level)}
