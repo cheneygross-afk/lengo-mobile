@@ -2,7 +2,8 @@
 // website's /talk (lengo src/components/talk/TalkChat.tsx). Luz's English
 // translation starts hidden; a slip in the learner's message gets a fix in
 // the green feedback box under it. Replies are read aloud (switchable).
-// The chat is kept on the phone, one per level. Plan-only (PlanLock).
+// The chat is kept on the phone, one per level (and per subject when it
+// was opened from a Learn by topic screen: params.topic). Plan-only (PlanLock).
 import TabBar from "@/ui/TabBar";
 import { trackEvent } from "@/lib/analytics";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -16,6 +17,7 @@ import { listeningAvailable, startListening, type Listening } from "@/lib/listen
 import { readJSON, writeJSON } from "@/lib/storage/asyncStore";
 import { askLuz, isTalkLevel, MAX_LEARNER_CHARS, OPENERS, PARTNER_NAME, TALK_LEVELS, type TalkLevel, type TalkReply } from "@/lib/talk";
 import { card, colors, fonts } from "@/ui/theme";
+import { cachedTopics, fetchTopics, topicLevelForTalk, type Topic } from "@/lib/topics/api";
 
 const AVATAR = require("../../assets/talk/luz-avatar.webp");
 
@@ -37,7 +39,17 @@ export default function TalkScreen(props: Props) {
   );
 }
 
-function TalkChat({ navigation }: Props) {
+/** Luz's first message: the subject's opener when the chat is on a topic. */
+function opener(lv: TalkLevel, topic: Topic | null): TalkReply {
+  if (!topic) return OPENERS[lv];
+  const t = topic.levels[topicLevelForTalk(lv)].talk;
+  return { reply: t.opener, translation: t.translation, correction: null };
+}
+const storeKey = (lv: TalkLevel, topic: Topic | null) => (topic ? `${topic.slug}:${lv}` : lv);
+
+function TalkChat({ navigation, route }: Props) {
+  const topicSlug = route.params?.topic;
+  const [topic, setTopic] = useState<Topic | null>(null);
   const [level, setLevel] = useState<TalkLevel>("beginner");
   const [msgs, setMsgs] = useState<Msg[]>([{ role: "partner", reply: OPENERS.beginner }]);
   const [draft, setDraft] = useState("");
@@ -77,19 +89,28 @@ function TalkChat({ navigation }: Props) {
 
   useEffect(() => {
     void (async () => {
+      let t: Topic | null = null;
+      if (topicSlug) {
+        const list = cachedTopics() ?? (await fetchTopics().catch(() => [] as Topic[]));
+        t = list.find((x) => x.slug === topicSlug) ?? null;
+      }
       const prefs = await readJSON<{ level?: string; voice?: boolean }>(PREFS, {});
       const lv = isTalkLevel(prefs.level) ? prefs.level : "beginner";
       const all = await readJSON<Record<string, Msg[]>>(STORE, {});
+      const key = storeKey(lv, t);
+      setTopic(t);
       setLevel(lv);
+      setShown(new Set());
+      setError(null);
       setVoiceOn(prefs.voice !== false);
-      setMsgs(Array.isArray(all[lv]) && all[lv].length ? all[lv] : [{ role: "partner", reply: OPENERS[lv] }]);
+      setMsgs(Array.isArray(all[key]) && all[key].length ? all[key] : [{ role: "partner", reply: opener(lv, t) }]);
     })();
     return () => stopAllAudio();
-  }, []);
+  }, [topicSlug]);
 
   async function save(lv: TalkLevel, list: Msg[]) {
     const all = await readJSON<Record<string, Msg[]>>(STORE, {});
-    all[lv] = list.slice(-60);
+    all[storeKey(lv, topic)] = list.slice(-60);
     await writeJSON(STORE, all);
   }
 
@@ -101,13 +122,14 @@ function TalkChat({ navigation }: Props) {
     setError(null);
     void writeJSON(PREFS, { level: lv, voice: voiceOn });
     const all = await readJSON<Record<string, Msg[]>>(STORE, {});
-    setMsgs(Array.isArray(all[lv]) && all[lv].length ? all[lv] : [{ role: "partner", reply: OPENERS[lv] }]);
+    const key = storeKey(lv, topic);
+    setMsgs(Array.isArray(all[key]) && all[key].length ? all[key] : [{ role: "partner", reply: opener(lv, topic) }]);
   }
 
   function restart() {
     if (busy) return;
     stopAllAudio();
-    const fresh: Msg[] = [{ role: "partner", reply: OPENERS[level] }];
+    const fresh: Msg[] = [{ role: "partner", reply: opener(level, topic) }];
     setMsgs(fresh);
     setShown(new Set());
     setError(null);
@@ -131,7 +153,7 @@ function TalkChat({ navigation }: Props) {
     setMsgs(withLearner);
     setBusy(true);
     const turns = withLearner.map((m) => (m.role === "partner" ? { role: "partner" as const, text: m.reply.reply } : { role: "learner" as const, text: m.text }));
-    const r = await askLuz(level, turns);
+    const r = await askLuz(level, turns, topic?.slug);
     setBusy(false);
     trackEvent("talk_message", { level, turn: withLearner.length, ok: r.ok, error: r.ok ? null : r.error });
     if (!r.ok) {
@@ -168,6 +190,17 @@ function TalkChat({ navigation }: Props) {
             <Text style={s.heroBody}>Chat in Spanish about anything. She fixes your mistakes as you go.</Text>
           </View>
         </View>
+
+        {topic && (
+          <View style={s.topicBar}>
+            <Text style={s.topicText}>
+              {topic.emoji} {"Today's subject: "}{topic.name}
+            </Text>
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => navigation.setParams({ topic: undefined })}>
+              <Text style={s.action}>Talk about anything</Text>
+            </Pressable>
+          </View>
+        )}
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.levels}>
           {TALK_LEVELS.map((l) => (
@@ -306,6 +339,8 @@ const s = StyleSheet.create({
   typing: { color: colors.inkMuted, letterSpacing: 2 },
   actions: { flexDirection: "row", gap: 16, marginTop: 4, paddingLeft: 4 },
   action: { fontSize: 13, color: colors.sea, fontWeight: "600" },
+  topicBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, backgroundColor: "#FFF6E8", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12 },
+  topicText: { fontSize: 14, fontWeight: "600", color: colors.ink },
   translation: { marginTop: 4, paddingLeft: 4, fontSize: 14, fontStyle: "italic", color: colors.inkSoft },
   fix: { marginTop: 8, maxWidth: "85%", borderRadius: 16, borderLeftWidth: 5, borderLeftColor: colors.success, backgroundColor: "#16A34A14", padding: 12 },
   fixLabel: { fontSize: 13, fontWeight: "700", color: "#166534" },

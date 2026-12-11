@@ -149,7 +149,11 @@ export type AppStackParamList = {
   // Phrase of the day from the learner's dialect (src/lib/dialects).
   Phrase: { course: string } | undefined;
   // Talk with Luz, the AI conversation partner (Spanish, plan only).
-  Talk: undefined;
+  // topic: a Learn Spanish by topic slug; Luz opens on that subject.
+  Talk: { topic?: string } | undefined;
+  // Learn Spanish by topic (lengo /topics): the subjects, and one subject.
+  Topics: undefined;
+  Topic: { slug: string };
   // Hub for the Spanish reference/practice tools below (grammar,
   // conjugation, DELE practice, glossary) plus the placement test.
   // lang "fr": the French course's tools (grammar, conjugation, DELF/DALF,

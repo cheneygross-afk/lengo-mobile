@@ -45,7 +45,8 @@ export const OPENERS: Record<TalkLevel, TalkReply> = {
 
 export type TalkResult = { ok: true; reply: TalkReply } | { ok: false; error: "limit" | "plan" | "signin" | "unavailable" | "offline" };
 
-export async function askLuz(level: TalkLevel, turns: TalkTurn[]): Promise<TalkResult> {
+/** `topic`: a Learn Spanish by topic slug; the website keeps Luz on that subject. */
+export async function askLuz(level: TalkLevel, turns: TalkTurn[], topic?: string): Promise<TalkResult> {
   try {
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
@@ -55,7 +56,7 @@ export async function askLuz(level: TalkLevel, turns: TalkTurn[]): Promise<TalkR
     const res = await fetch(`${APP_WEBSITE}/api/talk`, {
       method: "POST",
       headers: { "content-type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ level, turns: turns.slice(-MAX_TURNS_SENT) }),
+      body: JSON.stringify({ level, turns: turns.slice(-MAX_TURNS_SENT), ...(topic ? { topic } : {}) }),
       signal: controller.signal,
     }).finally(() => clearTimeout(timer));
     const json = (await res.json().catch(() => null)) as { ok?: boolean; reply?: TalkReply; error?: string } | null;
