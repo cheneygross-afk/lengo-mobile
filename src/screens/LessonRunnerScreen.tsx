@@ -779,7 +779,11 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
   useEffect(() => {
     const logLeft = () => {
       const p = placeRef.current;
-      if (!p.slug || finishedRef.current || p.at <= 0 || p.at >= p.of || leftTracked.current === `${p.slug}:${p.at}`) return;
+      // Leaving on the first screen counts too once the lesson has started
+      // (lesson_started sent): from 2026-12-11, because most new learners
+      // who stopped in lesson 1 left there and nothing recorded it.
+      const startedHere = startedTracked.current === p.slug;
+      if (!p.slug || finishedRef.current || p.at < 0 || (p.at === 0 && !startedHere) || p.at >= p.of || leftTracked.current === `${p.slug}:${p.at}`) return;
       leftTracked.current = `${p.slug}:${p.at}`;
       trackEvent("lesson_left", { level: p.level, lesson_slug: p.slug, step: p.at + 1, steps: p.of }, `/lessons/${p.level}/${p.slug}`);
     };
