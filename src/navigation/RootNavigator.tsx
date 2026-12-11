@@ -30,6 +30,8 @@ import ReviewListScreen from "@/screens/ReviewListScreen";
 import TodayReviewScreen from "@/screens/TodayReviewScreen";
 import PhraseScreen from "@/screens/PhraseScreen";
 import TalkScreen from "@/screens/TalkScreen";
+import TopicsScreen from "@/screens/TopicsScreen";
+import TopicScreen from "@/screens/TopicScreen";
 import ReviewDrillScreen from "@/screens/ReviewDrillScreen";
 import UnitTestScreen from "@/screens/UnitTestScreen";
 import FlashcardsScreen from "@/screens/FlashcardsScreen";
@@ -174,6 +176,8 @@ function AppNavigator() {
       <AppStack.Screen name="TodayReview" component={TodayReviewScreen} options={{ title: "Today's review" }} />
       <AppStack.Screen name="Phrase" component={PhraseScreen} options={{ title: "Phrase of the day" }} />
       <AppStack.Screen name="Talk" component={TalkScreen} options={{ title: "Talk with Luz" }} />
+      <AppStack.Screen name="Topics" component={TopicsScreen} options={{ title: "Learn by topic" }} />
+      <AppStack.Screen name="Topic" component={TopicScreen} options={{ title: "" }} />
       <AppStack.Screen name="UnitTest" component={UnitTestPaid} options={{ title: "Test out" }} />
       <AppStack.Screen name="Flashcards" component={FlashcardsScreen} options={{ title: "Flashcards" }} />
       <AppStack.Screen name="FrequencyDecks" component={FrequencyDecksScreen} options={{ title: "Frequency decks" }} />

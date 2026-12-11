@@ -9,7 +9,7 @@ import TranslateBar from "@/components/TranslateBar";
 import PhraseOfTheDay from "@/components/PhraseOfTheDay";
 import GlowBackground from "@/ui/GlowBackground";
 import FeatureTile, { TILE_COLORS } from "@/ui/FeatureTile";
-import { FlashcardPreview, LessonPreview, ReviewPreview, StoryPreview, TalkPreview, VerbPreview, WritingPreview } from "@/ui/FeaturePreviews";
+import { FlashcardPreview, LessonPreview, ReviewPreview, StoryPreview, TalkPreview, VerbPreview } from "@/ui/FeaturePreviews";
 import { loadAppSurvey } from "@/lib/appSurvey";
 import { Icon } from "@/ui/Icon";
 import { card, cardShadow, colors, fonts, wordmarkText } from "@/ui/theme";
@@ -460,8 +460,11 @@ export default function HomeScreen({ navigation }: Props) {
                 Japanese nav section, which has no Readings entry -- so
                 this card is Spanish-only rather than linking to an empty
                 screen. */}
+            {/* Spanish: one Topics tile holds reading, listening, writing and
+                talking by subject, plus books, news and writing practice
+                (TopicsScreen), so Home has one tile instead of Readings + Writing. */}
             {language === "es" && (
-              <FeatureTile icon="readings" bg={TILE_COLORS.sea} preview={language === "es" ? <StoryPreview /> : undefined} title="Readings" body="Free short stories and book picks, any length." onPress={() => navigation.navigate("ReadingLevels")} />
+              <FeatureTile icon="readings" bg={TILE_COLORS.sea} preview={<StoryPreview />} title="Learn by topic" body="History, science, money, food and more. Read, listen, write and talk about it in Spanish." onPress={() => navigation.navigate("Topics")} />
             )}
             {(language === "fr" || language === "de") && (
               <FeatureTile icon="readings" bg={TILE_COLORS.sea}
@@ -509,8 +512,8 @@ export default function HomeScreen({ navigation }: Props) {
                 Writing tile on each course page. */}
             {/* Korean's writing practice is in its Study Tools (with every
                 unit's writing tasks), not on Home. */}
-            {language !== "ko" && language !== "en" && (
-              <FeatureTile icon="writing" bg={TILE_COLORS.rust} preview={language === "es" ? <WritingPreview /> : undefined}
+            {language !== "ko" && language !== "en" && language !== "es" && (
+              <FeatureTile icon="writing" bg={TILE_COLORS.rust} preview={undefined}
                 title="Writing"
                 body="Write a few lines and get feedback on each one."
                 onPress={() => navigation.navigate("Writing", { lang: language })}
