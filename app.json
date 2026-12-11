@@ -27,6 +27,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.deependspanish.app",
+      "allowBackup": false,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW"
       ]
@@ -39,7 +40,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Allow $(PRODUCT_NAME) to use your microphone so you can record yourself speaking and compare it with the model. Recordings stay on your device.",
+          "microphonePermission": "Allow $(PRODUCT_NAME) to use your microphone so you can record yourself speaking and compare it with the model, and talk to Luz out loud. Your practice recordings stay on your device.",
           "enableBackgroundPlayback": false
         }
       ],
@@ -60,8 +61,8 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Allow $(PRODUCT_NAME) to use your microphone so you can record yourself speaking and compare it with the model. Recordings stay on your device.",
-          "speechRecognitionPermission": "Allow $(PRODUCT_NAME) to turn what you say into text so you can talk to Luz out loud.",
+          "microphonePermission": "Allow $(PRODUCT_NAME) to use your microphone so you can record yourself speaking and compare it with the model, and talk to Luz out loud. Your practice recordings stay on your device.",
+          "speechRecognitionPermission": "Allow $(PRODUCT_NAME) to turn what you say to Luz into text. Your phone's speech service (Apple or Google) may process the audio to do this.",
           "androidSpeechServicePackages": [
             "com.google.android.googlequicksearchbox"
           ]
