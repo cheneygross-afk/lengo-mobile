@@ -576,6 +576,8 @@ function WordOrder({
   return (
     <View>
       <SpeakableText text={exercise.prompt} lang={lang} style={s.question} />
+      {/* What the sentence means, so the learner builds a meaning, not a guess. */}
+      {exercise.translation ? <Text style={s.orderMeaning}>“{exercise.translation}”</Text> : null}
       <View
         style={[
           s.builtRow,
@@ -772,6 +774,7 @@ const EXERCISE_KINDS: Record<string, string> = {
 };
 
 const s = StyleSheet.create({
+  orderMeaning: { fontSize: 16, color: "#5b4a47", fontStyle: "italic", marginTop: -4, marginBottom: 12 },
   kindChip: {
     alignSelf: "flex-start",
     borderRadius: 999,

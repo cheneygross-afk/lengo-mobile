@@ -56,7 +56,14 @@ function useDialect(course: string) {
   return [findDialect(course, choice), choice === undefined, setChoice] as const;
 }
 
-export default function PhraseOfTheDay({ course, showEarlier = false, onMore }: { course: string; showEarlier?: boolean; onMore?: () => void }) {
+export default function PhraseOfTheDay({ course, showEarlier = false, onMore, compact = false }: {
+  course: string;
+  showEarlier?: boolean;
+  onMore?: () => void;
+  /** Home: before a dialect is chosen, one short line instead of the whole
+   * 8-way choice right under the Start button. */
+  compact?: boolean;
+}) {
   const [dialect, loading, setChoice] = useDialect(course);
   const [picking, setPicking] = useState(false);
   if (dialectsFor(course).length === 0 || loading) return null;
@@ -68,13 +75,23 @@ export default function PhraseOfTheDay({ course, showEarlier = false, onMore }: 
       <View style={s.card}>
         <View style={s.headRow}>
           <Text style={s.label}>Phrase of the day{dialect && !picking ? ` · ${dialect.name}` : ""}</Text>
+          {!dialect && picking && compact && (
+            <Pressable accessibilityRole="button" onPress={() => setPicking(false)} hitSlop={8}>
+              <Text style={s.link}>Cancel</Text>
+            </Pressable>
+          )}
           {dialect && (
             <Pressable accessibilityRole="button" onPress={() => setPicking(!picking)} hitSlop={8}>
               <Text style={s.link}>{picking ? "Cancel" : "Change dialect"}</Text>
             </Pressable>
           )}
         </View>
-        {!dialect || picking || !phrase ? (
+        {compact && !dialect && !picking ? (
+          <Pressable accessibilityRole="button" onPress={() => setPicking(true)} style={({ pressed }) => [s.compactRow, pressed && s.pressed]}>
+            <Text style={[s.body, s.flex]}>One everyday phrase a day, from the country you pick.</Text>
+            <Text style={s.link}>Pick →</Text>
+          </Pressable>
+        ) : !dialect || picking || !phrase ? (
           <>
             <Text style={s.body}>Choose a dialect. You’ll get one phrase from it every day.</Text>
             <View style={s.grid}>
@@ -144,6 +161,7 @@ export default function PhraseOfTheDay({ course, showEarlier = false, onMore }: 
 }
 
 const s = StyleSheet.create({
+  compactRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   card: { ...card, padding: 18, gap: 10 },
   headRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" },
   label: { fontSize: 12, letterSpacing: 0.8, textTransform: "uppercase", color: colors.inkMuted, fontWeight: "600" },

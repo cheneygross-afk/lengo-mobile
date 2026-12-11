@@ -79,10 +79,23 @@ export function StoryPreview() {
   );
 }
 
-export function ReviewPreview({ lang }: { lang: string }) {
+export function ReviewPreview({ lang, due }: { lang: string; due?: number }) {
   const rows = lang === "en"
     ? ["Preguntas falladas", "Lecciones anteriores", "Tarjetas de hoy"]
     : ["Missed questions", "Earlier lessons", "Cards due today"];
+  // On Home, the learner's real count instead of sample ticks (which read as
+  // their own progress before they had studied anything).
+  if (due !== undefined) {
+    const es = lang === "en";
+    return (
+      <View style={{ gap: 4 }}>
+        <Text style={[t.strong, { fontSize: 22 }]}>{due}</Text>
+        <Text style={[t.small, { color: colors.ink, fontSize: 12 }]}>
+          {due > 0 ? (es ? "para hoy" : "to review today") : es ? "Nada pendiente" : "Nothing due yet"}
+        </Text>
+      </View>
+    );
+  }
   return (
     <View style={{ gap: 5 }}>
       {rows.map((r, i) => (
