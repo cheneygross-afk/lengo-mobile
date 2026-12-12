@@ -3,7 +3,7 @@
     "name": "Deep End",
     "slug": "deep-end",
     "owner": "deep-end",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "runtimeVersion": {
       "policy": "fingerprint"
     },
