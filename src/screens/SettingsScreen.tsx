@@ -46,7 +46,9 @@ const DELETE_ACCOUNT_URL = "https://deependspanish.com/api/account/delete";
 const MIN_PASSWORD_LENGTH = 6;
 
 export default function SettingsScreen({ navigation }: NativeStackScreenProps<AppStackParamList, "Settings">) {
-  const { session, signOut } = useAuth();
+  // Deep End for Schools: the school set the account up, so a student has
+  // no email, password, plan, survey or email settings (like the website).
+  const { session, signOut, schoolStudent } = useAuth();
   const userId = session?.user?.id;
 
   const [highlightColor, setHighlightColor] = useState<HighlightColor>(DEFAULT_HIGHLIGHT_COLOR);
@@ -291,6 +293,12 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
   return (
     <View style={{ flex: 1 }}>
     <ScrollView style={s.container} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+      {schoolStudent ? (
+        <View style={s.section}>
+          <Text style={s.sectionTitle}>Your account</Text>
+          <Text style={s.sectionSub}>Your school set up this account. Your teacher can change your name or reset your password.</Text>
+        </View>
+      ) : (<>
       <View style={s.section}>
         <Text style={s.sectionTitle}>Personal info</Text>
 
@@ -398,9 +406,11 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
         )}
       </View>
 
+      </>)}
+
       <PremiumSettings />
 
-      {canLinkToWebPlans() ? (
+      {canLinkToWebPlans() && !schoolStudent ? (
       <Pressable accessibilityRole="button" style={s.premiumBtn} onPress={openPremium} disabled={openingPremium}>
         <Text style={s.premiumBtnText}>{openingPremium ? "Opening…" : STORE_IAP ? "Or get Premium on the website" : "Get Premium"}</Text>
         <Text style={s.premiumBtnSub}>
@@ -412,7 +422,7 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
       </Pressable>
       ) : null}
 
-      {surveyMonths !== null && (
+      {surveyMonths !== null && !schoolStudent && (
         <Pressable accessibilityRole="button" style={s.section} onPress={() => navigation.navigate("FeedbackSurvey")}>
           <Text style={s.sectionTitle}>Get {surveyMonths} free months</Text>
           <Text style={s.sectionSub}>Answer our feedback survey, about 10 minutes, and every lesson is free for {surveyMonths} months.</Text>
@@ -530,15 +540,18 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
         {!IS_LANGUAGES_APP && <SpanishVarietyPicker />}
       </View>
 
-      <EmailPrefs />
+      {!schoolStudent && <EmailPrefs />}
 
       <Pressable accessibilityRole="button" style={s.logoutBtn} onPress={signOut}>
         <Text style={s.logoutBtnText}>Log out</Text>
       </Pressable>
 
+      {/* A school student's account belongs to the school: the teacher removes it. */}
+      {!schoolStudent && (
       <Pressable accessibilityRole="button" onPress={confirmDeleteAccount} disabled={deletingAccount} style={s.deleteAccountLink} hitSlop={8}>
         <Text style={s.deleteAccountText}>{deletingAccount ? "Deleting account…" : "Delete account"}</Text>
       </Pressable>
+      )}
     </ScrollView>
       <TabBar active="me" />
     </View>

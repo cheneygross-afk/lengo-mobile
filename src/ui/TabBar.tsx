@@ -15,6 +15,7 @@ import type { AppStackParamList } from "@/navigation/types";
 import { IS_LANGUAGES_APP } from "@/lib/appVariant";
 import { Icon, type IconName } from "@/ui/Icon";
 import { colors } from "@/ui/theme";
+import { useAuth } from "@/lib/auth/AuthContext";
 
 export type TabKey = "learn" | "review" | "talk" | "me";
 type TabRoute = "Home" | "TodayReview" | "Talk" | "Settings";
@@ -33,6 +34,9 @@ export default function TabBar({ active }: { active: TabKey }) {
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const insets = useSafeAreaInsets();
   const [keyboardUp, setKeyboardUp] = useState(false);
+  // Deep End for Schools: no Talk with Luz for a school student.
+  const { schoolStudent } = useAuth();
+  const tabs = schoolStudent ? TABS.filter((t) => t.key !== "talk") : TABS;
 
   useEffect(() => {
     const showEvt = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
@@ -56,7 +60,7 @@ export default function TabBar({ active }: { active: TabKey }) {
 
   return (
     <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, 8) }]} accessibilityRole="tablist">
-      {TABS.map((t) => {
+      {tabs.map((t) => {
         const on = t.key === active;
         return (
           <Pressable

@@ -10,10 +10,11 @@ import ApplePlans from "./ApplePlans";
 // (Deep End Languages picks the course first), restore, or manage an
 // Apple subscription.
 export default function PremiumSettings() {
-  const { lessonsCourses } = useAuth();
+  const { lessonsCourses, schoolStudent } = useAuth();
   const open = APP_COURSES.filter((c) => !planCovers(lessonsCourses, c));
   const [picked, setPicked] = useState<CourseId | null>(null);
-  if (!STORE_IAP) return null;
+  // Nothing is sold to a school student (the school pays).
+  if (!STORE_IAP || schoolStudent) return null;
   const course = picked && open.includes(picked) ? picked : open[0];
 
   return (

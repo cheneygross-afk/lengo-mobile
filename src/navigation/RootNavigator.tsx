@@ -95,9 +95,9 @@ const ItalianGlossaryPaid = withPlan(ItalianGlossaryScreen, "it");
 
 // Testing out of a unit is part of the plan for that unit's course.
 function UnitTestPaid(props: NativeStackScreenProps<AppStackParamList, "UnitTest">) {
-  const { lessonsCourses } = useAuth();
+  const { lessonsCourses, levelCapped } = useAuth();
   const course = courseOfLevelPath(props.route.params.levelPath);
-  if (!planCovers(lessonsCourses, course)) return <PlanLock course={course} />;
+  if (!planCovers(lessonsCourses, course) || levelCapped(props.route.params.levelPath)) return <PlanLock course={course} />;
   return <UnitTestScreen {...props} />;
 }
 

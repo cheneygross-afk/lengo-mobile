@@ -34,6 +34,19 @@ export function spanishSpeechLang(variety: SpanishVariety): "es-ES" | "es-US" {
   return variety === "latam" ? "es-US" : "es-ES";
 }
 
+/** The locale speech recognition listens in for this variety (Talk with
+ * Luz): Spain, or Mexican Spanish for Latin America (the recognizers on
+ * iPhone and Android both carry es-MX). */
+export function spanishListenLang(variety: SpanishVariety): "es-ES" | "es-MX" {
+  return variety === "latam" ? "es-MX" : "es-ES";
+}
+
+/** The language tag screen readers (VoiceOver, TalkBack) should read
+ * Spanish text in for this variety. */
+export function spanishAccessibilityLang(variety: SpanishVariety): "es-ES" | "es-MX" {
+  return variety === "latam" ? "es-MX" : "es-ES";
+}
+
 export function isSpanishVariety(value: unknown): value is SpanishVariety {
   return value === "spain" || value === "latam";
 }

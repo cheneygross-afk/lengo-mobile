@@ -144,8 +144,9 @@ export default function LessonListScreen({ navigation, route }: Props) {
   // French, German and Portuguese lessons are opened with their levelPath (see LessonRunner).
   // Without a plan for this course, only the free opening is open
   // (lib/freeLessons.ts); the rest show a lock.
-  const { lessonsCourses } = useAuth();
-  const hasPlan = planCovers(lessonsCourses, courseOfLevelPath(source.levelPath));
+  const { lessonsCourses, levelCapped } = useAuth();
+  // (A company pilot's level cap locks the levels beyond it the same way.)
+  const hasPlan = planCovers(lessonsCourses, courseOfLevelPath(source.levelPath)) && !levelCapped(source.levelPath);
   const free = useMemo(
     () => (hasPlan ? null : freeSlugs(source.levelPath, source.lessons, lazyInfo ? lazyData?.units : undefined)),
     [hasPlan, source.levelPath, source.lessons, lazyInfo, lazyData?.units]

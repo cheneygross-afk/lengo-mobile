@@ -15,6 +15,7 @@ import type { LessonHighlight } from "@/lib/highlights";
 import { prefetchSpeech, speak, type SpeechLang } from "@/lib/speech";
 import { OLD_HANGUL, targetWordTest } from "@/components/TapText";
 import { jaTokens, RubyPiece } from "@/components/JaRuby";
+import { accessibilityLang } from "@/lib/a11yLang";
 
 // Mobile has no equivalent of the web app's window.getSelection() (see
 // src/components/lessons/HighlightableText.tsx there), so this builds
@@ -340,6 +341,8 @@ export default function HighlightableText({
             onPressIn={lang && voiced(token) ? () => prefetchSpeech(token.value, lang) : undefined}
             onPress={() => handleWordTap(token)}
             onLongPress={onWordLongPress ? () => onWordLongPress(token.value) : undefined}
+            // Screen readers read a word of the language being learned in that language.
+            accessibilityLanguage={lang && voiced(token) ? accessibilityLang(lang) : undefined}
             style={[textStyle, styles.word, isMarked?.(token.value) ? styles.marked : null, bg ? { backgroundColor: bg } : null]}
           >
             {token.value}

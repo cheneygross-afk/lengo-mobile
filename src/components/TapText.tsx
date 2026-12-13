@@ -5,6 +5,7 @@ import { targetSpans } from "@/lib/targetSpans";
 import { isSpanishText, spanishVoicer } from "@/lib/spanishVoice";
 import { hasRuby } from "@/lib/japanese";
 import JaRubyText, { jaTokens } from "@/components/JaRuby";
+import { accessibilityLang } from "@/lib/a11yLang";
 
 // Makes every target-language word in a block of text tap-to-hear -- the
 // rule for lesson screens is that any word in the language being learned
@@ -221,11 +222,24 @@ function PlainTapText({
     let n = 0;
     for (const p of parts) if (p.lang && n++ < 6) prefetchSpeech(p.text, p.lang as SpeechLang);
   }, [parts]);
+  // For screen readers: the language most of the text is in (a Spanish
+  // sentence is read in Spanish, an English explanation with a Spanish
+  // word in it in English), and each tappable word in its own language.
+  const mainLang = useMemo(() => {
+    if (mode === "target") return accessibilityLang(lang);
+    let target = 0;
+    let other = 0;
+    for (const p of parts) {
+      if (p.lang && p.lang !== ENGLISH_LANG) target += p.text.length;
+      else if (/[A-Za-z\u00C0-\u024F]/.test(p.text)) other += p.text.length;
+    }
+    return target > other ? accessibilityLang(lang) : undefined;
+  }, [parts, lang, mode]);
   return (
-    <Text style={style}>
+    <Text style={style} accessibilityLanguage={mainLang}>
       {parts.map((p, i) =>
         p.lang ? (
-          <Text key={i} style={p.bold ? styles.bold : undefined} onPressIn={() => prefetchSpeech(p.text, p.lang as SpeechLang)} onPress={() => speak(p.text, p.lang as SpeechLang)}>
+          <Text key={i} style={p.bold ? styles.bold : undefined} accessibilityLanguage={accessibilityLang(p.lang)} onPressIn={() => prefetchSpeech(p.text, p.lang as SpeechLang)} onPress={() => speak(p.text, p.lang as SpeechLang)}>
             {p.text}
           </Text>
         ) : (

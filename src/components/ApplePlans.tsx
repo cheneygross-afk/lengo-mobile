@@ -82,6 +82,8 @@ export default function ApplePlans({ course, dark = false }: { course: CourseId;
             key={p.key}
             style={[s.btn, p.period === "month" && plans.length > 1 && s.btnSecond, dark && s.btnDark, !!busy && s.btnDisabled]}
             disabled={!!busy}
+            accessibilityLabel={`${p.period === "year" && savePct >= 5 ? `Best value, save ${savePct} percent. ` : ""}Subscribe for ${p.price} a ${p.period}. ${courseName(course)} Premium, renews every ${p.period}.`}
+            accessibilityState={{ disabled: !!busy, busy: busy === p.key }}
             onPress={() => subscribe(p)}
           >
             {busy === p.key ? (
@@ -102,7 +104,7 @@ export default function ApplePlans({ course, dark = false }: { course: CourseId;
           </Pressable>
         ))
       )}
-      <Pressable accessibilityRole="button" onPress={onRestore} disabled={!!busy} hitSlop={8}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Restore purchases" accessibilityState={{ disabled: !!busy, busy: busy === "restore" }} onPress={onRestore} disabled={!!busy} hitSlop={8}>
         <Text style={[s.link, text]}>{busy === "restore" ? "Restoring…" : "Restore purchases"}</Text>
       </Pressable>
       <Text style={[s.fine, text]}>
@@ -111,11 +113,11 @@ export default function ApplePlans({ course, dark = false }: { course: CourseId;
           : "Payment is charged to your Apple ID. The subscription renews automatically at the same price unless you cancel at least 24 hours before the period ends. Manage or cancel it in your Apple ID settings."}
       </Text>
       <View style={s.links}>
-        <Pressable accessibilityRole="button" onPress={() => Linking.openURL(TERMS_URL)} hitSlop={8}>
+        <Pressable accessibilityRole="link" accessibilityLabel="Terms of Use" onPress={() => Linking.openURL(TERMS_URL)} hitSlop={8}>
           <Text style={[s.link, text]}>Terms of Use</Text>
         </Pressable>
         <Text style={[s.fine, text]}> · </Text>
-        <Pressable accessibilityRole="button" onPress={() => Linking.openURL(PRIVACY_URL)} hitSlop={8}>
+        <Pressable accessibilityRole="link" accessibilityLabel="Privacy Policy" onPress={() => Linking.openURL(PRIVACY_URL)} hitSlop={8}>
           <Text style={[s.link, text]}>Privacy Policy</Text>
         </Pressable>
       </View>

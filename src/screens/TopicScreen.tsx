@@ -5,6 +5,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { useAuth } from "@/lib/auth/AuthContext";
 import type { AppStackParamList } from "@/navigation/types";
 import TapText from "@/components/TapText";
 import ExerciseBlock from "@/components/ExerciseBlock";
@@ -31,6 +32,8 @@ const AVATAR = require("../../assets/talk/luz-avatar.webp");
 type Props = NativeStackScreenProps<AppStackParamList, "Topic">;
 
 export default function TopicScreen({ route, navigation }: Props) {
+  // Deep End for Schools: no Talk with Luz for a school student.
+  const { schoolStudent } = useAuth();
   const { slug } = route.params;
   const [topic, setTopic] = useState<Topic | null>(cachedTopics()?.find((t) => t.slug === slug) ?? null);
   const [missing, setMissing] = useState(false);
@@ -150,6 +153,7 @@ export default function TopicScreen({ route, navigation }: Props) {
         )}
       </View>
 
+      {!schoolStudent && (<>
       <Text style={s.section}>💬 {es ? "Habla con Luz" : "Talk with Luz"}</Text>
       <View style={s.card}>
         <View style={s.luzRow}>
@@ -163,6 +167,7 @@ export default function TopicScreen({ route, navigation }: Props) {
         </Pressable>
         <Text style={s.small}>Chat with Luz, your AI conversation partner, about {topic.name.toLowerCase()}. Included with the Spanish plan.</Text>
       </View>
+      </>)}
 
       {topic.more.length > 0 && (
         <>

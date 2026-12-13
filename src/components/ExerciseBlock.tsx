@@ -21,6 +21,7 @@ import { RubyLabel } from "@/components/JaRuby";
 import { plainJa } from "@/lib/japanese";
 import { answerCheckRequest } from "@/lib/answerCheck";
 import { checkAnswerWithClaude } from "@/lib/answerCheckClient";
+import { accessibilityLang } from "@/lib/a11yLang";
 
 // Word tiles make a sentence: with spaces, except in Japanese.
 function joinTiles(words: string[], lang: string): string {
@@ -275,6 +276,9 @@ function MultipleChoice({
             <Pressable accessibilityRole="button"
               key={i}
               disabled={checked}
+              // Screen readers: read a Spanish option in Spanish, and say which one is picked.
+              accessibilityLanguage={isTargetText(opt, lang) ? accessibilityLang(lang) : undefined}
+              accessibilityState={{ selected: isSelected, disabled: checked }}
               onPress={() => {
                 // Every option is the target-language vocabulary itself
                 // (same reasoning as Matching's pair.left below) --
@@ -336,9 +340,11 @@ function MultiSelect({
           const isSelected = selected.has(i);
           const shouldBeSelected = exercise.correctIndexes.includes(i);
           return (
-            <Pressable accessibilityRole="button"
+            <Pressable accessibilityRole="checkbox"
               key={i}
               disabled={checked}
+              accessibilityLanguage={isTargetText(opt, lang) ? accessibilityLang(lang) : undefined}
+              accessibilityState={{ checked: isSelected, disabled: checked }}
               onPress={() => {
                 if (isTargetText(opt, lang)) speak(opt, lang);
                 toggle(i);
@@ -602,6 +608,8 @@ function WordOrder({
             <Pressable accessibilityRole="button"
               key={i}
               disabled={checked || isUsed}
+              accessibilityLanguage={accessibilityLang(lang)}
+              accessibilityState={{ disabled: checked || isUsed }}
               onPress={() => {
                 speak(w, lang);
                 setUsed((prev) => [...prev, i]);
@@ -674,6 +682,8 @@ function Matching({
               <Pressable accessibilityRole="button"
                 key={i}
                 disabled={checked}
+                accessibilityLanguage={accessibilityLang(lang)}
+                accessibilityState={{ selected: activeLeft === i, disabled: checked }}
                 onPress={() => setActiveLeft(i)}
                 style={[
                   s.matchPill,
@@ -717,6 +727,8 @@ function Matching({
             <Pressable accessibilityRole="button"
               key={i}
               disabled={checked || usedTiles.has(i)}
+              accessibilityLanguage={isTargetText(right, lang) ? accessibilityLang(lang) : undefined}
+              accessibilityState={{ disabled: checked || usedTiles.has(i) }}
               onPress={() => {
                 if (isTargetText(right, lang)) speak(right, lang);
                 chooseRight(i);

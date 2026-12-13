@@ -541,13 +541,14 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
   // is read from profiles.highlight_color once per session/account (same
   // table+column SettingsScreen writes to), and this lesson's saved
   // highlights are (re)loaded whenever the lesson or login state changes.
-  const { session, lessonsCourses } = useAuth();
+  const { session, lessonsCourses, levelCapped } = useAuth();
   const loggedIn = !!session?.user?.id;
   // Free opening (lib/freeLessons.ts), or a plan covering the course.
   const course = courseOfLevelPath(levelPath);
   const allowed =
     !lesson ||
-    planCovers(lessonsCourses, course) ||
+    // A company pilot opens its course up to a level (free lessons stay open).
+    (planCovers(lessonsCourses, course) && !levelCapped(levelPath)) ||
     (newData ? newData.step.free : freeSlugs(levelPath, trackLessons, lazyPath ? lazyData?.units : undefined).has(lesson.slug));
   const [highlightColor, setHighlightColor] = useState<string | null>(null);
   const [highlights, setHighlights] = useState<LessonHighlight[]>([]);
@@ -1086,7 +1087,13 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
         <Pressable accessibilityRole="button" accessibilityLabel="Leave the lesson" hitSlop={12} onPress={handleExit}>
           <Text style={s.closeBtn}>✕</Text>
         </Pressable>
-        <View style={s.progressTrack}>
+        <View
+          style={s.progressTrack}
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel="Lesson progress"
+          accessibilityValue={{ min: 0, max: Math.max(steps.length, 1), now: Math.min(stepIndex, steps.length) }}
+        >
           <Animated.View style={[s.progressFill, { width: progressWidth, backgroundColor: accent }]} />
         </View>
         {inARow >= 3 && currentStep?.kind !== "complete" && (
@@ -1315,6 +1322,8 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
             ) : null}
             {!currentStep.extra && (
             <Pressable accessibilityRole="button"
+              accessibilityLabel={flaggedIds.has(currentStep.id) ? "Sent to review" : "Send this question to review"}
+              accessibilityState={{ disabled: flaggedIds.has(currentStep.id) }}
               style={s.flagBtn}
               hitSlop={8}
               disabled={flaggedIds.has(currentStep.id)}
@@ -1461,6 +1470,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
           </View>
           <TapText text={feedback.explanation} lang={lang} style={s.feedbackBody} />
           <Pressable accessibilityRole="button"
+            accessibilityLabel={feedback.correct ? "Correct. Continue" : "Not quite. Continue"}
             style={[s.bigBtn, { backgroundColor: feedback.correct ? "#16a34a" : "#dc2626" }]}
             onPress={goNext}
           >
