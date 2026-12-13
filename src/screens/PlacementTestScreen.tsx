@@ -181,12 +181,12 @@ export default function PlacementTestScreen({ navigation }: Props) {
             onPress={() => {
               const level = levelPathFromCode(result.recommendedLevel);
               if (level) void updatePrefs({ startLevel: level });
-              navigation.navigate("LessonList", { moduleKey: LEVEL_KEY[result.recommendedLevel] });
+              navigation.navigate("NewCourse", { level: LEVEL_KEY[result.recommendedLevel] });
             }}
           >
             <Text style={s.bigBtnText}>Start at {LEVEL_NAME[result.recommendedLevel]}</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => navigation.navigate("SpanishLevels")}>
+          <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => navigation.navigate("NewCourse")}>
             <Text style={s.secondaryBtnText}>See all levels</Text>
           </Pressable>
         </View>
@@ -230,7 +230,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
                     </Pressable>
                   ) : (
                     <Pressable accessibilityRole="button"
-                      onPress={() => navigation.navigate("LessonList", { moduleKey: LEVEL_KEY[question.level] })}
+                      onPress={() => navigation.navigate("NewCourse", { level: LEVEL_KEY[question.level] })}
                       hitSlop={6}
                     >
                       <Text style={s.missedLink}>{LEVEL_NAME[question.level]} lessons →</Text>
@@ -262,7 +262,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
             accessibilityRole="button"
             onPress={() => {
               void updatePrefs({ startLevel: "a1" });
-              navigation.navigate("LessonList", { moduleKey: "a1" });
+              navigation.navigate("NewCourse", { level: "a1" });
             }}
           >
             <Text style={s.skipBtnText}>I&apos;m a total beginner: start from the beginning →</Text>

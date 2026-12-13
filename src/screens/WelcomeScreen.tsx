@@ -6,9 +6,7 @@ import { cardShadow, colors, fonts } from "@/ui/theme";
 import { Icon } from "@/ui/Icon";
 import GlowBackground from "@/ui/GlowBackground";
 import AuthBrand, { authStyles } from "@/ui/AuthBrand";
-import { requiredLessons } from "@/lib/lessons/levels";
-import { LESSON_SOURCES } from "@/lib/lessons/registry";
-import { loadNewCourse, openingStepOf } from "@/lib/lessons/newCourse";
+import { keptCourse, loadNewCourse, openingStepOf } from "@/lib/lessons/newCourse";
 import { APP_COURSES, IS_LANGUAGES_APP } from "@/lib/appVariant";
 import { courseName, type CourseId } from "@/lib/courses";
 import { loadCourseNext, type LazyCourse } from "@/lib/lessons/courseNext";
@@ -42,14 +40,20 @@ export default function WelcomeScreen({ navigation }: Props) {
       return;
     }
     setOpening(true);
-    const course = await Promise.race([
-      loadNewCourse().catch(() => null),
-      new Promise<null>((r) => setTimeout(() => r(null), 4000)),
-    ]);
+    setFailed(false);
+    // The website's outline if it answers within a few seconds, else the
+    // copy on the phone (the app carries one, so a first launch with a slow
+    // or missing connection still opens the course's own first lesson;
+    // never the retired older course, which this used to fall back to).
+    const course =
+      (await Promise.race([
+        loadNewCourse().catch(() => null),
+        new Promise<null>((r) => setTimeout(() => r(null), 4000)),
+      ])) ?? (await keptCourse().catch(() => null));
     setOpening(false);
-    const step = course?.live ? openingStepOf(course, "a1") : undefined;
+    const step = course ? openingStepOf(course, "a1") : undefined;
     if (step) navigation.navigate("TryLesson", { slug: step.slug, levelPath: step.track, newStep: step.key });
-    else navigation.navigate("TryLesson", { slug: FIRST_LESSON_SLUG });
+    else setFailed(true);
   }
 
   // Deep End's try-out: the chosen course's first lesson, before any account.
@@ -119,6 +123,7 @@ export default function WelcomeScreen({ navigation }: Props) {
             {!opening && <Icon name="arrow" size={16} color={colors.ink} strokeWidth={2.2} />}
           </View>
         </Pressable>
+        {failed ? <Text style={s.failed}>Can&apos;t reach your lessons. Check your connection and try again.</Text> : null}
 
         <Pressable
           style={({ pressed }) => [s.loginBtn, pressed && authStyles.buttonPressed]}
@@ -131,8 +136,6 @@ export default function WelcomeScreen({ navigation }: Props) {
     </View>
   );
 }
-
-const FIRST_LESSON_SLUG = requiredLessons(LESSON_SOURCES.a1.lessons)[0]?.slug ?? "greetings-pronouns-ser-1";
 
 const s = StyleSheet.create({
   startCard: {
@@ -160,6 +163,7 @@ const s = StyleSheet.create({
     minHeight: 44,
   },
   ctaText: { fontSize: 16, fontWeight: "700", color: colors.ink },
+  failed: { marginTop: 12, fontSize: 14, lineHeight: 20, color: colors.inkSoft, textAlign: "center" },
   loginBtn: {
     marginTop: 18,
     borderRadius: 999,

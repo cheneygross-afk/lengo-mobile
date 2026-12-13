@@ -33,11 +33,6 @@ export type ToolsLangBeta = ToolsLangKo | "it";
 
 export type AppStackParamList = {
   Home: undefined;
-  // Spanish's level picker (A1-C2 + Cosas Coloquiales) -- see
-  // SpanishLevelsScreen. Mirrors JapaneseLevels below; Home routes here
-  // instead of straight into LessonList so every level beyond A1 is
-  // actually reachable.
-  SpanishLevels: undefined;
   // The French course's level picker (A1-C2 + Colloquial French &
   // Culture) -- see FrenchLevelsScreen. Open to every account, like Spanish.
   FrenchLevels: undefined;
@@ -75,7 +70,8 @@ export type AppStackParamList = {
   // check's or Read and write's slug; lessons/newCourse.ts), with levelPath its progress track.
   LessonRunner: { slug: string; levelPath?: string; newStep?: string };
   // The new Spanish course's home (lessons/newCourse.ts).
-  NewCourse: undefined;
+  // level: the level to show first ("b1"), else the one the learner is on.
+  NewCourse: { level?: string } | undefined;
   // lang defaults to "es" when omitted, so every existing "Review"
   // navigation call (Spanish) keeps working unchanged -- see
   // ReviewListScreen, which uses it to only show that language's own

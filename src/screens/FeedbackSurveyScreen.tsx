@@ -100,7 +100,7 @@ export default function FeedbackSurveyScreen({ navigation }: Props) {
               : `Your answers are in. Your ${result.months} free months will be on within the hour.`}
           </Text>
           <Text style={s.body}>We read every answer. It goes straight into what we build next.</Text>
-          <Pressable accessibilityRole="button" style={s.primaryBtn} onPress={() => navigation.navigate("SpanishLevels")}>
+          <Pressable accessibilityRole="button" style={s.primaryBtn} onPress={() => navigation.navigate("NewCourse")}>
             <Text style={s.primaryBtnText}>Go to your lessons</Text>
           </Pressable>
         </View>

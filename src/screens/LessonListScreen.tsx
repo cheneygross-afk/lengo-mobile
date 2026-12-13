@@ -38,6 +38,8 @@ type LazyLevelData = { levelPath: string; lessons: Lesson[]; units: ModuleUnit[]
 
 type Props = NativeStackScreenProps<AppStackParamList, "LessonList">;
 
+const RETIRED_SPANISH_LEVELS = new Set<string>(["a1", "a2", "b1", "b2", "c1", "c2"]);
+
 // One row in a unit: a lesson, the unit's "Test out" button, or the
 // toggle for its folded Extra Practice lessons.
 type Row =
@@ -86,6 +88,13 @@ export default function LessonListScreen({ navigation, route }: Props) {
   const lazyLevelPath = lazyInfo?.levelPath ?? null;
   // Unused for a French or German level (its data comes from lazyData below).
   const moduleKey: LessonModuleKey = route.params?.moduleKey ?? "a1";
+  // The older Spanish course's level lists are retired: anything that still
+  // asks for one (an old link, a saved shortcut) lands on the course at
+  // that level instead. Cosas Coloquiales keeps its own list.
+  const retiredSpanish = !lazyInfo && RETIRED_SPANISH_LEVELS.has(moduleKey);
+  useEffect(() => {
+    if (retiredSpanish) navigation.replace("NewCourse", { level: moduleKey });
+  }, [retiredSpanish, moduleKey, navigation]);
   const [lazyData, setLazyData] = useState<LazyLevelData | null>(() =>
     frenchKey
       ? frenchLevelIfLoaded(frenchKey) ?? null
@@ -282,6 +291,7 @@ export default function LessonListScreen({ navigation, route }: Props) {
     </View>
   );
 
+  if (retiredSpanish) return null;
   if (lazyInfo && lazyData?.levelPath !== lazyInfo.levelPath) {
     return <LevelDownload failed={loadFailed} onRetry={() => setRetry((n) => n + 1)} />;
   }

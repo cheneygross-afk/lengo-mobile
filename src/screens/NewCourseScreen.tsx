@@ -39,19 +39,21 @@ function timeLabel(min: number): string {
 
 const PART_RE = /\s*\((\d+) of (\d+)\)\s*$/;
 
-export default function NewCourseScreen({ navigation }: Props) {
+export default function NewCourseScreen({ navigation, route }: Props) {
   const [course, setCourse] = useState<NewCourse | null | undefined>(undefined);
   const [maps, setMaps] = useState<Maps>({});
-  const [level, setLevel] = useState<string | null>(null);
+  const [level, setLevel] = useState<string | null>(route.params?.level ?? null);
   const [openUnit, setOpenUnit] = useState<string | null>(null);
   const { lessonsCourses } = useAuth();
   const hasPlan = planCovers(lessonsCourses, "es");
+  const [retry, setRetry] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
       void (async () => {
         // The kept copy first, so the screen opens at once; then the website's.
+        if (retry && !cancelled) setCourse((c) => c ?? undefined);
         const kept = await keptCourse();
         if (kept && !cancelled) setCourse((c) => c ?? kept);
         const c = (await loadNewCourse()) ?? kept;
@@ -70,7 +72,7 @@ export default function NewCourseScreen({ navigation }: Props) {
       return () => {
         cancelled = true;
       };
-    }, [])
+    }, [retry])
   );
 
   const done = useCallback((s: NewStep) => !!maps[s.track]?.[s.slug], [maps]);
@@ -99,7 +101,10 @@ export default function NewCourseScreen({ navigation }: Props) {
   if (course === null) {
     return (
       <View style={s.center}>
-        <Text style={s.offline}>The course needs an internet connection the first time it opens. Connect and come back.</Text>
+        <Text style={s.offline}>Can&apos;t reach your lessons. Check your connection and try again.</Text>
+        <Pressable accessibilityRole="button" style={({ pressed }) => [s.retry, pressed && s.pressed]} onPress={() => setRetry((n) => n + 1)}>
+          <Text style={s.retryText}>Try again</Text>
+        </Pressable>
       </View>
     );
   }
@@ -162,6 +167,16 @@ export default function NewCourseScreen({ navigation }: Props) {
           />
         ))}
       </View>
+
+      {/* The slang and culture module sits beside the course, as on the website. */}
+      <Pressable
+        accessibilityRole="button"
+        style={({ pressed }) => [s.extra, pressed && s.pressed]}
+        onPress={() => navigation.navigate("LessonList", { moduleKey: "cosas-coloquiales" })}
+      >
+        <Text style={s.extraTitle}>Cosas Coloquiales →</Text>
+        <Text style={s.extraMeta}>Slang, sayings and culture, outside the main course</Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -255,6 +270,11 @@ const s = StyleSheet.create({
   content: { padding: 20, paddingBottom: 48 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, backgroundColor: colors.background },
   offline: { fontSize: 15, color: colors.inkSoft, textAlign: "center", lineHeight: 21 },
+  retry: { marginTop: 16, paddingVertical: 12, paddingHorizontal: 24, borderRadius: 999, backgroundColor: colors.foreground, minHeight: 44, justifyContent: "center" },
+  extra: { marginTop: 28, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
+  extraTitle: { fontSize: 16, fontWeight: "700", color: colors.ink },
+  extraMeta: { fontSize: 13, color: colors.inkSoft, marginTop: 4 },
+  retryText: { color: "#fff", fontSize: 15, fontWeight: "700" },
   pressed: { opacity: 0.85 },
   next: { backgroundColor: colors.foreground, borderRadius: 22, padding: 20, marginBottom: 18, ...cardShadow },
   nextKicker: { fontSize: 11, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", color: colors.saffronSoft },
