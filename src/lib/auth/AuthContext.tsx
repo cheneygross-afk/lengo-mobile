@@ -1,7 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase/client";
+import { readJSON, writeJSON } from "@/lib/storage/asyncStore";
 import { syncFlashcardsFromCloud } from "@/lib/flashcards/store";
 import type { CourseId } from "@/lib/courses";
 import { startPurchaseListener } from "@/lib/applePurchases";
@@ -29,23 +31,62 @@ type AuthState = {
 
 const AuthContext = createContext<AuthState | null>(null);
 
+type Access = "all" | CourseId[];
+
+// The last plan the server confirmed, kept on the phone so a paying
+// learner isn't shown the paywall at launch, offline or on a weak
+// connection. One account at a time; removed on sign-out.
+const ACCESS_KEY = "deepend.access.v1";
+type SavedAccess = { userId: string; courses: Access };
+
+async function readSavedAccess(userId: string): Promise<Access | null> {
+  const saved = await readJSON<SavedAccess | null>(ACCESS_KEY, null);
+  if (!saved || saved.userId !== userId) return null;
+  if (saved.courses === "all") return "all";
+  return Array.isArray(saved.courses) ? saved.courses.filter((c): c is CourseId => typeof c === "string") : null;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
-  const [lessonsCourses, setLessonsCourses] = useState<"all" | CourseId[]>([]);
+  const [lessonsCourses, setLessonsCourses] = useState<Access>([]);
   const userId = session?.user?.id;
+  // The account whose plan the server has answered for in this run, so a
+  // slow read of the saved copy never replaces a fresh answer.
+  const confirmedFor = useRef<string | null>(null);
+  // Who is signed in right now, so an answer that arrives after a
+  // sign-out is dropped instead of shown or saved.
+  const currentUser = useRef<string | undefined>(userId);
+  currentUser.current = userId;
 
   const loadAccess = useCallback(async () => {
     if (!userId) {
+      confirmedFor.current = null;
       setLessonsCourses([]);
       return;
     }
-    const [{ data: profile }, { data: business }] = await Promise.all([
+    if (confirmedFor.current !== userId) {
+      const saved = await readSavedAccess(userId);
+      if (saved && confirmedFor.current !== userId && currentUser.current === userId) setLessonsCourses(saved);
+    }
+    const [profileRes, businessRes] = await Promise.all([
       // "*": the website's schema decides the columns (lessons_plan_languages).
       supabase.from("profiles").select("*").eq("id", userId).single(),
       supabase.rpc("my_business"),
-    ]);
-    setLessonsCourses(coursesFor(profile, business));
+    ]).catch(() => [null, null] as const);
+    // Couldn't read the plan (offline, weak connection): keep what's showing.
+    if (currentUser.current !== userId) return;
+    if (!profileRes || profileRes.error || !businessRes) return;
+    const courses = coursesFor(profileRes.data, businessRes.data);
+    if (businessRes.error) {
+      // The plan loaded but the company seat didn't: use the plan only when
+      // nothing is open yet, and don't save a possibly incomplete answer.
+      setLessonsCourses((current) => (current !== "all" && current.length === 0 ? courses : current));
+      return;
+    }
+    confirmedFor.current = userId;
+    setLessonsCourses(courses);
+    void writeJSON(ACCESS_KEY, { userId, courses } satisfies SavedAccess);
   }, [userId]);
 
   useEffect(() => {
@@ -62,12 +103,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [userId, loadAccess]);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(async ({ data }) => {
+      // Open on the saved plan, so the paywall doesn't flash at launch.
+      const saved = data.session ? await readSavedAccess(data.session.user.id) : null;
+      if (saved && confirmedFor.current !== data.session?.user.id) setLessonsCourses(saved);
       setSession(data.session);
       setLoading(false);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
+      // Covers every way out (Settings signs out on its own client call).
+      if (event === "SIGNED_OUT") void AsyncStorage.removeItem(ACCESS_KEY).catch(() => {});
       setSession(newSession);
     });
 
