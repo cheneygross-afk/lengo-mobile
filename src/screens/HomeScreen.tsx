@@ -16,7 +16,6 @@ import { card, cardShadow, colors, fonts, wordmarkText } from "@/ui/theme";
 import { readJSON, writeJSON } from "@/lib/storage/asyncStore";
 import { LESSON_SOURCES } from "@/lib/lessons/registry";
 import { getCompletedMap, syncCompletedMapFromCloud } from "@/lib/lessons/completion";
-import { spanishLevel } from "@/lib/lessons/levels";
 import { loadFlashcards } from "@/lib/flashcards/store";
 import { getDueCardsForToday, loadPrefsLocal, syncPrefs } from "@/lib/learnerPrefs";
 import { getStudySummary, syncStudyDays } from "@/lib/studyDays";
@@ -193,11 +192,13 @@ export default function HomeScreen({ navigation }: Props) {
     }, [navigation])
   );
 
-  // The new Spanish course (lessons/newCourse.ts), when the website has
-  // everyone on it: Continue and Lessons open it, as on the website.
-  // undefined until known; null: not available (offline the very first
-  // time, or not live), so the current course shows as before.
+  // The Spanish course (lessons/newCourse.ts): Continue and Lessons open
+  // it, as on the website. It is the only Spanish course (the older one
+  // was retired on 2026-12-13 and is never shown). undefined until known;
+  // null: its outline can't be read (no connection and no copy on the
+  // phone), which shows "Can't reach your lessons" with a way to retry.
   const [newNext, setNewNext] = useState<{ step: NewStep | null; label: string; unitTitle?: string } | null | undefined>(undefined);
+  const [courseRetry, setCourseRetry] = useState(0);
   useFocusEffect(
     useCallback(() => {
       if (IS_LANGUAGES_APP || !summary) return;
@@ -206,7 +207,7 @@ export default function HomeScreen({ navigation }: Props) {
         const c = (await keptCourse()) ?? (await loadNewCourse());
         const fresh = c ? (await loadNewCourse()) ?? c : null;
         if (cancelled) return;
-        if (!fresh || !fresh.live) return setNewNext(null);
+        if (!fresh) return setNewNext(null);
         const tracks = tracksOf(fresh);
         const maps: Maps = await carryOver(fresh, Object.fromEntries(await Promise.all(tracks.map(async (t) => [t, await getCompletedMap(t)] as const))));
         const step = firstStepToDo(fresh, (st) => !!maps[st.track]?.[st.slug]) ?? null;
@@ -224,7 +225,7 @@ export default function HomeScreen({ navigation }: Props) {
       return () => {
         cancelled = true;
       };
-    }, [summary])
+    }, [summary, courseRetry])
   );
 
   // French's, German's or Portuguese's continue card, read while that course is
@@ -320,20 +321,15 @@ export default function HomeScreen({ navigation }: Props) {
           )}
 
           {summary && language === "es" && newNext === null && (
-            summary.next ? (
-              <ContinueCard
-                label={`Continue · ${spanishLevel(summary.next.levelPath).label} · Lesson ${summary.next.number}`}
-                title={summary.next.title}
-                cta="Start lesson"
-                onPress={() => navigation.navigate("LessonRunner", { slug: summary.next!.slug })}
-              />
-            ) : (
-              <ContinueCard
-                label="All caught up"
-                title="Every required lesson from your starting level up is done."
-                onPress={() => navigation.navigate("SpanishLevels")}
-              />
-            )
+            <ContinueCard
+              label="Can't reach your lessons"
+              title="Check your connection and try again."
+              cta="Try again"
+              onPress={() => {
+                setNewNext(undefined);
+                setCourseRetry((n) => n + 1);
+              }}
+            />
           )}
 
           {courseNext && courseNext.course === language && (
@@ -420,7 +416,7 @@ export default function HomeScreen({ navigation }: Props) {
           <Text style={styles.sectionLabel}>Your course</Text>
           <View style={styles.cards}>
             {language === "es" ? (
-              <FeatureTile icon="lessons" bg={TILE_COLORS.red} preview={<LessonPreview lang={language} />} title="Lessons" body="One idea per lesson, taught and then practiced." onPress={() => navigation.navigate(newNext === null ? "SpanishLevels" : "NewCourse")} />
+              <FeatureTile icon="lessons" bg={TILE_COLORS.red} preview={<LessonPreview lang={language} />} title="Lessons" body="One idea per lesson, taught and then practiced." onPress={() => navigation.navigate("NewCourse")} />
             ) : language === "fr" ? (
               <FeatureTile icon="lessons" bg={TILE_COLORS.red} preview={<LessonPreview lang={language} />} title="Lessons" body="Structured lessons, from beginner to mastery." onPress={() => navigation.navigate("FrenchLevels")} />
             ) : language === "de" ? (

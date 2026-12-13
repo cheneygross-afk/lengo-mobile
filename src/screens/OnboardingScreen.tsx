@@ -7,7 +7,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AppStackParamList } from "@/navigation/types";
 import { SPANISH_LEVELS, requiredLessons, type SpanishLevelPath } from "@/lib/lessons/levels";
 import { LESSON_SOURCES } from "@/lib/lessons/registry";
-import { getCompletedMap, markLessonsCompletedBulk } from "@/lib/lessons/completion";
+import { markLessonsCompletedBulk } from "@/lib/lessons/completion";
 import ExerciseBlock from "@/components/ExerciseBlock";
 import { PLACEMENT_LEVELS, ROUTER_QUESTIONS } from "@/lib/placementTest";
 import { trackEvent } from "@/lib/analytics";
@@ -37,21 +37,15 @@ const LADDER = PLACEMENT_LEVELS.map((lv) => ROUTER_QUESTIONS.find((q) => q.level
 );
 
 // The first lesson of a level not done yet (lesson 1 for a new learner).
-async function firstLessonSlug(levelPath: SpanishLevelPath): Promise<string | null> {
-  const lessons = requiredLessons(LESSON_SOURCES[levelPath].lessons);
-  const done = await getCompletedMap(levelPath).catch(() => ({}) as Record<string, boolean>);
-  return (lessons.find((l) => !done[l.slug]) ?? lessons[0])?.slug ?? null;
-}
-
-// Where setup sends a learner: the new course's opening step at that level
-// (a short first lesson that ends with a win, as on the website), or the
-// current course's first lesson when the new course isn't on the phone.
+// Where setup sends a learner: the course's opening step at that level (a
+// short first lesson that ends with a win, as on the website). The outline
+// is the website's, the one kept on the phone, or the copy the app carries;
+// null only if none can be read, and then setup opens the course's home,
+// which says so and offers to try again. Never the retired older course.
 async function firstLessonRoute(levelPath: SpanishLevelPath): Promise<AppStackParamList["LessonRunner"] | null> {
   const course = await loadNewCourse().catch(() => null);
-  const step = course?.live ? openingStepOf(course, levelPath) : undefined;
-  if (step) return { slug: step.slug, levelPath: step.track, newStep: step.key };
-  const slug = await firstLessonSlug(levelPath);
-  return slug ? { slug } : null;
+  const step = course ? openingStepOf(course, levelPath) : undefined;
+  return step ? { slug: step.slug, levelPath: step.track, newStep: step.key } : null;
 }
 
 export default function OnboardingScreen({ navigation }: Props) {
@@ -120,7 +114,7 @@ export default function OnboardingScreen({ navigation }: Props) {
     if (skip || !level) return navigation.goBack();
     const to = await firstLessonRoute(level);
     if (to) navigation.replace("LessonRunner", to);
-    else navigation.goBack();
+    else navigation.replace("NewCourse");
   }
 
   // Straight into the first lesson at a level (daily goal stays default).
@@ -133,7 +127,7 @@ export default function OnboardingScreen({ navigation }: Props) {
     const to = await firstLessonRoute(levelPath);
     setSaving(false);
     if (to) navigation.replace("LessonRunner", to);
-    else navigation.goBack();
+    else navigation.replace("NewCourse");
   }
 
   async function startExams() {

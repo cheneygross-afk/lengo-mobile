@@ -91,7 +91,7 @@ import { setListenFirst, useListenFirst } from "@/lib/listenFirstPref";
 import { isLazyLevelPath, lazyLevelIfLoaded, loadLazyLevel, type LazyLevelData } from "@/lib/lessons/lazyLevels";
 import LevelDownload from "@/components/LevelDownload";
 import JustForYou from "@/components/JustForYou";
-import { findStep, isOpeningStep, lessonOfStep, loadNewCourse, loadNewUnit, stepAfter, unitOf as newUnitOf, type NewCourse, type NewStep, type NewUnit, type NewUnitData } from "@/lib/lessons/newCourse";
+import { allSteps, findStep, isOpeningStep, lessonOfStep, loadNewCourse, loadNewUnit, stepAfter, unitOf as newUnitOf, type NewCourse, type NewStep, type NewUnit, type NewUnitData } from "@/lib/lessons/newCourse";
 import { INTEREST_TOPICS, pickVersion, TOPIC_EMOJI, TOPIC_LABELS, TOPIC_LABELS_ES, type InterestTopic } from "@/lib/interests";
 
 // The new Spanish course's lessons check after every two cards, as on the website.
@@ -236,11 +236,38 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
     const key = found ? moduleKeyForLesson(found) : null;
     return isOldSpanishLevel(key) ? key : null;
   }, [slug, lazyPath, newKey]);
-  const [oldReady, setOldReady] = useState(() => !oldLevel || oldSpanishReady(oldLevel));
+  // The older Spanish course's own lessons (A1 to C2) are retired. Anything
+  // that still opens one by its slug alone (a trouble spot, a note, a
+  // glossary or grammar link, a lesson saved for review) opens the same
+  // lesson in the course instead, or the course's home if it has no match.
+  // Cosas Coloquiales is not part of the course and still opens as before.
+  const retired = !!oldLevel && oldLevel !== "cosas-coloquiales";
+  const [retiredFailed, setRetiredFailed] = useState(false);
+  const [retiredRetry, setRetiredRetry] = useState(0);
+  useEffect(() => {
+    if (!retired) return;
+    let cancelled = false;
+    setRetiredFailed(false);
+    void loadNewCourse()
+      .catch(() => null)
+      .then((course) => {
+        if (cancelled) return;
+        if (!course) return setRetiredFailed(true);
+        const step = allSteps(course).find((st) => st.kind === "lesson" && st.slug === slug);
+        if (step) navigation.replace("LessonRunner", { slug: step.slug, levelPath: step.track, newStep: step.key });
+        else navigation.replace("NewCourse", { level: oldLevel ?? undefined });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [retired, slug, oldLevel, retiredRetry, navigation]);
+  const [oldReady, setOldReady] = useState(() => !oldLevel || (!retired && oldSpanishReady(oldLevel)));
   const [oldFailed, setOldFailed] = useState(false);
   const [oldRetry, setOldRetry] = useState(0);
   useEffect(() => {
     if (!oldLevel) return setOldReady(true);
+    // A retired lesson is never shown: it stays on the spinner until the course's own opens.
+    if (retired) return setOldReady(false);
     if (oldSpanishReady(oldLevel)) return setOldReady(true);
     let cancelled = false;
     setOldReady(false);
@@ -253,7 +280,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [oldLevel, oldRetry]);
+  }, [oldLevel, oldRetry, retired]);
   // Every other track's slugs are unique across the Spanish, Japanese and
   // Chinese courses, so the slug alone finds the lesson regardless of which
   // one the learner came from -- LessonList, Review, or a level picker.
@@ -858,6 +885,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
 
   if (lazyPath && !track) return <LevelDownload failed={lazyFailed} onRetry={() => setLazyRetry((n) => n + 1)} />;
   if (newKey && !newData) return <LevelDownload failed={newFailed} onRetry={() => setNewRetry((n) => n + 1)} />;
+  if (retired) return <LevelDownload failed={retiredFailed} onRetry={() => setRetiredRetry((n) => n + 1)} />;
   if (oldLevel && !oldReady) return <LevelDownload failed={oldFailed} onRetry={() => setOldRetry((n) => n + 1)} />;
   if (!lesson) {
     return (

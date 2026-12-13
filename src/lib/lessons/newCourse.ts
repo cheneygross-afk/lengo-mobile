@@ -12,7 +12,15 @@
 // The outline is asked for each time the app starts (and kept, so the
 // course opens offline). A unit is downloaded the first time it's opened
 // and kept on the phone; it's downloaded again only when its hash in the
-// outline changes. Progress is kept under the same tracks and slugs as the
+// outline changes.
+//
+// This is the only Spanish course the app shows (the older one was retired
+// on 2026-12-13). So that it is there from the very first launch, even
+// offline, the app carries a copy of the outline and of Beginner Unit 1
+// (new-course-bundled/, refreshed by scripts/bundle-new-course.mjs before
+// a store build): it is used only until the website's copy arrives.
+//
+// Progress is kept under the same tracks and slugs as the
 // website ("a1", "x" and "x--2" for a lesson's second part), so it lines
 // up both ways.
 import { Directory, File, Paths } from "expo-file-system";
@@ -27,6 +35,7 @@ export * from "./newCourseOutline";
 
 // ---------- downloads ----------
 
+const OUTLINE_WAIT_MS = 8000;
 const courseKey = (course: NewCourseId) => `deepend-new-course-v1-${course}`;
 const keptKey = (course: NewCourseId) => `deepend-new-course-units-v1-${course}`;
 const courseOnce = new Map<NewCourseId, Promise<NewCourse | null>>();
@@ -37,20 +46,51 @@ function validCourse(d: unknown): d is NewCourse {
   return !!c && Array.isArray(c.units) && c.units.length > 0 && Array.isArray(c.levels);
 }
 
-/** The kept outline, without asking the website. */
+// The copy the app carries (see the top of this file). Units by file name.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const BUNDLED_COURSE: unknown = require("./new-course-bundled/course.json");
+const BUNDLED_UNITS: Record<string, () => unknown> = {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  "a1-1.json": () => require("./new-course-bundled/a1-1.json"),
+};
+
+function bundledCourse(course: NewCourseId): NewCourse | null {
+  return course === "es" && validCourse(BUNDLED_COURSE) ? BUNDLED_COURSE : null;
+}
+
+/** The unit as the app carries it: only the copy that matches the outline's
+ * hash, unless `stale` (offline with nothing newer on the phone). */
+function bundledUnit(course: NewCourseId, u: NewUnit, stale = false): NewUnitData | null {
+  const read = course === "es" ? BUNDLED_UNITS[u.file] : undefined;
+  if (!read) return null;
+  if (!stale && bundledCourse(course)?.units.find((x) => x.file === u.file)?.hash !== u.hash) return null;
+  const data = read();
+  return validUnit(data) ? data : null;
+}
+
+/** The outline on the phone, without asking the website: the kept copy, or
+ * the one the app carries when nothing has been kept yet. */
 export function keptCourse(course: NewCourseId = "es"): Promise<NewCourse | null> {
-  return readJSON<NewCourse | null>(courseKey(course), null).then((c) => (validCourse(c) ? c : null));
+  return readJSON<NewCourse | null>(courseKey(course), null).then(
+    (c) => (validCourse(c) ? c : bundledCourse(course)),
+    () => bundledCourse(course),
+  );
 }
 
 /** The course outline: asked of the website once per app run and kept on the
- * phone, so it opens offline too. null only when it has never been fetched
- * and can't be now. */
+ * phone, so it opens offline too. Offline with nothing kept, it is the copy
+ * the app carries, so it is null only if that copy can't be read. */
 export function loadNewCourse(course: NewCourseId = "es"): Promise<NewCourse | null> {
   let pending = courseOnce.get(course);
   if (!pending) {
     pending = (async () => {
+      // A connection that neither answers nor fails would leave Lessons
+      // and the first lesson on a spinner: after a few seconds the copy on
+      // the phone is used, and the website is asked again next time.
+      const stop = new AbortController();
+      const timer = setTimeout(() => stop.abort(), OUTLINE_WAIT_MS);
       try {
-        const res = await fetch(`${ORIGIN}/${course}/course.json`, { headers: { "Cache-Control": "no-cache" } });
+        const res = await fetch(`${ORIGIN}/${course}/course.json`, { headers: { "Cache-Control": "no-cache" }, signal: stop.signal });
         if (res.ok) {
           const body: unknown = await res.json();
           if (validCourse(body)) {
@@ -60,6 +100,8 @@ export function loadNewCourse(course: NewCourseId = "es"): Promise<NewCourse | n
         }
       } catch {
         // offline: the kept copy
+      } finally {
+        clearTimeout(timer);
       }
       courseOnce.delete(course);
       return keptCourse(course);
@@ -105,6 +147,12 @@ export async function loadNewUnit(u: NewUnit, course: NewCourseId = "es"): Promi
       // damaged: download it again
     }
   }
+  // Beginner Unit 1 as the app carries it, while it is still the current one: no download needed.
+  const carried = bundledUnit(course, u);
+  if (carried) {
+    memory.set(`${course}/${u.file}`, { hash: u.hash, data: carried });
+    return carried;
+  }
   try {
     const res = await fetch(`${ORIGIN}/${course}/${u.file}?h=${u.hash}`);
     if (!res.ok) throw new Error(`unit ${u.file}: HTTP ${res.status}`);
@@ -129,6 +177,9 @@ export async function loadNewUnit(u: NewUnit, course: NewCourseId = "es"): Promi
         // fall through
       }
     }
+    // ...or the copy the app carries, even if the website has a newer one.
+    const old = bundledUnit(course, u, true);
+    if (old) return old;
     throw e instanceof Error && /HTTP|unexpected/.test(e.message) ? e : new UnitUnavailableError();
   }
 }

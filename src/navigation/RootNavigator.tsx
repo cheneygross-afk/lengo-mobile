@@ -11,7 +11,6 @@ import WelcomeScreen from "@/screens/WelcomeScreen";
 import SignupScreen from "@/screens/SignupScreen";
 import HomeScreen from "@/screens/HomeScreen";
 import LessonListScreen from "@/screens/LessonListScreen";
-import SpanishLevelsScreen from "@/screens/SpanishLevelsScreen";
 import NewCourseScreen from "@/screens/NewCourseScreen";
 import FrenchLevelsScreen from "@/screens/FrenchLevelsScreen";
 import GermanLevelsScreen from "@/screens/GermanLevelsScreen";
@@ -148,7 +147,6 @@ function AppNavigator() {
       }}
     >
       <AppStack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
-      <AppStack.Screen name="SpanishLevels" component={SpanishLevelsScreen} options={{ title: "Spanish" }} />
       <AppStack.Screen name="NewCourse" component={NewCourseScreen} options={{ title: "Spanish course" }} />
       <AppStack.Screen name="FrenchLevels" component={FrenchLevelsScreen} options={{ title: "French" }} />
       <AppStack.Screen name="GermanLevels" component={GermanLevelsScreen} options={{ title: "German" }} />
