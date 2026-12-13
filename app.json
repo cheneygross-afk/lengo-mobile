@@ -40,7 +40,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Allow $(PRODUCT_NAME) to use your microphone so you can record yourself speaking and compare it with the model, and talk to Luz out loud. Your practice recordings stay on your device.",
+          "microphonePermission": "$(PRODUCT_NAME) uses the microphone to record your practice so you can play it back, and to hear you when you talk with Luz. Practice recordings stay on your device. What you say to Luz is turned into text by your phone's speech service (Apple on iPhone, Google on Android).",
           "enableBackgroundPlayback": false
         }
       ],
@@ -61,8 +61,8 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Allow $(PRODUCT_NAME) to use your microphone so you can record yourself speaking and compare it with the model, and talk to Luz out loud. Your practice recordings stay on your device.",
-          "speechRecognitionPermission": "Allow $(PRODUCT_NAME) to turn what you say to Luz into text. Your phone's speech service (Apple or Google) may process the audio to do this.",
+          "microphonePermission": "$(PRODUCT_NAME) uses the microphone to record your practice so you can play it back, and to hear you when you talk with Luz. Practice recordings stay on your device. What you say to Luz is turned into text by your phone's speech service (Apple on iPhone, Google on Android).",
+          "speechRecognitionPermission": "$(PRODUCT_NAME) turns what you say to Luz into text. Your phone's speech service (Apple on iPhone, Google on Android) does this, and the audio may be sent to its servers.",
           "androidSpeechServicePackages": [
             "com.google.android.googlequicksearchbox"
           ]
