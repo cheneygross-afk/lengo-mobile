@@ -97,5 +97,5 @@ const UNITS: EnglishUnitDef[] = [
 ];
 
 const LEVEL = buildEnglishLevel("en/a2", UNITS);
-export const EN_A2_LESSONS: Lesson[] = splitLongLessons(withUnitWriting(LEVEL.lessons, EN_A2_WRITING));
+export const EN_A2_LESSONS: Lesson[] = splitLongLessons(withUnitWriting(LEVEL.lessons, EN_A2_WRITING), { spanishParts: true });
 export const EN_A2_UNITS: UnitOutline[] = withSplitSlugs(LEVEL.units, EN_A2_LESSONS);

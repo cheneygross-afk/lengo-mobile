@@ -5769,12 +5769,12 @@ export const B1_REINFORCEMENT: AnchoredLesson[] = [
       mt(
         "Relaciona cada frase con su significado.",
         [
-          ["¡Mucha mierda!", "Break a leg! (teatro)"],
+          ["¡Mucha suerte!", "Good luck!"],
           ["Me quedé en blanco.", "My mind went blank."],
           ["Me temblaban las manos.", "My hands were shaking."],
           ["¡Lo has bordado!", "You nailed it!"],
         ],
-        "Expresiones típicas del mundo del espectáculo. «¡Mucha mierda!» se dice antes de actuar (desear «suerte» trae mala suerte en el teatro); «¡Lo has bordado!» se dice después."
+        "Expresiones típicas del mundo del espectáculo. «¡Mucha suerte!» se dice antes de actuar; «¡Lo has bordado!» se dice después."
       ),
       toEs("If you practice a lot, you'll be less nervous. (tú)", "Si practicas mucho, estarás menos nervioso.", "Condición real: si + presente (practicas) + futuro (estarás).", ["Si practicas mucho, estarás menos nerviosa.", "Si ensayas mucho, estarás menos nervioso."]),
       wo("Cuando terminé la canción, todo el mundo aplaudió.", "Dos acciones puntuales y terminadas, una tras otra → pretérito indefinido: terminé, aplaudió.", "When I finished the song, everyone applauded."),

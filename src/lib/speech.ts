@@ -902,6 +902,76 @@ export async function preloadSpeech(
   await Promise.all(Array.from({ length: Math.min(8, total) }, worker));
 }
 
+// ---- "Download for offline" (a new-course unit's audio) --------------
+
+/** The clip addresses `items` play, in the learner's voice. */
+function clipJobs(items: SpeechItem[]): Map<string, { clean: string; lang: SpeechLang }> {
+  const voice = preferredVoice;
+  const jobs = new Map<string, { clean: string; lang: SpeechLang }>();
+  for (const item of items) {
+    const clean = item.raw ? item.text : speechText(item.text, item.lang);
+    if (!clean || clean.length > 200 || !HAS_LETTER.test(clean)) continue;
+    const lang = voiceLang(item.lang);
+    jobs.set(audioUrl(clean, lang, voice), { clean, lang });
+  }
+  return jobs;
+}
+
+/**
+ * Saves every clip in `items` on the phone (recording the ones nobody has
+ * asked for yet), waiting for each download, so the lessons they belong
+ * to play with no connection. Answers how many of the clips are on the
+ * phone at the end. Like preloadSpeech, but it waits for the files.
+ */
+export async function downloadSpeech(
+  items: SpeechItem[],
+  onProgress?: (done: number, total: number) => void,
+  cancelled: () => boolean = () => false
+): Promise<{ saved: number; total: number }> {
+  await Promise.all([loadPronunciationPrefs(), loadSpanishVariety()]);
+  if (!DISK_CACHE) return { saved: 0, total: 0 };
+  const voice = preferredVoice;
+  const queue = [...clipJobs(items).entries()];
+  const total = queue.length;
+  let done = 0;
+  let saved = 0;
+  onProgress?.(0, total);
+  const worker = async () => {
+    for (let job = queue.shift(); job; job = queue.shift()) {
+      if (cancelled()) return;
+      const [url, { clean, lang }] = job;
+      if (playable(url) === url) {
+        if ((await clipExists(url)) || (!cancelled() && (await generate(clean, lang, voice, url)))) {
+          knownClips.add(url);
+          prefetchMissing.delete(url);
+          await keepOnPhone(url);
+        }
+      }
+      if (playable(url) !== url) saved++;
+      done++;
+      onProgress?.(done, total);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(6, total) }, worker));
+  return { saved, total };
+}
+
+/** Deletes the saved clips of `items` from the phone, except the ones
+ * `keep` also plays (clips shared with a unit that stays downloaded). */
+export async function removeDownloadedSpeech(items: SpeechItem[], keep: SpeechItem[] = []): Promise<void> {
+  await Promise.all([loadPronunciationPrefs(), loadSpanishVariety()]);
+  const kept = clipJobs(keep);
+  for (const url of clipJobs(items).keys()) {
+    if (kept.has(url)) continue;
+    try {
+      const f = clipFile(url);
+      if (f?.exists) f.delete();
+    } catch {
+      // left for the phone to clear
+    }
+  }
+}
+
 const HAS_LETTER = /[A-Za-z\u00C0-\u024F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/;
 
 /** Loads the clips for `items` into players (the step on screen and the

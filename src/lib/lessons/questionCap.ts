@@ -32,7 +32,7 @@ const MIN_PRACTICE = 6;
 export const checkpointCount = (s: LessonSection) => s.checkpoint?.length ?? 0;
 export const questionCount = (l: Lesson) => l.sections.reduce((n, s) => n + checkpointCount(s), 0) + l.exercises.length;
 
-const PART_SUFFIX = /,?\s*(?:Part|Parte) (\d+) (?:of|de) (\d+)$/;
+const PART_SUFFIX = /,?\s*(?:Part|Parte|parte) (\d+) (?:of|de) (\d+)$/;
 const SPANISH_TITLE = /(de|del|la|el|los|las|y|con|en|para|por|que|práctica|repaso|subjuntivo|pretérito|imperativo|pronombres|verbos|prueba|ronda|circuito|pares|contraste|mezcla|cuento|dictado|corrige|elige|habla|frase|cadena|línea|diálogo|misión)/i;
 
 // A Spanish-course lesson with an English title ("Advanced Vocabulary Practice") still has a Spanish summary.
@@ -46,9 +46,12 @@ function spanishBodies(lesson: Lesson): boolean {
   return count(/\b(que|los|las|del|una|con|para|se)\b/g) > count(/\b(the|and|is|are|with|for|you)\b/g);
 }
 
+// English for Spanish speakers, the levels taught in Spanish: "parte 1 de 2".
+let PARTS_IN_SPANISH = false;
+
 function partTitle(title: string, i: number, k: number): string {
   if (PART_SUFFIX.test(title)) return `${title} · ${i}/${k}`;
-  return `${title}, Part ${i} of ${k}`;
+  return PARTS_IN_SPANISH ? `${title}, parte ${i} de ${k}` : `${title}, Part ${i} of ${k}`;
 }
 
 function minutes(duration: string): number | null {
@@ -203,7 +206,8 @@ function recap(lesson: Lesson, first: Exercise | undefined, items: Exercise[]): 
     (lesson.level.length === 2 &&
     !["A1", "A2"].includes(lesson.level) &&
     (SPANISH_TITLE.test(lesson.title) || (SPANISH_SUMMARY.test(lesson.summary) && !ENGLISH_SUMMARY.test(lesson.summary)) || spanishBodies(lesson)));
-  const headings = lesson.sections.map((s) => s.heading.trim()).filter(Boolean);
+  // A warm-up from earlier units is not something this lesson covered.
+  const headings = lesson.sections.map((s) => s.heading.trim()).filter((h) => h && !/^warm-up\b/i.test(h));
   const list = headings.slice(0, 4).join("; ").replace(/[.:;,]$/, "");
   const end = /[.!?]$/.test(list) ? "" : ".";
   const body = spanish
@@ -298,16 +302,18 @@ function splitParts(lesson: Lesson): Lesson[] {
 
 /** The lessons with every lesson over the limit split into parts. Lesson
  * numbers that ran 1..n are renumbered so they still do. */
-export function splitLongLessons(lessons: Lesson[], opts?: { spanish?: boolean }): Lesson[] {
+export function splitLongLessons(lessons: Lesson[], opts?: { spanish?: boolean; spanishParts?: boolean }): Lesson[] {
   if (!lessons.some((l) => questionCount(l) > MAX_LESSON_QUESTIONS)) return lessons;
   const counted = lessons.every((l, i) => l.number === i + 1);
   const prev = FORCE_SPANISH;
   FORCE_SPANISH = opts?.spanish;
+  PARTS_IN_SPANISH = !!opts?.spanishParts;
   let out: Lesson[];
   try {
     out = lessons.flatMap((l) => splitLesson(l));
   } finally {
     FORCE_SPANISH = prev;
+    PARTS_IN_SPANISH = false;
   }
   if (!counted) return out;
   return out.map((l, i) => {

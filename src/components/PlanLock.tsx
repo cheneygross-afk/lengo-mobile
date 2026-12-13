@@ -7,6 +7,7 @@ import { APP_WEBSITE, IS_LANGUAGES_APP } from "@/lib/appVariant";
 import ApplePlans from "./ApplePlans";
 import { STORE_IAP } from "@/lib/applePurchases";
 import { trackEvent } from "@/lib/analytics";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { cardShadow, colors, fonts } from "@/ui/theme";
 import { Icon } from "@/ui/Icon";
 
@@ -40,13 +41,32 @@ export default function PlanLock({
   kind?: "lesson" | "tool";
 }) {
   const [opening, setOpening] = useState(false);
+  const { schoolStudent, seatLevelCap, lessonsCourses } = useAuth();
+  // A company pilot's level cap is why this is locked (the course itself is open).
+  const capped = kind === "lesson" && !!seatLevelCap && (lessonsCourses === "all" || lessonsCourses.includes(course));
   const language = courseName(course);
   const includes = course === "es" ? SPANISH_INCLUDES : COURSE_INCLUDES(course, language);
   const planName = STORE_IAP || IS_LANGUAGES_APP ? `${language} Premium` : `Focused Lessons for ${language}`;
 
   useEffect(() => {
-    trackEvent("paywall_view", { course, kind, title: title?.slice(0, 80) ?? null });
-  }, [course, kind, title]);
+    if (!schoolStudent) trackEvent("paywall_view", { course, kind, title: title?.slice(0, 80) ?? null });
+  }, [course, kind, title, schoolStudent]);
+
+  // Deep End for Schools: the school pays, so a student is never shown
+  // plans, prices or a link to buy (the website's school mode).
+  if (schoolStudent) {
+    return (
+      <ScrollView style={s.scroll} contentContainerStyle={s.wrap}>
+        <View style={s.card}>
+          <Text style={s.kicker}>School account</Text>
+          <Text style={s.title}>{title ?? "This isn't open right now"}</Text>
+          <Text style={s.body}>
+            This isn't part of your school account, or your school's access has ended. Your teacher can help.
+          </Text>
+        </View>
+      </ScrollView>
+    );
+  }
 
   return (
     <ScrollView style={s.scroll} contentContainerStyle={s.wrap}>
@@ -54,7 +74,9 @@ export default function PlanLock({
         <Text style={s.kicker}>{title ? (kind === "lesson" ? "Next lesson" : "Study tool") : planName}</Text>
         <Text style={s.title}>{title ?? `Keep going with ${language}`}</Text>
         <Text style={s.body}>
-          {kind === "lesson" ? `This lesson is part of ${planName}.` : `This comes with ${planName}.`} It opens:
+          {capped
+            ? `Your company's pilot opens lessons up to level ${seatLevelCap!.replace(/^en-/, "").toUpperCase()}. Your own ${planName} opens the rest:`
+            : `${kind === "lesson" ? `This lesson is part of ${planName}.` : `This comes with ${planName}.`} It opens:`}
         </Text>
         <View style={s.list}>
           {includes.map((line) => (

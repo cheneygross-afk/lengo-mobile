@@ -1,38 +1,64 @@
-# Deep End (iOS)
+# Deep End (the apps)
 
-React Native / Expo app for Deep End Spanish, sharing the Supabase backend
-(auth + `profiles` table) that [deependspanish.com](https://deependspanish.com)
-(the `lengo` repo) runs on. Logging in here authenticates the same Supabase
-account as the website; lesson progress, flashcards, and streaks are
-device-local (AsyncStorage) the same way the website's are browser-local
-(localStorage) -- neither syncs to the other today.
+One React Native / Expo codebase that builds two apps for iPhone, iPad and Android:
 
-## What's here (MVP)
+| App | Id | Courses | Website |
+| --- | --- | --- | --- |
+| Deep End: Learn Spanish | `com.deependspanish.app` | Spanish | deependspanish.com |
+| Deep End Languages | `com.deependlanguages.app` | Japanese, French, German, Portuguese, Italian, Korean | deependlanguages.com |
 
-- Email/password login via `supabase.auth.signInWithPassword` (`src/screens/LoginScreen.tsx`)
-- A1 lessons, ported verbatim from the web repo's `src/lib/lessons/` data
-  files (`src/lib/lessons/a1.ts`, `types.ts` -- plain TS data, no DOM
-  dependency, so they copy over unchanged)
-- A lesson runner supporting all 6 exercise types (multiple-choice,
-  multi-select, fill-blank, translate, word-order, matching) --
-  `src/components/ExerciseBlock.tsx`
-- Flashcards with the same Leitner-box spaced-repetition scheduler as the
-  web app (`src/lib/srs.ts`, copied verbatim) and the same auto-enroll
-  behavior (finishing a lesson queues its vocabulary for review)
+Which app is running comes from the installed app's own id (`src/lib/appVariant.ts`),
+so the JavaScript is the same for both; only `app.config.js` differs at build time
+(`APP_VARIANT=languages`). Both share the website's backend (the `lengo` repo):
+the same Supabase project for accounts and progress, and the website's API for
+everything that needs a server.
 
-## What's not here yet
+## What the Spanish app does
 
-- Sign-up (the web app's sign-up flow includes a Stripe checkout / free
-  trial coupon; needs a product decision on how that works in-app given
-  Apple's in-app purchase rules before building it)
-- A2-C2 and the Japanese track (same copy-the-data-file process as A1 --
-  see "Adding another level" below)
-- Readings, the placement test, native-speaker conversation booking,
-  writing contests, the instructor/admin surfaces -- none of these are
-  in the MVP scope
-- Progress sync between devices/web (would need a real backend table --
-  today's local-only model matches the website's, which also has no
-  server-side progress persistence)
+- **The course.** The new Spanish course, six levels of seven units, is downloaded
+  from the website as it is built (`src/lib/lessons/newCourse.ts`,
+  `src/screens/NewCourseScreen.tsx`), so a course change reaches the app without an
+  app update. Units are kept on the phone once opened; "Download for offline" on a
+  unit also saves its audio (`src/lib/lessons/offlineUnits.ts`).
+- **The lesson player** (`src/screens/LessonRunnerScreen.tsx`,
+  `src/components/ExerciseBlock.tsx`): teaching cards and every question type
+  (choose, fill the gap, translate, word tiles, matching, listen and choose,
+  dictation, speaking). Answers that need judgement are checked by the website.
+- **Audio for every word** (`src/lib/speech.ts`): clips come from the website, in
+  the learner's Spanish (Spain or Latin America) and chosen voice, and are kept in
+  the phone's cache.
+- **Talk with Luz** (`src/screens/TalkScreen.tsx`): the AI conversation partner.
+  Typed, or spoken through the phone's own speech recognizer (Apple's on iPhone,
+  Google's on Android), in the learner's Spanish.
+- **Review and tools:** today's review and flashcards with spaced repetition,
+  stories, news, topics, grammar guides, the verb conjugator, the glossary, DELE
+  practice exams, writing with feedback, the placement test, a translator, notes
+  and highlights, a daily goal, streak and study reminders.
+- **Accounts:** email and password, Sign in with Apple, Google sign-in (hidden until
+  its client ids exist), and **School login** for Deep End for Schools students
+  (class code, username and password; no email). A guest can try the first lesson
+  before making an account.
+- **Plans:** Premium is sold in the app, through Apple on iPhone and iPad and
+  through Google Play on Android (`src/lib/applePurchases.ts`,
+  `src/components/ApplePlans.tsx`), and on the website. The website checks every
+  purchase before it opens anything.
+- **Screen readers:** Spanish text carries its language (`src/lib/a11yLang.ts`), so
+  VoiceOver reads it with a Spanish voice.
+
+Deep End Languages has the lessons, stories, flashcards, grammar guides, exam
+practice and study tools for its six courses. It has no Talk with Luz and no tab bar.
+
+## Who can open what
+
+The website decides. The app asks `GET /api/mobile/access` (lengo) with the
+learner's session and gets the same answer the website's own pages use: the
+learner's plan, a company seat (Deep End for Business) and its pilot level cap,
+and Deep End for Schools access. The last answer is kept on the phone, so a paying
+learner is not shown the paywall offline (`src/lib/auth/AuthContext.tsx`).
+
+A school student's account carries `school_student` in its session. In that mode
+the app hides Talk with Luz, every plan, price and purchase, the feedback survey,
+email settings and account deletion, the same as the website's school mode.
 
 ## Setup
 
@@ -41,47 +67,77 @@ npm install
 npx expo start
 ```
 
-Scan the QR code with Expo Go on your phone, or press `i` for the iOS
-Simulator (needs Xcode). `.env` already has the same Supabase project URL
-and publishable anon key the web app uses -- nothing to configure.
+`.env` has the Supabase project URL and publishable key the website uses. Expo Go
+runs most of the app; in-app purchases, Sign in with Apple, Google sign-in and
+speech recognition need a development or store build. Start with
+`EXPO_PUBLIC_APP_VARIANT=languages` to run the Languages app.
+
+Read `AGENTS.md` first: Expo 57 differs from older versions.
+
+## Checks before publishing
+
+```
+npx tsx scripts/check-app.ts          # grading, question cap, streak
+npx tsx scripts/check-new-course.ts ../lengo/public/app-content/v1/new/es
+NODE_OPTIONS=--max-old-space-size=14000 npx tsc --noEmit -p tsconfig.app.json
+npm run verify-content
+```
 
 ## Lesson content comes from the website repo
 
-Every lesson, story, and reading file under `src/lib/lessons/`,
-`src/lib/stories/`, and `src/lib/readings/` that starts with a
-`// Synced from cheneygross-afk/lengo:...` line is a copy of the website
-repo's file. Edit content there, never here:
+Files under `src/lib/` that start with `// Synced from cheneygross-afk/lengo:...`
+are copies of the website's files (other courses' lessons, stories, readings,
+grammar guides, conjugation, glossary, decks, exams, tools). Edit them there,
+never here. `src/content-sync.json` records each synced file's hash.
 
-- On every content change to the website's `main`, its "Sync content to
-  mobile" workflow runs `scripts/sync-content.mjs` and opens a
-  "Sync lesson content from the website" PR here. Merge it to ship.
-- To sync by hand: `npm run sync-content -- --from ../lengo`.
-- `npm run verify-content` (also run by CI on every PR) fails if a synced
-  file was edited here. `src/content-sync.json` records the website commit
-  the app's content came from.
+- By hand: `npm run sync-content -- --from ../lengo`, or one folder at a time with
+  `--only src/lib/glossary`.
+- `npm run verify-content` fails if a synced file was edited here.
+- The website's "Sync content to mobile" job that used to open a sync PR here is
+  **not running**, so bundled content drifts until someone syncs by hand. As of
+  2026-12-13 a full sync stops on four lesson files that now import website-only
+  code (`en-units.ts`, `ja-alphabets.ts`, `ko-hangul.ts`, `ko-units.ts` import
+  `./en/finish`, `./ja/finish`, `./ko/finish`) and on the website's new
+  `courseTiles.ts`. Either port those helpers or add the files to the script's
+  excluded lists; until then sync folder by folder with `--only`.
 
-Files without that header (`registry.ts`, `review.ts`,
-`ja-alphabet-decks.ts`, etc.) are app code and are edited here as usual.
-A new level still needs adding to `src/lib/lessons/registry.ts` once its
-file arrives.
+The new Spanish course is not synced at all: the app downloads it.
 
-## Building for Google Play
+## Updates and builds
 
-The production profile in `eas.json` builds an Android App Bundle (.aab),
-which is what Play Console accepts. From this folder:
+`runtimeVersion` follows the project's fingerprint, so a change to JavaScript only
+can go out as an over-the-air update (`eas update`, channels `production` and
+`languages`) to store builds with the same fingerprint. Anything that changes
+native code needs a new store build: a new package, a change to `package.json`,
+`app.json` or `app.config.js` plugins or permissions, or filling in the Google iOS
+client id (it adds the Google sign-in plugin).
 
-    npx eas-cli@latest login
-    npx eas-cli@latest build --platform android --profile production
+```
+npx eas-cli@latest build --platform ios --profile production      # Spanish app
+npx eas-cli@latest build --platform android --profile production  # .aab for Play
+npx eas-cli@latest build --platform ios --profile languages       # Deep End Languages
+```
 
-On the first build, let EAS generate and keep the Android signing key
-(answer "Yes"). EAS bumps the Android versionCode on every production
-build. The public Supabase URL and anon key are set in `eas.json` because
-`.env` is not uploaded to the build servers. The `preview` profile makes
-an .apk you can install straight onto an Android phone for testing.
-Play Store listing images live in the project files `play-store/` folder.
+EAS bumps the build number on every production build. The public Supabase URL and
+key are set in `eas.json` because `.env` is not uploaded to the build servers. The
+`preview` profile makes an .apk for testing on an Android phone.
 
-## Building for TestFlight
+Store listing text, the privacy label and the subscription ids:
+`store/app-store-listing.md` and `store/app-store-listing-languages.md`.
+Screenshots: `store-assets/`, and the iPad set in the owner's project files
+(`deep-end-marketing/ipad-13-screenshots`).
 
-Needs an Apple Developer account and EAS (`npx eas build --platform ios`,
-or a local Xcode build via `npx expo prebuild` + Xcode). Not set up yet --
-next step once the MVP screens are signed off.
+## Owner steps that code can't do
+
+- **Sign in with Apple token revoke** (Apple guideline 5.1.1(v)). The app sends
+  Apple's sign-in code to the website, which keeps a token and revokes it when the
+  account is deleted. On the website (Netlify) add `APPLE_TEAM_ID`, `APPLE_KEY_ID`
+  and `APPLE_PRIVATE_KEY` (a Sign in with Apple key from the Apple Developer
+  account), and apply `supabase/schema_apple_signin_tokens.sql` from the lengo repo.
+  Until then deletion still works; the token just isn't revoked.
+- **Google sign-in.** Create the Google OAuth client ids (web and iOS) and put them
+  in `src/lib/auth/oauthIds.ts`, add Google as a provider in Supabase, then make a
+  new store build.
+- **Crash reporting.** The app only reports errors its own error screen catches,
+  to the website's event log. A crash reporter (Sentry or similar) needs an
+  account and a new store build.

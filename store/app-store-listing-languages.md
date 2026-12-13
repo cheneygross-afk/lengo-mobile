@@ -10,8 +10,16 @@ English are held back (src/lib/appVariant.ts).
 - **Subtitle** (30/30): Japanese, French, Korean, more
 - **Primary category:** Education
 - **Secondary category:** Reference
-- **Age rating:** 4+
-- **Price:** Free (plans are bought on deependlanguages.com, same as the Spanish app)
+- **Age rating:** 4+ (answer the questionnaire again now that the app has in-app purchases; this app has no Talk with Luz)
+- **Price:** Free, with in-app subscriptions: one monthly Premium subscription per
+  course through Apple (`com.deependlanguages.app.premium.<course>.monthly`, each
+  course in its own subscription group so a learner can hold several). Plans are
+  also sold on deependlanguages.com. On Android this app has no in-app billing yet
+  (src/lib/applePurchases.ts: Google Play billing is the Spanish app's only).
+- **Devices:** iPhone and iPad (`supportsTablet` is true, and Apple does not allow
+  removing iPad support from a released app). iPad screenshots are required; the
+  Spanish app's are in the owner's project files
+  (`deep-end-marketing/ipad-13-screenshots`), and this app needs its own set.
 - **Copyright:** 2026 BBC LLC
 
 ## URLs
@@ -47,15 +55,19 @@ ONE ACCOUNT, EVERYWHERE
 Your progress syncs between the app and deependlanguages.com.
 
 ## App privacy
-Same answers as the Spanish app (store/app-store-listing.md): no tracking; email,
-user content (flashcards, highlights, notes) and product interaction (lesson
-completions) linked to the user for app functionality only.
+The same label as the Spanish app (the table in store/app-store-listing.md): no
+tracking; email and name, user id, a random device id sent with analytics events,
+user content (writing sent for feedback, typed answers, notes, highlights,
+flashcards), product interaction, diagnostics (app errors) and purchase history.
+The differences: this app has no Talk with Luz, so no chat text and nothing is
+turned into text by Apple's or Google's speech service. Practice recordings stay
+on the device.
 
 ## Notes for App Review
 Sign-in required. Use the existing reviewer account (full access to every course,
 login kept in /mnt/project-files/play-store/reviewer-login.txt, never in this repo).
 
-> Deep End Languages is a language-learning app for Japanese, French, German, Portuguese, Italian and Korean. Sign in with the provided account. On Home pick a language, then Lessons > Beginner > the first lesson. Lessons download the first time a level is opened. Tap any word to hear it.
+> Deep End Languages is a language-learning app for Japanese, French, German, Portuguese, Italian and Korean. Sign in with the provided account. Subscriptions are under Settings > Premium and on any locked lesson. On Home pick a language, then Lessons > Beginner > the first lesson. Lessons download the first time a level is opened. Tap any word to hear it.
 
 ## Screenshots
 6.9" iPhone (1320x2868), taken from the iOS Simulator: home with the language pills,

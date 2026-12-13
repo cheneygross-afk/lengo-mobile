@@ -14,6 +14,7 @@ import { useAuth, planCovers } from "@/lib/auth/AuthContext";
 import PlanLock from "@/components/PlanLock";
 import { speak, stopAllAudio, SPANISH_LANG } from "@/lib/speech";
 import { listeningAvailable, startListening, type Listening } from "@/lib/listen";
+import { getSpanishVariety, spanishListenLang } from "@/lib/spanishVariety";
 import { readJSON, writeJSON } from "@/lib/storage/asyncStore";
 import { askLuz, isTalkLevel, MAX_LEARNER_CHARS, OPENERS, PARTNER_NAME, TALK_LEVELS, type TalkLevel, type TalkReply } from "@/lib/talk";
 import { card, colors, fonts } from "@/ui/theme";
@@ -28,7 +29,21 @@ const STORE = "deepend-talk-v1";
 const PREFS = "deepend-talk-prefs";
 
 export default function TalkScreen(props: Props) {
-  const { lessonsCourses } = useAuth();
+  const { lessonsCourses, schoolStudent } = useAuth();
+  // Deep End for Schools: school students don't chat with an AI partner
+  // (the website answers 403 for them too).
+  if (schoolStudent) {
+    return (
+      <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 28, backgroundColor: colors.background }}>
+          <Text style={{ fontSize: 16, lineHeight: 23, color: colors.ink, textAlign: "center" }}>
+            Talk with {PARTNER_NAME} isn't part of school accounts.
+          </Text>
+        </View>
+        <TabBar active="talk" />
+      </View>
+    );
+  }
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>
@@ -72,7 +87,8 @@ function TalkChat({ navigation, route }: Props) {
     setError(null);
     setListening(true);
     listenRef.current = await startListening(
-      "es-MX",
+      // The learner's Spanish (Settings): Spain or Latin America.
+      spanishListenLang(getSpanishVariety()),
       (text) => setDraft(text.slice(0, MAX_LEARNER_CHARS)),
       (err) => {
         listenRef.current = null;

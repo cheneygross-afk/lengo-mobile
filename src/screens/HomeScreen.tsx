@@ -131,7 +131,8 @@ async function loadSummary(fromCloud: boolean): Promise<Summary> {
 }
 
 export default function HomeScreen({ navigation }: Props) {
-  const { session } = useAuth();
+  // schoolStudent: Deep End for Schools (no Talk with Luz, no survey reward).
+  const { session, schoolStudent } = useAuth();
   const [language, setLanguage] = useState<Language>(DEFAULT_LANGUAGE);
 
   useFocusEffect(
@@ -381,6 +382,7 @@ export default function HomeScreen({ navigation }: Props) {
                 </View>
               </View>
               <Pressable accessibilityRole="button"
+                accessibilityLabel={dueCount > 0 ? `Review: ${dueCount} due. Start today's review.` : "Review: all caught up."}
                 style={({ pressed }) => [styles.stat, pressed && styles.pressed]}
                 onPress={() =>
                   language === "es"
@@ -437,7 +439,7 @@ export default function HomeScreen({ navigation }: Props) {
 
             {/* Talk with Luz, the AI conversation partner (Spanish only;
                 plan-only, TalkScreen shows the lock otherwise). */}
-            {language === "es" && !HAS_TAB_BAR && (
+            {language === "es" && !HAS_TAB_BAR && !schoolStudent && (
               <FeatureTile icon="writing" bg={TILE_COLORS.deepSea} preview={<TalkPreview />}
                 kicker="New"
                 title="Talk with Luz"
@@ -535,7 +537,7 @@ export default function HomeScreen({ navigation }: Props) {
               />
             )}
 
-            {language === "es" && surveyMonths !== null && (
+            {language === "es" && surveyMonths !== null && !schoolStudent && (
               <FeatureTile icon="notes" bg={TILE_COLORS.amber}
                 title={`Get ${surveyMonths} free months`}
                 body="Tell us what works and what doesn't. About 10 minutes."
@@ -569,7 +571,7 @@ export default function HomeScreen({ navigation }: Props) {
 
 function LangPill({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" style={[styles.langPill, active && styles.langPillActive]} onPress={onPress}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: active }} style={[styles.langPill, active && styles.langPillActive]} onPress={onPress}>
       <Text style={[styles.langPillText, active && styles.langPillTextActive]}>{label}</Text>
     </Pressable>
   );
@@ -579,7 +581,12 @@ function LangPill({ label, active, onPress }: { label: string; active: boolean; 
 // saffron call-to-action pill. The circles are static decoration.
 function ContinueCard({ label, title, note, cta, onPress }: { label: string; title: string; note?: string; cta?: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" style={({ pressed }) => [styles.continueCard, pressed && styles.pressed]} onPress={onPress}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[label, title, note, cta].filter(Boolean).join(". ")}
+      style={({ pressed }) => [styles.continueCard, pressed && styles.pressed]}
+      onPress={onPress}
+    >
       <View pointerEvents="none" style={styles.continueGlowA} />
       <View pointerEvents="none" style={styles.continueGlowB} />
       <Text style={styles.continueLabel}>{label}</Text>

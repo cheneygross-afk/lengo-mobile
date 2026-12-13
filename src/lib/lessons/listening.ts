@@ -59,11 +59,11 @@ const ES_TENSE: Record<string, string> = {
 // Words that turn the meaning round, both ways, for the one-feature twins.
 const ES_PAIRS: [string, string][] = [
   ["siempre", "nunca"], ["antes", "después"], ["más", "menos"], ["mucho", "poco"], ["mucha", "poca"], ["muchos", "pocos"], ["muchas", "pocas"],
-  ["bien", "mal"], ["ayer", "hoy"], ["cerca", "lejos"], ["nuevo", "viejo"], ["nueva", "vieja"], ["grande", "pequeño"],
+  ["bien", "mal"], ["cerca", "lejos"], ["nuevo", "viejo"], ["nueva", "vieja"],
   ["alto", "bajo"], ["alta", "baja"], ["mejor", "peor"], ["alguien", "nadie"], ["también", "tampoco"], ["con", "sin"], ["aquí", "allí"],
   ["este", "ese"], ["esta", "esa"], ["dos", "tres"], ["cuatro", "cinco"], ["seis", "siete"], ["ocho", "nueve"], ["diez", "doce"],
   ["primero", "último"], ["fácil", "difícil"], ["caro", "barato"], ["cara", "barata"], ["rápido", "lento"], ["abierto", "cerrado"],
-  ["abierta", "cerrada"], ["empezar", "terminar"], ["entrar", "salir"], ["comprar", "vender"], ["subir", "bajar"], ["frío", "calor"], ["noche", "mañana"],
+  ["abierta", "cerrada"], ["comprar", "vender"], ["subir", "bajar"],
 ];
 const EN_PAIRS: [string, string][] = [
   ["always", "never"], ["before", "after"], ["more", "less"], ["a lot", "a little"], ["well", "badly"], ["yesterday", "today"], ["early", "late"],
@@ -73,7 +73,7 @@ const EN_PAIRS: [string, string][] = [
   ["him", "her"], ["my", "your"],
 ];
 // Set phrases whose words don't turn round on their own (a menos que, sin embargo).
-const FIXED = /\b(a menos que|al menos|por lo menos|lo menos|más o menos|más bien|sin embargo|con tal (de|que)|de nuevo|poco a poco|tarde o temprano|más tarde|un poco|ya no|no más|bien que|mal que|a lot of|after all|as well|well-known|at least|first of all|this is|that is|so far)\b/giu;
+const FIXED = /\b(nunca más|nunca jamás|casi nunca|más que nunca|nada más|una vez más|más allá|es más|mucho gusto|muchas gracias|muchas felicidades|ahora bien|pues bien|o bien|si bien|bien (?:grande|caro|cara|rico|rica|temprano|tarde|lejos|cerca)|con que|con (?:tal|razón|permiso|gusto|frecuencia|cuidado)|(?:cont|cuent|soñ|sueñ|cas|encontr|encuentr|qued|cumpl|bast|acab|termin|trat|compar|coincid|conform|relacion|comunic|enfad|enoj|habl|charl|sal|viv|jueg|jug)\p{L}* con|(?:de |en des|des)?acuerdo con|junto con|no \p{L}+ por qué|a menos que|al menos|por lo menos|lo menos|más o menos|más bien|sin embargo|con tal (de|que)|de nuevo|poco a poco|tarde o temprano|más tarde|un poco|ya no|todavía no|aún no|no más|bien que|mal que|a lot of|after all|as well|well-known|at least|first of all|this is|that is|so far)\b/giu;
 function pairSwap(text0: string, pairs: [string, string][], accentWords: boolean): string | null {
   const text = text0.replace(FIXED, (m) => "\u0000".repeat(m.length));
   for (const [a, b] of pairs)
@@ -82,6 +82,9 @@ function pairSwap(text0: string, pairs: [string, string][], accentWords: boolean
       const m = re.exec(text);
       if (!m) continue;
       if (!accentWords && x === "her") continue; // her: his or him? not safe to turn back
+      // In a sentence with no, "No vino nadie" can't become "No vino alguien",
+      // nor "No voy nunca" "No voy siempre" in natural Spanish.
+      if (accentWords && (x === "nadie" || x === "nunca" || x === "tampoco") && /(?<!\p{L})no(?!\p{L})/iu.test(text0)) continue;
       const to = m[0][0] === m[0][0].toUpperCase() && m[0][0] !== m[0][0].toLowerCase() ? y.charAt(0).toUpperCase() + y.slice(1) : y;
       return text0.slice(0, m.index) + to + text0.slice(m.index + m[0].length);
     }
@@ -97,22 +100,27 @@ export function spanishTwins(es: string): string[] {
   const no = words.findIndex((w) => bare(w) === "no");
   const v = words.findIndex((w) => bare(w) in ES_TENSE);
   const negWords = /(?<!\p{L})(nadie|nada|nunca|ningún|ninguna|ninguno|tampoco|jamás|ni)(?!\p{L})/iu;
-  if (no >= 0 && words.length > 3 && !negWords.test(es)) {
+  const queAfterNo = no >= 0 && /(?<!\p{L})(que|si|por qué)(?!\p{L})/iu.test(words.slice(no).join(" "));
+  const fixedNo = no > 0 && /^(todavía|aún|ya|que|si|porque|pero|y|o)$/i.test(bare(words[no - 1]));
+  if (no >= 0 && (queAfterNo || fixedNo)) {
+    // "No creo que vivan aquí" without no isn't Spanish (creo que viven);
+    // "Todavía no", "ya no" and a no inside a later clause stay as they are.
+  } else if (no >= 0 && words.length > 3 && !negWords.test(es)) {
     const rest = [...words.slice(0, no), ...words.slice(no + 1)];
     const lead = words[no].match(/^[¿¡«"]+/)?.[0] ?? "";
-    if (no === 0 || /[¿¡«"]$/.test(words[no - 1] ?? "")) rest[no] = lead + capFirst(rest[no] ?? "");
+    if (no === 0 || /[¿¡«".?!]$/.test(words[no - 1] ?? "")) rest[no] = lead + capFirst(rest[no] ?? "");
     out.push(rest.join(" "));
-  } else if (no < 0 && v >= 0 && !/(?<!\p{L})que(?!\p{L})/iu.test(words.slice(v).join(" "))) {
+  } else if (no < 0 && v >= 0 && !negWords.test(es) && !/(?<!\p{L})que(?!\p{L})/iu.test(words.slice(v).join(" "))) {
     let at = v;
     while (at > 0 && CLITIC.test(bare(words[at - 1]))) at--;
     const w = words[at];
     const lead = w.match(/^[¿¡«"]+/)?.[0] ?? "";
-    const first = at === 0 || /[¿¡«"]$/.test(words[at - 1] ?? "") || lead !== "";
+    const first = at === 0 || /[¿¡«".?!]$/.test(words[at - 1] ?? "") || lead !== "";
     const moved = [...words];
     moved[at] = first ? `${lead}No ${w.slice(lead.length).charAt(0).toLowerCase()}${w.slice(lead.length + 1)}` : `no ${w}`;
     out.push(moved.join(" "));
   }
-  else if (no < 0) {
+  else if (no < 0 && !negWords.test(es)) {
     // A sentence that opens with its verb (Llamé, Te llamé, Compraron): no goes first.
     const at = CLITIC.test(bare(words[0] ?? "")) ? 1 : 0;
     const w = bare(words[at] ?? "");
@@ -125,7 +133,9 @@ export function spanishTwins(es: string): string[] {
     }
   }
   // The other tense, only in a sentence with one clause (no que, si, cuando...).
-  if (v >= 0 && !/(?<!\p{L})(que|si|cuando|aunque|mientras|porque)(?!\p{L})/iu.test(es)) {
+  // "Había tocado" can't turn into "hay tocado": haber before a participle stays.
+  const beforeParticiple = v >= 0 && /^(hay|había)$/.test(bare(words[v])) && /(ado|ido|to|cho|so)$/.test(bare(words[v + 1] ?? ""));
+  if (v >= 0 && !beforeParticiple && !/(?<!\p{L})(que|si|cuando|aunque|mientras|porque)(?!\p{L})/iu.test(es)) {
     const w = words[v];
     const key = bare(w);
     const to = ES_TENSE[key];
@@ -219,6 +229,10 @@ function dictation(s: Source, tier: Tier): DictationExercise {
   };
 }
 
+const GENDER_WORD = /\b(he|she|him|her|his|hers|himself|herself)\b/gi;
+/** Two English sentences that differ only in he/she, him/her, his/her. */
+const sameButGender = (a: string, b: string) => a !== b && a.replace(GENDER_WORD, "·").toLowerCase() === b.replace(GENDER_WORD, "·").toLowerCase();
+
 function meaning(s: Source, pool: Source[], tier: Tier): ListenChooseExercise | null {
   if (!s.en) return null;
   const mine = norm(s.en);
@@ -229,6 +243,11 @@ function meaning(s: Source, pool: Source[], tier: Tier): ListenChooseExercise | 
   // the learner has to catch the whole sentence.
   for (const t of englishTwins(s.en)) {
     if (seen.has(norm(t))) continue;
+    // At every level (Ricardo's Intermediate audit, 8.01/8.02; Beginner and
+    // Elementary since the 2026-12-08 site audit): he or she, his or her,
+    // him or her is a wrong option only when the Spanish says who (él,
+    // ella). "Habla francés", "Le doy un libro" fit both.
+    if (sameButGender(t, s.en) && !/(?<!\p{L})(él|ella|ellos|ellas)(?!\p{L})/iu.test(s.es)) continue;
     seen.add(norm(t));
     others.push(t);
   }

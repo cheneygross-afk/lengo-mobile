@@ -5,7 +5,7 @@
 // write). The course itself comes from the website (lessons/newCourse.ts),
 // so it's always the website's course. Progress is the same per-level
 // completion maps the website and the current course use.
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -27,6 +27,7 @@ import {
   type NewStep,
   type NewUnit,
 } from "@/lib/lessons/newCourse";
+import { downloadUnit, offlineState, readOfflineUnits, removeUnitDownload, type OfflineUnits } from "@/lib/lessons/offlineUnits";
 
 type Props = NativeStackScreenProps<AppStackParamList, "NewCourse">;
 
@@ -44,9 +45,48 @@ export default function NewCourseScreen({ navigation, route }: Props) {
   const [maps, setMaps] = useState<Maps>({});
   const [level, setLevel] = useState<string | null>(route.params?.level ?? null);
   const [openUnit, setOpenUnit] = useState<string | null>(null);
-  const { lessonsCourses } = useAuth();
+  const { lessonsCourses, levelCapped } = useAuth();
   const hasPlan = planCovers(lessonsCourses, "es");
   const [retry, setRetry] = useState(0);
+
+  // "Download for offline" (lessons/offlineUnits.ts): which units are on
+  // the phone, and the one downloading now with its progress.
+  const [offline, setOffline] = useState<OfflineUnits>({});
+  const [busy, setBusy] = useState<{ unit: string; done: number; total: number } | null>(null);
+  const [offlineError, setOfflineError] = useState<string | null>(null);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    void readOfflineUnits().then((all) => alive.current && setOffline(all));
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  async function download(u: NewUnit) {
+    if (!course || busy) return;
+    const key = `${u.level}/${u.unit}`;
+    setOfflineError(null);
+    setBusy({ unit: key, done: 0, total: 0 });
+    try {
+      await downloadUnit(
+        course,
+        u,
+        (done, total) => alive.current && setBusy({ unit: key, done, total }),
+        () => !alive.current
+      );
+    } catch {
+      if (alive.current) setOfflineError(key);
+    }
+    if (!alive.current) return;
+    setOffline(await readOfflineUnits());
+    setBusy(null);
+  }
+  async function removeDownload(u: NewUnit) {
+    if (!course || busy) return;
+    setOfflineError(null);
+    await removeUnitDownload(course, u);
+    if (alive.current) setOffline(await readOfflineUnits());
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -162,8 +202,19 @@ export default function NewCourseScreen({ navigation, route }: Props) {
             onToggle={() => setOpenUnit((o) => (o === `${u.level}/${u.unit}` ? null : `${u.level}/${u.unit}`))}
             done={done}
             nextKey={next?.key}
-            locked={(st) => !hasPlan && !st.free}
+            locked={(st) => (!hasPlan || levelCapped(st.track)) && !st.free}
             onOpen={open}
+            offline={{
+              state: offlineState(offline, course, u),
+              info: offline[`${course.course}/${u.file}`],
+              progress: busy?.unit === `${u.level}/${u.unit}` ? busy : null,
+              waiting: !!busy && busy.unit !== `${u.level}/${u.unit}`,
+              failed: offlineError === `${u.level}/${u.unit}`,
+              // Only lessons the learner can open are worth downloading.
+              allowed: stepsOf(u).some((st) => st.free || (hasPlan && !levelCapped(st.track))),
+              onDownload: () => void download(u),
+              onRemove: () => void removeDownload(u),
+            }}
           />
         ))}
       </View>
@@ -191,6 +242,7 @@ function UnitTile({
   nextKey,
   locked,
   onOpen,
+  offline,
 }: {
   u: NewUnit;
   accent: string;
@@ -201,6 +253,16 @@ function UnitTile({
   nextKey?: string;
   locked: (s: NewStep) => boolean;
   onOpen: (s: NewStep) => void;
+  offline: {
+    state: "downloaded" | "update" | null;
+    info?: { clips: number; saved: number };
+    progress: { done: number; total: number } | null;
+    waiting: boolean;
+    failed: boolean;
+    allowed: boolean;
+    onDownload: () => void;
+    onRemove: () => void;
+  };
 }) {
   const steps = stepsOf(u);
   const n = steps.filter(done).length;
@@ -259,6 +321,60 @@ function UnitTile({
               </View>
             </View>
           ))}
+          {offline.allowed && (
+            <View style={s.offlineBox}>
+              {offline.progress ? (
+                <View accessible accessibilityRole="progressbar" accessibilityLabel="Downloading this unit" accessibilityValue={{ min: 0, max: Math.max(offline.progress.total, 1), now: offline.progress.done }}>
+                  <Text style={s.offlineText}>
+                    {offline.progress.total
+                      ? `Downloading audio… ${offline.progress.done} of ${offline.progress.total}`
+                      : "Downloading the lessons…"}
+                  </Text>
+                  <View style={s.offlineBar}>
+                    <ProgressBar done={offline.progress.done} total={Math.max(offline.progress.total, 1)} color={accent} />
+                  </View>
+                  <Text style={s.offlineHint}>Keep this screen open until it finishes.</Text>
+                </View>
+              ) : offline.state === "downloaded" ? (
+                <View style={s.offlineRow}>
+                  <Text style={[s.offlineText, s.offlineDone]}>
+                    ✓ Downloaded for offline
+                    {offline.info && offline.info.saved < offline.info.clips ? ` (${offline.info.clips - offline.info.saved} sounds still need a connection)` : ""}
+                  </Text>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Remove the download of unit ${u.unit}`} hitSlop={8} onPress={offline.onRemove}>
+                    <Text style={s.offlineLink}>Remove</Text>
+                  </Pressable>
+                </View>
+              ) : (
+                <>
+                  <View style={s.offlineRow}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`${offline.state === "update" ? "Update the download of" : "Download"} unit ${u.unit} for offline`}
+                      accessibilityState={{ disabled: offline.waiting }}
+                      disabled={offline.waiting}
+                      onPress={offline.onDownload}
+                      style={[s.offlineBtn, offline.waiting && s.offlineBtnOff]}
+                    >
+                      <Text style={s.offlineBtnText}>{offline.state === "update" ? "↓ Update download" : "↓ Download for offline"}</Text>
+                    </Pressable>
+                    {offline.state === "update" && (
+                      <Pressable accessibilityRole="button" accessibilityLabel={`Remove the download of unit ${u.unit}`} hitSlop={8} onPress={offline.onRemove}>
+                        <Text style={s.offlineLink}>Remove</Text>
+                      </Pressable>
+                    )}
+                  </View>
+                  <Text style={s.offlineHint}>
+                    {offline.failed
+                      ? "The download needs an internet connection. Connect and try again."
+                      : offline.state === "update"
+                        ? "This unit has changed since you downloaded it."
+                        : "Saves this unit's lessons and audio on your phone."}
+                  </Text>
+                </>
+              )}
+            </View>
+          )}
         </View>
       )}
     </View>
@@ -305,4 +421,14 @@ const s = StyleSheet.create({
   chipText: { fontSize: 13, color: colors.ink },
   chipTextDone: { color: "#15803d" },
   chipTextNext: { color: "#fff", fontWeight: "700" },
+  offlineBox: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12, gap: 6 },
+  offlineRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" },
+  offlineBtn: { borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, backgroundColor: colors.card },
+  offlineBtnOff: { opacity: 0.5 },
+  offlineBtnText: { fontSize: 13, fontWeight: "700", color: colors.ink },
+  offlineText: { fontSize: 13, color: colors.ink, flexShrink: 1 },
+  offlineDone: { color: "#15803d", fontWeight: "600" },
+  offlineLink: { fontSize: 13, color: colors.inkSoft, textDecorationLine: "underline" },
+  offlineBar: { marginTop: 8 },
+  offlineHint: { fontSize: 12, color: colors.inkMuted, lineHeight: 17 },
 });

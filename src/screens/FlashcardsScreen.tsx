@@ -16,6 +16,7 @@ import AudioGate from "@/components/AudioGate";
 import { useAudioPreload, useWarmSpeech } from "@/lib/useAudioPreload";
 import type { SpeechItem } from "@/lib/speech";
 import { courseOfLevelPath } from "@/lib/courses";
+import { accessibilityLang } from "@/lib/a11yLang";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Flashcards">;
 
@@ -172,8 +173,8 @@ export default function FlashcardsScreen({ route, navigation }: Props) {
       </Text>
       <Pressable accessibilityRole="button" accessibilityHint={revealed ? "Hides the answer" : "Shows the answer"} style={s.card} onPress={() => setRevealed((r) => !r)}>
         <View style={s.esRow}>
-          <Text style={s.es}>{card.es}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Hear ${card.es}`}
+          <Text style={s.es} accessibilityLanguage={accessibilityLang(langForLevelPath(card.levelPath))}>{card.es}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Hear it"
             style={s.speakerBtn}
             hitSlop={10}
             onPress={(e) => {

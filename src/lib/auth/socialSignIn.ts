@@ -8,6 +8,8 @@
 import { Platform } from "react-native";
 import { supabase } from "@/lib/supabase/client";
 import { trackEvent } from "@/lib/analytics";
+import * as Application from "expo-application";
+import { APP_WEBSITE } from "@/lib/appVariant";
 import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from "./oauthIds";
 
 type AppleModule = typeof import("expo-apple-authentication");
@@ -56,11 +58,34 @@ export async function signInWithApple(): Promise<SocialResult> {
     const first = cred.fullName?.givenName;
     if (first) void supabase.auth.updateUser({ data: { first_name: first } });
     trackEvent("signin_social", { provider: "apple" });
+    void keepAppleToken(cred.authorizationCode);
     return { ok: true };
   } catch (e) {
     const code = (e as { code?: string })?.code ?? "";
     if (code === "ERR_REQUEST_CANCELED") return { ok: false, cancelled: true };
     return { ok: false, message: "Sign in with Apple didn't work. Please try again." };
+  }
+}
+
+// Apple asks that deleting an account also revokes its Sign in with Apple
+// token (guideline 5.1.1(v)). Only Apple's servers can do that, with a
+// token the website gets by trading in this one-time code, so the code is
+// handed to the website right after sign-in (lengo:
+// /api/mobile/apple/signin). Quiet on purpose: it never holds up or fails
+// the sign-in, and Apple issues a fresh code at the next sign-in.
+async function keepAppleToken(authorizationCode: string | null | undefined): Promise<void> {
+  if (!authorizationCode) return;
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return;
+    await fetch(`${APP_WEBSITE}/api/mobile/apple/signin`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ authorizationCode, clientId: Application.applicationId }),
+    });
+  } catch {
+    // Offline or the website is down: the next sign-in sends a new code.
   }
 }
 

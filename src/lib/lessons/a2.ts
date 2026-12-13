@@ -4004,7 +4004,7 @@ const A2_BASE_LESSONS: Lesson[] = [
     "level": "A2",
     "number": 10,
     "title": "Direct Object Pronouns, Part 1 of 2",
-    "summary": "Stop repeating nouns: replace them with lo, la, los, las (and me, te, nos, os for people) and put the pronoun in the right place.",
+    "summary": "Stop repeating nouns: replace them with lo, la, los, las (and me, te, nos for people talking to each other) and put the pronoun in the right place.",
     "duration": "6 min",
     "sections": [
       {
