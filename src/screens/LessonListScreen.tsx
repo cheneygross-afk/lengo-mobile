@@ -254,7 +254,7 @@ export default function LessonListScreen({ navigation, route }: Props) {
       </Text>
       {source.canDo && <ConceptCanDoCard statements={source.canDo} lessons={lessons} completed={completed} />}
       {next && units && (
-        <Pressable accessibilityRole="button" style={styles.continueCard} onPress={() => openLesson(next.slug)}>
+        <Pressable accessibilityLabel={`${completedCount === 0 ? "Start" : "Continue"}${currentUnit ? ` · ${currentUnit.label}` : ""}, Lesson ${next.number}: ${titles.get(next.slug)}`} accessibilityRole="button" style={styles.continueCard} onPress={() => openLesson(next.slug)}>
           <Text style={styles.continueKicker}>
             {completedCount === 0 ? "Start" : "Continue"}
             {currentUnit ? ` · ${currentUnit.label}` : ""}
@@ -266,7 +266,7 @@ export default function LessonListScreen({ navigation, route }: Props) {
       )}
       {!next && units && <Text style={styles.doneNote}>Every required lesson in this level is complete.</Text>}
       {pendingReview && (
-        <Pressable accessibilityRole="button"
+        <Pressable accessibilityLabel="Time for a check-in, Review what's due, Quick drill of questions you missed or flagged, spaced out over days." accessibilityRole="button"
           style={styles.reviewCard}
           onPress={() =>
             navigation.navigate("ReviewDrill", {
@@ -315,7 +315,7 @@ export default function LessonListScreen({ navigation, route }: Props) {
           const total = unit.required.length;
           const open = section.data.length > 0;
           return (
-            <Pressable
+            <Pressable accessibilityLabel={`${unit.label}, ${done} of ${total} done, ${open ? "open" : "closed"}, ${unit.description}`}
               style={[styles.unitCard, open && styles.unitCardOpen]}
               onPress={() => setToggled((t) => ({ ...t, [unit.id]: !open }))}
               accessibilityRole="button"
@@ -347,7 +347,7 @@ export default function LessonListScreen({ navigation, route }: Props) {
             return (
               <View style={styles.testOutRow}>
                 <Text style={styles.testOutText}>Already know this? Test out to skip the unit.</Text>
-                <Pressable accessibilityRole="button"
+                <Pressable accessibilityLabel="Test out" accessibilityRole="button"
                   style={styles.testOutBtn}
                   onPress={() => navigation.navigate("UnitTest", { levelPath: source.levelPath, unitId: item.unit.id })}
                 >
@@ -359,7 +359,7 @@ export default function LessonListScreen({ navigation, route }: Props) {
           if (item.kind === "extras") {
             const doneExtras = item.unit.optional.filter((l) => completed[l.slug]).length;
             return (
-              <Pressable accessibilityRole="button"
+              <Pressable accessibilityLabel={`${item.open ? "Hide" : "Show"} extra practice (optional) · ${item.count} lessons${doneExtras > 0 ? ` · ${doneExtras} done` : ""}`} accessibilityRole="button"
                 style={styles.extrasRow}
                 onPress={() => setExtrasOpen((e) => ({ ...e, [item.unit.id]: !item.open }))}
               >
@@ -374,7 +374,7 @@ export default function LessonListScreen({ navigation, route }: Props) {
           const done = !!completed[lesson.slug];
           const locked = !!free && !free.has(lesson.slug);
           return (
-            <Pressable accessibilityRole="button"
+            <Pressable accessibilityLabel={`${done ? "✓" : lesson.number}, ${titles.get(lesson.slug)}, ${free && !locked ? "Free · " : ""}${lesson.optional ? "Optional · " : ""}${lesson.unitReview ? "Unit review · " : ""}${lesson.summary}, ${locked ? "🔒" : lesson.duration}`} accessibilityRole="button"
               style={[styles.row, units && styles.rowInUnit]}
               onPress={() => openLesson(lesson.slug)}
             >

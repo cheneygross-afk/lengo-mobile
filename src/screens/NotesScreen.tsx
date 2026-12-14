@@ -77,7 +77,7 @@ export default function NotesScreen({ navigation, route }: Props) {
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.content}>
       {fromLesson && (
-        <Pressable
+        <Pressable accessibilityLabel="← Back to lesson"
           onPress={() => navigation.goBack()}
           accessibilityRole="button"
           style={s.backBtn}
@@ -116,7 +116,7 @@ export default function NotesScreen({ navigation, route }: Props) {
                     : navigation.navigate("LessonRunner", { slug: n.lessonSlug, levelPath: n.levelPath });
                 return (
                   <View key={key} style={s.card}>
-                    <Pressable onPress={open} accessibilityRole="link">
+                    <Pressable accessibilityLabel={`${n.lessonTitle || n.lessonSlug}, ${[n.levelLabel, when(n.updatedAt)].filter(Boolean).join(" · ")}`} onPress={open} accessibilityRole="link">
                       <Text style={s.lessonTitle}>{n.lessonTitle || n.lessonSlug}</Text>
                       <Text style={s.meta}>
                         {[n.levelLabel, when(n.updatedAt)].filter(Boolean).join(" · ")}
@@ -126,20 +126,20 @@ export default function NotesScreen({ navigation, route }: Props) {
                       {n.body}
                     </Text>
                     <View style={s.actions}>
-                      <Pressable hitSlop={8} onPress={open} accessibilityRole="link">
+                      <Pressable accessibilityLabel={`${here ? "Back to lesson" : "Open lesson"}`} hitSlop={8} onPress={open} accessibilityRole="link">
                         <Text style={s.openLink}>{here ? "Back to lesson →" : "Open lesson →"}</Text>
                       </Pressable>
                       {confirming === key ? (
                         <View style={{ flexDirection: "row", gap: 14 }}>
-                          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => remove(n)}>
+                          <Pressable accessibilityLabel="Delete" accessibilityRole="button" hitSlop={8} onPress={() => remove(n)}>
                             <Text style={s.deleteNow}>Delete</Text>
                           </Pressable>
-                          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setConfirming(null)}>
+                          <Pressable accessibilityLabel="Keep" accessibilityRole="button" hitSlop={8} onPress={() => setConfirming(null)}>
                             <Text style={s.keep}>Keep</Text>
                           </Pressable>
                         </View>
                       ) : (
-                        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setConfirming(key)}>
+                        <Pressable accessibilityLabel="Delete" accessibilityRole="button" hitSlop={8} onPress={() => setConfirming(key)}>
                           <Text style={s.keep}>Delete</Text>
                         </Pressable>
                       )}

@@ -122,7 +122,7 @@ export default function ItalianLevelsScreen({ navigation }: Props) {
       );
     }
     return (
-      <Pressable accessibilityRole="button"
+      <Pressable accessibilityLabel={`${level.label}${level.exam ? `, ${level.exam}` : ""}, ${level.description}`} accessibilityRole="button"
         key={level.key}
         style={[styles.card, { borderLeftColor: color }]}
         onPress={() => navigation.navigate("LessonList", { italianLevel: level.key })}
@@ -140,7 +140,7 @@ export default function ItalianLevelsScreen({ navigation }: Props) {
         Start at Beginner and work your way up.
       </Text>
       {next && (
-        <Pressable accessibilityRole="button"
+        <Pressable accessibilityLabel={`${next.levelPath === "it/a1" && next.lesson.number === 1 ? "Start" : "Continue"} · ${next.label}${next.unitLabel ? ` · ${next.unitLabel}` : ""}, Lesson ${next.lesson.number}: ${next.title}`} accessibilityRole="button"
           style={styles.continueCard}
           onPress={() => navigation.navigate("LessonRunner", { slug: next.lesson.slug, levelPath: next.levelPath })}
         >
@@ -162,27 +162,27 @@ export default function ItalianLevelsScreen({ navigation }: Props) {
         </>
       )}
       <View style={styles.links}>
-        <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("TodayReview", { lang: "it" })}>
+        <Pressable accessibilityLabel="Today's review, The questions you missed in Italian lessons, then your Italian flashcards." accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("TodayReview", { lang: "it" })}>
           <Text style={styles.linkTitle}>Today's review</Text>
           <Text style={styles.linkBody}>The questions you missed in Italian lessons, then your Italian flashcards.</Text>
         </Pressable>
         {ITALIAN_TOOLS.length > 0 && (
-          <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("StudyTools", { lang: "it" })}>
+          <Pressable accessibilityLabel={`Study tools, ${italianToolsSummary()}`} accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("StudyTools", { lang: "it" })}>
             <Text style={styles.linkTitle}>Study tools</Text>
             <Text style={styles.linkBody}>{italianToolsSummary()}</Text>
           </Pressable>
         )}
-        <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("ReadingLevels", { lang: "it" })}>
+        <Pressable accessibilityLabel="Stories, Original Italian stories from Beginner to Mastery, with audio and questions. Tap any word for its meaning." accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("ReadingLevels", { lang: "it" })}>
           <Text style={styles.linkTitle}>Stories</Text>
           <Text style={styles.linkBody}>
             Original Italian stories from Beginner to Mastery, with audio and questions. Tap any word for its meaning.
           </Text>
         </Pressable>
-        <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("Flashcards", { lang: "it" })}>
+        <Pressable accessibilityLabel="Flashcards, Star a word or sentence in any lesson to add it to your Italian flashcards." accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("Flashcards", { lang: "it" })}>
           <Text style={styles.linkTitle}>Flashcards</Text>
           <Text style={styles.linkBody}>Star a word or sentence in any lesson to add it to your Italian flashcards.</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("Review", { lang: "it" })}>
+        <Pressable accessibilityLabel="Saved lessons, The Italian lessons you saved to review." accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("Review", { lang: "it" })}>
           <Text style={styles.linkTitle}>Saved lessons</Text>
           <Text style={styles.linkBody}>The Italian lessons you saved to review.</Text>
         </Pressable>

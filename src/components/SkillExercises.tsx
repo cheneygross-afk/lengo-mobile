@@ -34,11 +34,11 @@ const WRITING_FEEDBACK_API_URL = "https://deependspanish.com/api/writing-feedbac
 export function ListenButtons({ text, lang, slow = false }: { text: string; lang: SpeechLang; slow?: boolean }) {
   return (
     <View style={s.row}>
-      <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => speak(text, lang)}>
+      <Pressable accessibilityLabel="🔊 Play" accessibilityRole="button" style={s.secondaryBtn} onPress={() => speak(text, lang)}>
         <Text style={s.secondaryBtnText}>🔊 Play</Text>
       </Pressable>
       {slow && (
-        <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => speak(text, lang, SLOW_RATE)}>
+        <Pressable accessibilityLabel="🐢 Slow" accessibilityRole="button" style={s.secondaryBtn} onPress={() => speak(text, lang, SLOW_RATE)}>
           <Text style={s.secondaryBtnText}>🐢 Slow</Text>
         </Pressable>
       )}
@@ -74,7 +74,7 @@ export function ListenChoose({
           const opt = exercise.options[i];
           const isSelected = selected === i;
           return (
-            <Pressable accessibilityRole="button"
+            <Pressable accessibilityLabel={opt} accessibilityRole="button"
               key={i}
               disabled={checked}
               onPress={() => {
@@ -282,7 +282,7 @@ export function Speak({
       ) : (
         <View>
           <Text style={s.muted}>Say your answer out loud and record it, then compare it with the model.</Text>
-          <Pressable accessibilityRole="button" style={s.linkButton} onPress={() => setShown(true)}>
+          <Pressable accessibilityLabel="Show the answer" accessibilityRole="button" style={s.linkButton} onPress={() => setShown(true)}>
             <Text style={s.linkButtonText}>Show the answer</Text>
           </Pressable>
         </View>
@@ -291,12 +291,12 @@ export function Speak({
       {exercise.tip && reveal && <TapText text={`Tip: ${exercise.tip}`} lang={lang} style={s.tip} />}
       <View style={s.row}>
         {reveal && (
-          <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => speak(exercise.text, lang)}>
+          <Pressable accessibilityLabel="🔊 Listen" accessibilityRole="button" style={s.secondaryBtn} onPress={() => speak(exercise.text, lang)}>
             <Text style={s.secondaryBtnText}>🔊 Listen</Text>
           </Pressable>
         )}
         {!checked && mic !== "unavailable" && (
-          <Pressable accessibilityRole="button"
+          <Pressable accessibilityLabel={`${mic === "recording" ? "Stop" : mic === "recorded" ? "🎙 Record again" : "🎙 Record"}`} accessibilityRole="button"
             disabled={mic === "starting"}
             style={[s.recordBtn, mic === "recording" && s.recordBtnActive]}
             onPress={() => (mic === "recording" ? void stopRecording() : void startRecording())}
@@ -309,10 +309,10 @@ export function Speak({
       </View>
       {recordingUri && mic !== "recording" && (
         <View style={s.row}>
-          <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={playMine}>
+          <Pressable accessibilityLabel="Play mine" accessibilityRole="button" style={s.secondaryBtn} onPress={playMine}>
             <Text style={s.secondaryBtnText}>▶ Play mine</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => speak(exercise.text, lang)}>
+          <Pressable accessibilityLabel="Play model" accessibilityRole="button" style={s.secondaryBtn} onPress={() => speak(exercise.text, lang)}>
             <Text style={s.secondaryBtnText}>▶ Play model</Text>
           </Pressable>
         </View>
@@ -335,10 +335,10 @@ export function Speak({
             Be honest: this is your own check, and it only helps you.
           </Text>
           <View style={s.row}>
-            <Pressable accessibilityRole="button" style={[s.primaryBtn, s.flex]} onPress={() => submit(true, undefined, "Nice work!")}>
+            <Pressable accessibilityLabel={`${respond ? "I got it" : "I sounded close"}`} accessibilityRole="button" style={[s.primaryBtn, s.flex]} onPress={() => submit(true, undefined, "Nice work!")}>
               <Text style={s.primaryBtnText}>{respond ? "I got it" : "I sounded close"}</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" style={[s.secondaryBtn, s.flex]} onPress={() => submit(false, undefined, "Keep practising.")}>
+            <Pressable accessibilityLabel="Needs work" accessibilityRole="button" style={[s.secondaryBtn, s.flex]} onPress={() => submit(false, undefined, "Keep practising.")}>
               <Text style={[s.secondaryBtnText, { textAlign: "center" }]}>Needs work</Text>
             </Pressable>
           </View>
@@ -346,7 +346,7 @@ export function Speak({
       )}
       {!checked && (
         // Not graded: left out of the score, so skipping never costs a pass.
-        <Pressable accessibilityRole="button" style={s.linkButton} onPress={() => submit(true, undefined, "Skipped -- not graded.", true)}>
+        <Pressable accessibilityLabel="Skip" accessibilityRole="button" style={s.linkButton} onPress={() => submit(true, undefined, "Skipped -- not graded.", true)}>
           <Text style={s.linkButtonText}>Skip</Text>
         </Pressable>
       )}
@@ -465,7 +465,7 @@ export function Write({
         <View style={s.panel}>
           <Text style={s.muted}>Check your text yourself against this list:</Text>
           {exercise.rubric.map((r, i) => (
-            <Pressable accessibilityRole="button"
+            <Pressable accessibilityLabel={r} accessibilityRole="button"
               key={i}
               style={s.checkRow}
               onPress={() =>
@@ -533,7 +533,7 @@ export function FeedbackView({ feedback, lang, green = false }: { feedback: Writ
 
 function PrimaryButton({ label, disabled, onPress }: { label: string; disabled: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[s.submit, disabled && s.submitDisabled]}>
+    <Pressable accessibilityLabel={`${label}`} accessibilityRole="button" disabled={disabled} onPress={onPress} style={[s.submit, disabled && s.submitDisabled]}>
       <Text style={s.primaryBtnText}>{label}</Text>
     </Pressable>
   );

@@ -10,7 +10,7 @@ export default function NewsLevelTabs({ level, onChange }: { level: NewsLevel; o
       {NEWS_LEVELS.map((l, i) => {
         const on = l === level;
         return (
-          <Pressable
+          <Pressable accessibilityLabel={`${NEWS_LEVEL_LABEL[l]}`}
             key={l}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}

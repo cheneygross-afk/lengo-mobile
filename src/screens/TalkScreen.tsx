@@ -212,7 +212,7 @@ function TalkChat({ navigation, route }: Props) {
             <Text style={s.topicText}>
               {topic.emoji} {"Today's subject: "}{topic.name}
             </Text>
-            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => navigation.setParams({ topic: undefined })}>
+            <Pressable accessibilityLabel="Talk about anything" accessibilityRole="button" hitSlop={8} onPress={() => navigation.setParams({ topic: undefined })}>
               <Text style={s.action}>Talk about anything</Text>
             </Pressable>
           </View>
@@ -220,7 +220,7 @@ function TalkChat({ navigation, route }: Props) {
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.levels}>
           {TALK_LEVELS.map((l) => (
-            <Pressable
+            <Pressable accessibilityLabel={`${l.name}`}
               key={l.id}
               onPress={() => void pickLevel(l.id)}
               style={[s.chip, l.id === level && s.chipOn]}
@@ -242,10 +242,10 @@ function TalkChat({ navigation, route }: Props) {
                     <Text style={s.bubbleText}>{m.reply.reply}</Text>
                   </View>
                   <View style={s.actions}>
-                    <Pressable accessibilityRole="button" onPress={() => speak(m.reply.reply, SPANISH_LANG)} hitSlop={8}>
+                    <Pressable accessibilityLabel="Listen" accessibilityRole="button" onPress={() => speak(m.reply.reply, SPANISH_LANG)} hitSlop={8}>
                       <Text style={s.action}>▶ Listen</Text>
                     </Pressable>
-                    <Pressable accessibilityRole="button"
+                    <Pressable accessibilityLabel={`${shown.has(i) ? "Hide English" : "Show English"}`} accessibilityRole="button"
                       hitSlop={8}
                       onPress={() =>
                         setShown((prev) => {
@@ -270,7 +270,7 @@ function TalkChat({ navigation, route }: Props) {
                 {m.correction && (
                   <View style={s.fix}>
                     <Text style={s.fixLabel}>A more natural way to say it</Text>
-                    <Pressable accessibilityRole="button" onPress={() => speak(m.correction!.fixed, SPANISH_LANG)}>
+                    <Pressable accessibilityLabel={`${m.correction.fixed}`} accessibilityRole="button" onPress={() => speak(m.correction!.fixed, SPANISH_LANG)}>
                       <Text style={s.fixText}>{m.correction.fixed}</Text>
                     </Pressable>
                     <Text style={s.fixNote}>{m.correction.note}</Text>
@@ -292,10 +292,10 @@ function TalkChat({ navigation, route }: Props) {
         {error && <Text style={s.error}>{error}</Text>}
 
         <View style={s.footer}>
-          <Pressable onPress={toggleVoice} hitSlop={8} accessibilityRole="switch" accessibilityState={{ checked: voiceOn }}>
+          <Pressable accessibilityLabel={`Read ${PARTNER_NAME}'s replies aloud`} onPress={toggleVoice} hitSlop={8} accessibilityRole="switch" accessibilityState={{ checked: voiceOn }}>
             <Text style={s.footerText}>{voiceOn ? "☑" : "☐"} Read {PARTNER_NAME}&apos;s replies aloud</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={restart} hitSlop={8}>
+          <Pressable accessibilityLabel="Start over" accessibilityRole="button" onPress={restart} hitSlop={8}>
             <Text style={s.footerText}>Start over</Text>
           </Pressable>
         </View>
@@ -323,7 +323,7 @@ function TalkChat({ navigation, route }: Props) {
             <Text style={[s.micText, listening && s.micTextOn]}>{listening ? "■" : "🎤"}</Text>
           </Pressable>
         )}
-        <Pressable onPress={() => void send()} disabled={busy || !draft.trim()} style={[s.send, (busy || !draft.trim()) && s.sendOff]} accessibilityRole="button">
+        <Pressable accessibilityLabel="Send" onPress={() => void send()} disabled={busy || !draft.trim()} style={[s.send, (busy || !draft.trim()) && s.sendOff]} accessibilityRole="button">
           <Text style={s.sendText}>Send</Text>
         </Pressable>
       </View>

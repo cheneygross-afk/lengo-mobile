@@ -99,7 +99,7 @@ export default function GlossaryScreen({ navigation }: Props) {
           />
           <View style={s.chips}>
             {LEVELS.map((lv) => (
-              <Pressable accessibilityRole="button" key={lv} onPress={() => setLevel(lv)} style={[s.chip, level === lv && s.chipOn]}>
+              <Pressable accessibilityLabel={`${lv === "All" ? "All levels" : lv}`} accessibilityRole="button" key={lv} onPress={() => setLevel(lv)} style={[s.chip, level === lv && s.chipOn]}>
                 <Text style={[s.chipText, level === lv && s.chipTextOn]}>{lv === "All" ? "All levels" : lv}</Text>
               </Pressable>
             ))}
@@ -134,7 +134,7 @@ export default function GlossaryScreen({ navigation }: Props) {
               <TapText text={e.senses.join("; ")} lang={SPANISH_LANG} mode={e.def ? "target" : "english"} style={s.meaning} />
             </Text>
             {e.sources.map((src) => (
-              <Pressable accessibilityRole="button"
+              <Pressable accessibilityLabel={`${sourceLabel(src)}`} accessibilityRole="button"
                 key={`${src.kind}:${src.slug}`}
                 onPress={() =>
                   src.kind === "lesson"
@@ -147,11 +147,11 @@ export default function GlossaryScreen({ navigation }: Props) {
               </Pressable>
             ))}
             <View style={s.actions}>
-              <Pressable accessibilityRole="button" onPress={() => void save(e)} disabled={saved} style={[s.action, saved && { opacity: 0.6 }]}>
+              <Pressable accessibilityLabel={`${saved ? "Saved to flashcards" : "Save to flashcards"}`} accessibilityRole="button" onPress={() => void save(e)} disabled={saved} style={[s.action, saved && { opacity: 0.6 }]}>
                 <Text style={s.actionText}>{saved ? "Saved to flashcards" : "Save to flashcards"}</Text>
               </Pressable>
               {verb && (
-                <Pressable accessibilityRole="button" onPress={() => navigation.navigate("Conjugation", { verb })} style={s.action}>
+                <Pressable accessibilityLabel="Conjugate" accessibilityRole="button" onPress={() => navigation.navigate("Conjugation", { verb })} style={s.action}>
                   <Text style={s.actionText}>Conjugate</Text>
                 </Pressable>
               )}

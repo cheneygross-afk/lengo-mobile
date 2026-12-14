@@ -176,7 +176,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
               ? "You passed every level, up to Professional & Academic. Those lessons -- legal and medical Spanish, idioms, rhetoric and academic writing -- are there to polish the details."
               : "That's the first level where gaps started showing up. Each level builds on the one before it, so starting there is what closes those gaps."}
           </Text>
-          <Pressable accessibilityRole="button"
+          <Pressable accessibilityLabel={`Start at ${LEVEL_NAME[result.recommendedLevel]}`} accessibilityRole="button"
             style={s.bigBtn}
             onPress={() => {
               const level = levelPathFromCode(result.recommendedLevel);
@@ -186,7 +186,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
           >
             <Text style={s.bigBtnText}>Start at {LEVEL_NAME[result.recommendedLevel]}</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => navigation.navigate("NewCourse")}>
+          <Pressable accessibilityLabel="See all levels" accessibilityRole="button" style={s.secondaryBtn} onPress={() => navigation.navigate("NewCourse")}>
             <Text style={s.secondaryBtnText}>See all levels</Text>
           </Pressable>
         </View>
@@ -221,7 +221,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
                     style={s.missedQuestion}
                   />
                   {lesson ? (
-                    <Pressable accessibilityRole="button"
+                    <Pressable accessibilityLabel={`${LEVEL_NAME[question.level as PlacementLevel] ?? question.level} · ${lesson.title}`} accessibilityRole="button"
                       onPress={() => navigation.navigate("LessonRunner", { slug: lesson.slug, levelPath: lesson.track, newStep: lesson.key })}
                       hitSlop={6}
                     >
@@ -230,7 +230,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
                       </Text>
                     </Pressable>
                   ) : (
-                    <Pressable accessibilityRole="button"
+                    <Pressable accessibilityLabel={`${LEVEL_NAME[question.level]} lessons`} accessibilityRole="button"
                       onPress={() => navigation.navigate("NewCourse", { level: LEVEL_KEY[question.level] })}
                       hitSlop={6}
                     >
@@ -243,7 +243,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
           </>
         )}
 
-        <Pressable accessibilityRole="button" onPress={retake} hitSlop={8} style={{ marginTop: 18 }}>
+        <Pressable accessibilityLabel="← Retake the test" accessibilityRole="button" onPress={retake} hitSlop={8} style={{ marginTop: 18 }}>
           <Text style={s.retake}>← Retake the test</Text>
         </Pressable>
       </ScrollView>
@@ -258,7 +258,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
         {/* A true beginner would only be guessing. */}
         <View style={s.skipCard}>
           <Text style={s.skipText}>Starting from zero? Skip the test.</Text>
-          <Pressable
+          <Pressable accessibilityLabel="I'm a total beginner: start from the beginning"
             style={s.skipBtn}
             accessibilityRole="button"
             onPress={() => {
@@ -277,12 +277,12 @@ export default function PlacementTestScreen({ navigation }: Props) {
         <Text style={s.progress}>Your progress is saved as you go, so you can stop and come back later.</Text>
         {saved && savedCount > 0 ? (
           <>
-            <Pressable accessibilityRole="button" style={s.bigBtn} onPress={() => begin(saved)}>
+            <Pressable accessibilityLabel={`Resume: question ${savedCount + 1} of ${PLACEMENT_TOTAL}`} accessibilityRole="button" style={s.bigBtn} onPress={() => begin(saved)}>
               <Text style={s.bigBtnText}>
                 Resume: question {savedCount + 1} of {PLACEMENT_TOTAL}
               </Text>
             </Pressable>
-            <Pressable accessibilityRole="button"
+            <Pressable accessibilityLabel="Start over" accessibilityRole="button"
               style={s.secondaryBtn}
               onPress={() => {
                 saveProgress(null);
@@ -294,7 +294,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
             </Pressable>
           </>
         ) : (
-          <Pressable accessibilityRole="button" style={s.bigBtn} onPress={() => begin({})}>
+          <Pressable accessibilityLabel="Start the test" accessibilityRole="button" style={s.bigBtn} onPress={() => begin({})}>
             <Text style={s.bigBtnText}>Start the test</Text>
           </Pressable>
         )}
@@ -310,7 +310,7 @@ export default function PlacementTestScreen({ navigation }: Props) {
         <Text style={s.progressTop}>
           Question {index + 1} of {PLACEMENT_TOTAL} · Part {stage} of 2
         </Text>
-        <Pressable onPress={() => navigation.goBack()} hitSlop={8} accessibilityRole="button">
+        <Pressable accessibilityLabel="Save and exit" onPress={() => navigation.goBack()} hitSlop={8} accessibilityRole="button">
           <Text style={s.exit}>Save and exit</Text>
         </Pressable>
       </View>
@@ -333,11 +333,11 @@ export default function PlacementTestScreen({ navigation }: Props) {
       </View>
 
       {answeredNow ? (
-        <Pressable accessibilityRole="button" style={s.bigBtn} onPress={goNext}>
+        <Pressable accessibilityLabel={`${nextPlacementQuestion(answers) ? "Next question" : "See my results"}`} accessibilityRole="button" style={s.bigBtn} onPress={goNext}>
           <Text style={s.bigBtnText}>{nextPlacementQuestion(answers) ? "Next question" : "See my results"}</Text>
         </Pressable>
       ) : (
-        <Pressable accessibilityRole="button"
+        <Pressable accessibilityLabel="I don't know -- skip" accessibilityRole="button"
           hitSlop={8}
           onPress={() => {
             const next = answer(question.id, false);

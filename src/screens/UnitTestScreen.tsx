@@ -142,7 +142,7 @@ export default function UnitTestScreen({ route, navigation }: Props) {
               {total} questions from this unit's lessons. Get {UNIT_TEST_PASS_PERCENT}% right and all{" "}
               {unit.required.length} required lessons in the unit are marked complete.
             </Text>
-            <Pressable accessibilityRole="button" style={s.bigBtn} onPress={start} disabled={total === 0}>
+            <Pressable accessibilityLabel={`${total === 0 ? "No questions in this unit" : "Start"}`} accessibilityRole="button" style={s.bigBtn} onPress={start} disabled={total === 0}>
               <Text style={s.bigBtnText}>{total === 0 ? "No questions in this unit" : "Start"}</Text>
             </Pressable>
           </View>
@@ -170,7 +170,7 @@ export default function UnitTestScreen({ route, navigation }: Props) {
               }}
             />
             {checked && (
-              <Pressable accessibilityRole="button" style={s.bigBtn} onPress={next}>
+              <Pressable accessibilityLabel={`${index + 1 >= total ? "See result" : "Next question"}`} accessibilityRole="button" style={s.bigBtn} onPress={next}>
                 <Text style={s.bigBtnText}>{index + 1 >= total ? "See result" : "Next question"}</Text>
               </Pressable>
             )}
@@ -183,7 +183,7 @@ export default function UnitTestScreen({ route, navigation }: Props) {
           <View style={s.center}>
             <Text style={s.title}>Passed with {percent}%</Text>
             <Text style={s.body}>{unit.label} is complete. On to the next unit!</Text>
-            <Pressable accessibilityRole="button" style={s.bigBtn} onPress={() => navigation.goBack()}>
+            <Pressable accessibilityLabel="Back to lessons" accessibilityRole="button" style={s.bigBtn} onPress={() => navigation.goBack()}>
               <Text style={s.bigBtnText}>Back to lessons</Text>
             </Pressable>
           </View>
@@ -195,7 +195,7 @@ export default function UnitTestScreen({ route, navigation }: Props) {
             <Text style={s.body}>
               You need {UNIT_TEST_PASS_PERCENT}% to test out. Work through the lessons, or try a new set of questions.
             </Text>
-            <Pressable accessibilityRole="button"
+            <Pressable accessibilityLabel="Try again" accessibilityRole="button"
               style={s.bigBtn}
               onPress={() => {
                 setAttempt((a) => a + 1);
@@ -204,7 +204,7 @@ export default function UnitTestScreen({ route, navigation }: Props) {
             >
               <Text style={s.bigBtnText}>Try again</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" style={s.linkBtn} onPress={() => navigation.goBack()}>
+            <Pressable accessibilityLabel="Back to lessons" accessibilityRole="button" style={s.linkBtn} onPress={() => navigation.goBack()}>
               <Text style={s.linkBtnText}>Back to lessons</Text>
             </Pressable>
           </View>

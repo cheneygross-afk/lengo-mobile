@@ -79,7 +79,7 @@ function CourseGrammarList({ navigation, course }: Props & { course: GuideCourse
       }
       renderSectionHeader={({ section }) => <Text style={styles.sectionHeader}>{section.title}</Text>}
       renderItem={({ item }) => (
-        <Pressable accessibilityRole="button" style={styles.card} onPress={() => navigation.navigate("GrammarGuide", { slug: item.slug, lang: course })}>
+        <Pressable accessibilityLabel={`${item.title}, ${item.description}`} accessibilityRole="button" style={styles.card} onPress={() => navigation.navigate("GrammarGuide", { slug: item.slug, lang: course })}>
           {course === "pt" || course === "it" ? (
             // The Portuguese and Italian courses: their words in the titles are tap-to-hear too.
             <>
@@ -152,7 +152,7 @@ function KoreanGrammarList({ navigation }: Props) {
       }
       renderSectionHeader={({ section }) => <Text style={styles.sectionHeader}>{section.title}</Text>}
       renderItem={({ item }) => (
-        <Pressable accessibilityRole="button" style={styles.card} onPress={() => navigation.navigate("GrammarGuide", { slug: item.slug, lang: "ko" })}>
+        <Pressable accessibilityLabel={`${item.title}, ${item.description}`} accessibilityRole="button" style={styles.card} onPress={() => navigation.navigate("GrammarGuide", { slug: item.slug, lang: "ko" })}>
           <TapText text={item.title} lang={KOREAN_LANG} style={styles.cardTitle} />
           <TapText text={item.description} lang={KOREAN_LANG} style={styles.cardBody} />
         </Pressable>
@@ -182,7 +182,7 @@ function SpanishGrammarList({ navigation }: Props) {
       }
       renderSectionHeader={({ section }) => <Text style={styles.sectionHeader}>{section.title}</Text>}
       renderItem={({ item }) => (
-        <Pressable accessibilityRole="button" style={styles.card} onPress={() => navigation.navigate("GrammarGuide", { slug: item.slug })}>
+        <Pressable accessibilityLabel={`${item.title}, ${item.description}`} accessibilityRole="button" style={styles.card} onPress={() => navigation.navigate("GrammarGuide", { slug: item.slug })}>
           <Text style={styles.cardTitle}>{item.title}</Text>
           <Text style={styles.cardBody} numberOfLines={3}>
             {item.description}

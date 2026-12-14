@@ -27,7 +27,7 @@ export default function AudioGate({
         </Text>
       ) : null}
       {canSkip ? (
-        <Pressable accessibilityRole="button" hitSlop={10} onPress={skip}>
+        <Pressable accessibilityLabel="Start now" accessibilityRole="button" hitSlop={10} onPress={skip}>
           <Text style={s.skip}>Start now</Text>
         </Pressable>
       ) : null}

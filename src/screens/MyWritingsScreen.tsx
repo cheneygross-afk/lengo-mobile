@@ -117,7 +117,7 @@ export default function MyWritingsScreen({ route }: Props) {
           const isOpen = open === r.id;
           return (
             <View key={r.id} style={s.card}>
-              <Pressable onPress={() => setOpen(isOpen ? null : r.id)} accessibilityRole="button">
+              <Pressable accessibilityLabel={`${when(r.created_at)}, ${from(r)}, ${plain(r.prompt)}, ${isOpen ? "hide" : "open"}`} onPress={() => setOpen(isOpen ? null : r.id)} accessibilityRole="button">
                 <Text style={s.meta}>
                   {when(r.created_at)} · {from(r)}
                 </Text>
@@ -149,15 +149,15 @@ export default function MyWritingsScreen({ route }: Props) {
                   <View style={s.actions}>
                     {confirming === r.id ? (
                       <View style={{ flexDirection: "row", gap: 14 }}>
-                        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => remove(r.id)}>
+                        <Pressable accessibilityLabel="Delete" accessibilityRole="button" hitSlop={8} onPress={() => remove(r.id)}>
                           <Text style={s.deleteNow}>Delete</Text>
                         </Pressable>
-                        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setConfirming(null)}>
+                        <Pressable accessibilityLabel="Keep" accessibilityRole="button" hitSlop={8} onPress={() => setConfirming(null)}>
                           <Text style={s.keep}>Keep</Text>
                         </Pressable>
                       </View>
                     ) : (
-                      <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setConfirming(r.id)}>
+                      <Pressable accessibilityLabel="Delete" accessibilityRole="button" hitSlop={8} onPress={() => setConfirming(r.id)}>
                         <Text style={s.keep}>Delete</Text>
                       </Pressable>
                     )}

@@ -24,7 +24,7 @@ export default function ConceptCanDoCard({
 
   return (
     <View style={styles.card}>
-      <Pressable style={styles.headerRow} onPress={() => setOpen((o) => !o)} accessibilityRole="button">
+      <Pressable accessibilityLabel={`By the end of this level you can… (${done} of ${statements.length} so far), ${open ? "Hide" : "Show"}`} style={styles.headerRow} onPress={() => setOpen((o) => !o)} accessibilityRole="button">
         <Text style={styles.heading}>
           By the end of this level you can… <Text style={styles.count}>({done} of {statements.length} so far)</Text>
         </Text>

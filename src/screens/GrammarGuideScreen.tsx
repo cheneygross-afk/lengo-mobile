@@ -386,11 +386,11 @@ function GuideLayout({
         </View>
       )}
 
-      <Pressable accessibilityRole="button" style={s.bigBtn} onPress={onPractice}>
+      <Pressable accessibilityLabel={`${practiceLabel}`} accessibilityRole="button" style={s.bigBtn} onPress={onPractice}>
         <Text style={s.bigBtnText}>{practiceLabel}</Text>
       </Pressable>
       {storyLabel ? (
-        <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={onStory}>
+        <Pressable accessibilityLabel={`${storyLabel}`} accessibilityRole="button" style={s.secondaryBtn} onPress={onStory}>
           <Text style={s.secondaryBtnText}>{storyLabel}</Text>
         </Pressable>
       ) : null}
@@ -399,7 +399,7 @@ function GuideLayout({
         <View style={s.section}>
           <Text style={s.relatedHeader}>Related grammar guides</Text>
           {related.map((g) => (
-            <Pressable accessibilityRole="button" key={g.slug} onPress={() => onRelated(g.slug)} hitSlop={4}>
+            <Pressable accessibilityLabel={`${g.title}`} accessibilityRole="button" key={g.slug} onPress={() => onRelated(g.slug)} hitSlop={4}>
               <Text style={s.relatedLink}>{g.title}</Text>
             </Pressable>
           ))}

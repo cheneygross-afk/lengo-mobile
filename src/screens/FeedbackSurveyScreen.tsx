@@ -100,11 +100,11 @@ export default function FeedbackSurveyScreen({ navigation }: Props) {
               : `Your answers are in. Your ${result.months} free months will be on within the hour.`}
           </Text>
           <Text style={s.body}>We read every answer. It goes straight into what we build next.</Text>
-          <Pressable accessibilityRole="button" style={s.primaryBtn} onPress={() => navigation.navigate("NewCourse")}>
+          <Pressable accessibilityLabel="Go to your lessons" accessibilityRole="button" style={s.primaryBtn} onPress={() => navigation.navigate("NewCourse")}>
             <Text style={s.primaryBtnText}>Go to your lessons</Text>
           </Pressable>
         </View>
-        <Pressable accessibilityRole="button" style={s.rateLink} onPress={() => void openStoreRating()}>
+        <Pressable accessibilityLabel="Enjoying Deep End? Rate the app" accessibilityRole="button" style={s.rateLink} onPress={() => void openStoreRating()}>
           <Text style={s.rateLinkText}>Enjoying Deep End? Rate the app</Text>
         </Pressable>
       </ScrollView>
@@ -138,7 +138,7 @@ export default function FeedbackSurveyScreen({ navigation }: Props) {
               {q.options.map((o) => {
                 const on = choices[q.id] === o;
                 return (
-                  <Pressable accessibilityRole="button" key={o} style={[s.option, on && s.optionOn]} onPress={() => setChoices((c) => ({ ...c, [q.id]: o }))}>
+                  <Pressable accessibilityLabel={`${o}`} accessibilityRole="button" key={o} style={[s.option, on && s.optionOn]} onPress={() => setChoices((c) => ({ ...c, [q.id]: o }))}>
                     <Text style={[s.optionText, on && s.optionTextOn]}>{o}</Text>
                   </Pressable>
                 );
@@ -164,13 +164,13 @@ export default function FeedbackSurveyScreen({ navigation }: Props) {
           </View>
         ))}
 
-        <Pressable accessibilityRole="button" style={s.checkRow} onPress={() => setFollowUpOk((v) => !v)}>
+        <Pressable accessibilityLabel="It's OK to email me with a follow-up question." accessibilityState={{ checked: followUpOk }} accessibilityRole="checkbox" style={s.checkRow} onPress={() => setFollowUpOk((v) => !v)}>
           <View style={[s.checkbox, followUpOk && s.checkboxOn]}>{followUpOk && <Text style={s.checkMark}>✓</Text>}</View>
           <Text style={s.checkText}>It's OK to email me with a follow-up question.</Text>
         </Pressable>
 
         {error && <Text style={s.error}>{error}</Text>}
-        <Pressable accessibilityRole="button" style={[s.primaryBtn, (sending || answered < MIN_OPEN_ANSWERS) && s.btnDim]} onPress={send} disabled={sending}>
+        <Pressable accessibilityLabel={sending ? "Sending" : `Send and get ${info.months} free months`} accessibilityRole="button" style={[s.primaryBtn, (sending || answered < MIN_OPEN_ANSWERS) && s.btnDim]} onPress={send} disabled={sending}>
           {sending ? <ActivityIndicator color="#fff" /> : <Text style={s.primaryBtnText}>Send and get {info.months} free months</Text>}
         </Pressable>
         <Text style={s.counter}>

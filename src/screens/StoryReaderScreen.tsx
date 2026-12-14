@@ -410,7 +410,7 @@ export default function StoryReaderScreen({ route, navigation }: Props) {
         )}
 
         <View style={s.listenRow}>
-          <Pressable style={s.listenButton} onPress={toggleListen} accessibilityRole="button">
+          <Pressable accessibilityLabel={`${playing != null ? "Stop" : "Listen to the story"}`} style={s.listenButton} onPress={toggleListen} accessibilityRole="button">
             <Text style={s.listenButtonText}>{playing != null ? "■ Stop" : "▶ Listen to the story"}</Text>
           </Pressable>
         </View>
@@ -420,7 +420,7 @@ export default function StoryReaderScreen({ route, navigation }: Props) {
             a star that adds it to Flashcards. */}
         {glosses.length > 0 && (
           <View style={keyWords.length > 0 ? s.keyBox : s.wordBox}>
-            <Pressable onPress={() => setShowWordList(!wordListOpen)} accessibilityRole="button">
+            <Pressable accessibilityLabel={`${wordListOpen ? "Hide" : "Show"} key words (${glosses.length})`} onPress={() => setShowWordList(!wordListOpen)} accessibilityRole="button">
               <Text style={s.wordBoxTitle}>
                 {wordListOpen ? "▾" : "▸"} Key words ({glosses.length})
               </Text>
@@ -501,7 +501,7 @@ export default function StoryReaderScreen({ route, navigation }: Props) {
               You got {correctCount} of {exercises.length} right.
             </Text>
             <StudyCreditNote result={credit} />
-            <Pressable accessibilityRole="button"
+            <Pressable accessibilityLabel={`${nextStory ? `Next: ${nextStory.title}` : "Back to readings"}`} accessibilityRole="button"
               style={s.nextButton}
               onPress={() =>
                 nextStory
@@ -517,10 +517,10 @@ export default function StoryReaderScreen({ route, navigation }: Props) {
         )}
       </ScrollView>
       {shownGloss && (
-        <Pressable style={s.glossCard} onPress={() => setShownGloss(null)} accessibilityRole="button">
+        <Pressable accessibilityLabel={`${shownGloss.es}, ${shownGloss.en}. Tap to close.`} style={s.glossCard} onPress={() => setShownGloss(null)} accessibilityRole="button">
           <TapText text={shownGloss.es} lang={langForLevelPath(levelPath)} mode="target" style={s.glossEs} />
           <Text style={s.glossEn}>{shownGloss.en}</Text>
-          <Pressable
+          <Pressable accessibilityLabel="Save to flashcards"
             onPress={() => {
               const g = shownGloss;
               setShownGloss(null);
@@ -534,7 +534,7 @@ export default function StoryReaderScreen({ route, navigation }: Props) {
         </Pressable>
       )}
       {saveNotice && !shownGloss && (
-        <Pressable style={s.glossCard} onPress={() => setSaveNotice(null)} accessibilityRole="button">
+        <Pressable accessibilityLabel={`${saveNotice.es}, ${saveNotice.message}. Tap to close.`} style={s.glossCard} onPress={() => setSaveNotice(null)} accessibilityRole="button">
           <TapText text={saveNotice.es} lang={langForLevelPath(levelPath)} mode="target" style={s.glossEs} />
           <Text style={s.glossEn}>{saveNotice.message}</Text>
         </Pressable>

@@ -59,7 +59,7 @@ export default function JustForYou(props: Props) {
           {TOPIC_EMOJI[topic]} {labels[topic]}
         </Text>
         {available.length > 1 && (
-          <Pressable onPress={() => setChoosing((c) => !c)} hitSlop={8} accessibilityRole="button">
+          <Pressable accessibilityLabel={`${copy.change}`} onPress={() => setChoosing((c) => !c)} hitSlop={8} accessibilityRole="button">
             <Text style={s.link}>{copy.change}</Text>
           </Pressable>
         )}
@@ -67,7 +67,7 @@ export default function JustForYou(props: Props) {
       {choosing && (
         <View style={s.chips}>
           {available.map((t) => (
-            <Pressable accessibilityRole="button"
+            <Pressable accessibilityLabel={`${TOPIC_EMOJI[t]} ${labels[t]}`} accessibilityRole="button"
               key={t}
               onPress={() => {
                 setSwapped(t);
@@ -110,7 +110,7 @@ function Reading({ version, copy, accent }: { version: NonNullable<NewUnitData["
         ))}
         {version.english && (
           <>
-            <Pressable accessibilityRole="button" onPress={() => setEnglish((e) => !e)} hitSlop={8}>
+            <Pressable accessibilityLabel={`${english ? copy.hideEnglish : copy.showEnglish}`} accessibilityRole="button" onPress={() => setEnglish((e) => !e)} hitSlop={8}>
               <Text style={s.link}>{english ? copy.hideEnglish : copy.showEnglish}</Text>
             </Pressable>
             {english && <Text style={s.english}>{version.english}</Text>}
@@ -127,7 +127,7 @@ function Reading({ version, copy, accent }: { version: NonNullable<NewUnitData["
                 const chosen = picked === oi;
                 const show = picked !== undefined;
                 return (
-                  <Pressable accessibilityRole="button"
+                  <Pressable accessibilityLabel={`${o}`} accessibilityRole="button"
                     key={oi}
                     disabled={show}
                     onPress={() => setAnswers((a) => ({ ...a, [qi]: oi }))}
@@ -157,7 +157,7 @@ function Reading({ version, copy, accent }: { version: NonNullable<NewUnitData["
           style={[s.input, { borderColor: accent }]}
           autoCapitalize="sentences"
         />
-        <Pressable accessibilityRole="button" onPress={() => setModel((m) => !m)} hitSlop={8}>
+        <Pressable accessibilityLabel={`${copy.showModel}`} accessibilityRole="button" onPress={() => setModel((m) => !m)} hitSlop={8}>
           <Text style={s.link}>{copy.showModel}</Text>
         </Pressable>
         {model && (

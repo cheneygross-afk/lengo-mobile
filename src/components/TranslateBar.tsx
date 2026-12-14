@@ -242,7 +242,7 @@ export default function TranslateBar({ language }: { language: "es" | "ja" | "fr
 
   return (
     <View style={[s.wrap, { bottom: keyboardLift }]}>
-      {focused && <Pressable accessibilityRole="button" style={[s.backdrop, { height: windowHeight }]} onPress={close} />}
+      {focused && <Pressable accessibilityLabel="Close the translator" accessibilityRole="button" style={[s.backdrop, { height: windowHeight }]} onPress={close} />}
 
       {panelVisible && (
         <View style={s.panel}>
@@ -276,7 +276,7 @@ export default function TranslateBar({ language }: { language: "es" | "ja" | "fr
                             </Text>
                           )}
                         </View>
-                        <Pressable accessibilityRole="button"
+                        <Pressable accessibilityLabel={`${saved ? "Saved ✓" : "+ Flashcard"}`} accessibilityRole="button"
                           style={[s.saveBtn, saved && s.saveBtnSaved]}
                           disabled={saved}
                           onPress={() => saveSenseToFlashcards(sense, i)}
@@ -330,7 +330,7 @@ export default function TranslateBar({ language }: { language: "es" | "ja" | "fr
           style={s.input}
         />
         {query.trim().length > 0 && (
-          <Pressable accessibilityRole="button" style={s.swapBtn} onPress={swap} hitSlop={8}>
+          <Pressable accessibilityLabel="Swap languages" accessibilityRole="button" style={s.swapBtn} onPress={swap} hitSlop={8}>
             <Text style={s.swapBtnText}>⇄</Text>
           </Pressable>
         )}

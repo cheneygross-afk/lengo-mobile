@@ -48,7 +48,7 @@ export default function LessonNextSteps({
       <View style={s.card}>
         <Text style={s.kicker}>Review this grammar</Text>
         <TapText text={guide.title} lang="es-ES" mode="mixed" style={s.title} />
-        <Pressable style={s.button} onPress={() => onOpenGuide(guide.slug)} accessibilityRole="button">
+        <Pressable accessibilityLabel="Open the guide" style={s.button} onPress={() => onOpenGuide(guide.slug)} accessibilityRole="button">
           <Text style={s.buttonText}>Open the guide →</Text>
         </Pressable>
       </View>
@@ -59,7 +59,7 @@ export default function LessonNextSteps({
         {levelPath === "a2" && pick?.storyPath === "a1" ? "Read an easier story" : "Read a story at this level"}
       </Text>
       <TapText text={story.title} lang="es-ES" mode="target" style={s.title} />
-      <Pressable style={s.button} onPress={() => onOpenStory(story.slug)} accessibilityRole="button">
+      <Pressable accessibilityLabel="Read the story" style={s.button} onPress={() => onOpenStory(story.slug)} accessibilityRole="button">
         <Text style={s.buttonText}>Read the story →</Text>
       </Pressable>
     </View>

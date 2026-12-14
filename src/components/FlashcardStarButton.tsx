@@ -43,7 +43,7 @@ export default function FlashcardStarButton({ card }: { card: Card }) {
 
   return (
     <>
-      <Pressable onPress={() => void tap()} style={s.button} accessibilityRole="button" accessibilityState={{ selected: on }}>
+      <Pressable accessibilityLabel={`${on ? "★" : "☆"} ${on ? "In your flashcards" : "Add to flashcards"}`} onPress={() => void tap()} style={s.button} accessibilityRole="button" accessibilityState={{ selected: on }}>
         <Text style={s.text}>
           <Text style={on ? s.on : null}>{on ? "★" : "☆"}</Text> {on ? "In your flashcards" : "Add to flashcards"}
         </Text>

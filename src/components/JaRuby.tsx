@@ -212,7 +212,7 @@ export function RubyPiece({
       </View>
     );
   return (
-    <Pressable accessibilityRole="button"
+    <Pressable accessibilityLabel={token.value.trim()} accessibilityRole="button"
       style={[styles.piece, gap && { marginRight: size * 0.28 }]}
       onPress={onPress}
       onPressIn={onPressIn}
