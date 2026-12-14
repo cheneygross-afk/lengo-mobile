@@ -24,7 +24,7 @@ type Next = { levelPath: string; label: string; lesson: Lesson; title: string; u
 // speakers, so its words are in Spanish, like its lessons.
 const COPY: Record<
   RemoteCourseId,
-  { title: string; subtitle: string; start: string; cont: string; lesson: string; done: string; required: (d: number, t: number) => string; loading: string }
+  { title: string; subtitle: string; start: string; cont: string; lesson: string; done: string; required: (d: number, t: number) => string; loading: string; bonus: string }
 > = {
   ja: {
     title: "Japanese",
@@ -35,6 +35,7 @@ const COPY: Record<
     done: "You've finished every required lesson from beginner to mastery.",
     required: (d, t) => `${d} of ${t} required completed`,
     loading: "Loading…",
+    bonus: "Bonus",
   },
   zh: {
     title: "Chinese",
@@ -45,6 +46,7 @@ const COPY: Record<
     done: "You've finished every required lesson from foundations to proficient.",
     required: (d, t) => `${d} of ${t} required completed`,
     loading: "Loading…",
+    bonus: "Bonus",
   },
   en: {
     title: "Inglés",
@@ -55,6 +57,8 @@ const COPY: Record<
     done: "Has terminado todas las lecciones obligatorias, de Fundamentos a Maestría.",
     required: (d, t) => `${d} de ${t} obligatorias completadas`,
     loading: "Cargando…",
+    // The website's badge on this course's bonus card.
+    bonus: "Módulo extra",
   },
 };
 
@@ -121,8 +125,9 @@ export default function CourseLevelsScreen({ navigation, route }: Props) {
     }, [course, levels])
   );
 
-  // Starter modules (kana, pinyin) take the first colour too.
-  const colorOf = (i: number) => levelColor(Math.max(0, i - (levels[0].starter ? 1 : 0)));
+  // Starter modules (kana, pinyin) take the first colour too; a bonus
+  // module (the colloquial module) is teal, as on the website.
+  const colorOf = (i: number) => (levels[i]?.bonus ? colors.sea : levelColor(Math.max(0, i - (levels[0].starter ? 1 : 0))));
   const started = Object.values(counts).some((c) => c.done > 0);
 
   return (
@@ -147,7 +152,7 @@ export default function CourseLevelsScreen({ navigation, route }: Props) {
         {levels.map((level, i) => {
           const count = counts[level.key];
           return (
-            <Pressable accessibilityLabel={`${level.label}${level.exam ? `, ${level.exam}` : ""}, ${level.description}`} accessibilityRole="button"
+            <Pressable accessibilityLabel={`${level.label}${level.bonus ? `, ${copy.bonus}` : ""}${level.exam ? `, ${level.exam}` : ""}, ${level.description}`} accessibilityRole="button"
               key={level.key}
               style={[styles.card, { borderLeftColor: colorOf(i) }]}
               onPress={() => navigation.navigate("LessonList", { levelPath: level.levelPath })}
@@ -155,6 +160,7 @@ export default function CourseLevelsScreen({ navigation, route }: Props) {
               <View style={styles.cardTop}>
                 <Text style={styles.cardName}>{level.label}</Text>
                 {level.exam ? <Text style={styles.cardExam}>{level.exam}</Text> : null}
+                {level.bonus ? <Text style={styles.cardExam}>{copy.bonus}</Text> : null}
               </View>
               <Text style={styles.cardDescription}>{level.description}</Text>
               <ProgressBar done={count?.done ?? 0} total={count?.total ?? 0} color={colorOf(i)} />

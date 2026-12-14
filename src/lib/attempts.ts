@@ -38,9 +38,10 @@ const MIGRATED_KEY = "deepend-attempts-migrated";
 const SYNCED_KEY = "deepend-attempts-synced-at";
 const FLAG_KEY = "deepend-unified-review";
 const MAX_ATTEMPTS = 20000;
-// "cosas-coloquiales" is the removed older course's side module: its lessons
-// are gone, but questions a learner missed there are still theirs to review.
-const SPANISH_TRACKS = ["a1", "a2", "b1", "b2", "c1", "c2", "cosas-coloquiales"];
+// "cosas-coloquiales" and "colloquial" are the bonus level "Colloquial
+// Spanish & Culture": its lessons (under the older course's name for them)
+// and its unit checks.
+const SPANISH_TRACKS = ["a1", "a2", "b1", "b2", "c1", "c2", "cosas-coloquiales", "colloquial"];
 
 let flagCache: boolean | null = null;
 

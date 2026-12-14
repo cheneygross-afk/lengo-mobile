@@ -27,9 +27,16 @@ import { allSteps, lessonOfStep, loadNewCourse, loadNewUnit, unitOf, type NewCou
 /** The tracks the Spanish course keeps progress under, in course order. */
 export const SPANISH_TRACKS = ["a1", "a2", "b1", "b2", "c1", "c2"];
 
-/** The older course's side module. Nothing opens it any more; the name is
- * only used to recognise progress saved under it. */
+/** The older course's side module, Cosas Coloquiales. Its lessons are back
+ * as the course's bonus level "Colloquial Spanish & Culture" (levelPath
+ * "colloquial"), and keep their progress under this old name, so what a
+ * learner finished there stays finished (as on the website). */
 export const REMOVED_SPANISH_TRACKS = ["cosas-coloquiales"];
+
+/** Every track the Spanish course keeps progress, saved lessons and missed
+ * questions under: the six levels, then the bonus level's lessons
+ * ("cosas-coloquiales") and its unit checks ("colloquial"). */
+export const SPANISH_PROGRESS_TRACKS = [...SPANISH_TRACKS, "cosas-coloquiales", "colloquial"];
 
 export function isSpanishTrack(levelPath: string | null | undefined): boolean {
   return !!levelPath && SPANISH_TRACKS.includes(levelPath);

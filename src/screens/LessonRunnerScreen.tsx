@@ -94,8 +94,12 @@ import JustForYou from "@/components/JustForYou";
 import { findStep, isOpeningStep, lessonOfStep, loadNewCourse, loadNewUnit, stepAfter, stepPage, unitOf as newUnitOf, type NewCourse, type NewStep, type NewUnit, type NewUnitData } from "@/lib/lessons/newCourse";
 import { INTEREST_TOPICS, pickVersion, TOPIC_EMOJI, TOPIC_LABELS, TOPIC_LABELS_ES, type InterestTopic } from "@/lib/interests";
 
-// The new Spanish course's lessons check after every two cards, as on the website.
+// The new Spanish course's lessons check after every two cards, as on the
+// website. So do the lessons of every other course's bonus level, the
+// colloquial module ("fr/colloquial", "ja/colloquial" ...; the website's
+// COLLOQUIAL_FLOW in colloquial/course-level.ts).
 const NEW_COURSE_FLOW = { checkEvery: 2 };
+const isColloquialLevelPath = (levelPath: string) => levelPath.endsWith("/colloquial");
 
 type Props = NativeStackScreenProps<AppStackParamList, "LessonRunner">;
 
@@ -369,6 +373,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
   const firstUnit = !!newData && newData.step.kind === "lesson" && newData.step.unit === "a1/1";
   const passPercent = opening || firstUnit ? 0 : LESSON_PASS_PERCENT;
   const capped = useMemo(() => (lesson ? capLesson(lesson, opening ? OPENING_LESSON_MAX : undefined) : null), [lesson, opening]);
+  const flowOptions = newKey || isColloquialLevelPath(levelPath) ? NEW_COURSE_FLOW : undefined;
   const baseSteps = useMemo<Step[]>(() => {
     if (!lesson || !capped || dueMissed === null || variety === null) return [];
     const core = capped.core;
@@ -417,7 +422,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
     } else {
       // Question ids follow the full lesson's authoredQuestions() order
       // (idOf), whichever of its questions the cap keeps.
-      for (const st of lessonFlow(core, newKey ? NEW_COURSE_FLOW : undefined)) {
+      for (const st of lessonFlow(core, flowOptions)) {
         if (st.kind === "learn") {
           const all = core.sections[st.section].examples ?? [];
           out.push({
@@ -451,7 +456,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
       q++;
     });
     return out;
-  }, [lesson, rawLesson, latam, capped, trackLessons, dueMissed, variety, skipExercise]);
+  }, [lesson, rawLesson, latam, capped, trackLessons, dueMissed, variety, skipExercise, flowOptions]);
   // Keep-practicing rounds the learner chose, inserted before the choice.
   const [extraSteps, setExtraSteps] = useState<Step[]>([]);
   const practiced = useRef(new Set<Exercise>());

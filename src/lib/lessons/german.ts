@@ -11,7 +11,7 @@
 // show German lessons await loadGermanLevel(); code that only needs to know
 // whether a lesson is loaded can use germanLevelIfLoaded().
 //
-// levelPaths are the website's ("de/a1" ... "de/culture"), so completions,
+// levelPaths are the website's ("de/a1" ... "de/culture", "de/colloquial"), so completions,
 // highlights, missed questions and flashcards line up across both.
 import type { Lesson } from "./types";
 import type { UnitOutline } from "./units";
@@ -19,7 +19,7 @@ import type { ModuleUnit } from "./registry";
 import { firstIncompleteRequired } from "./levels";
 import { loadRemoteLevel } from "./remoteLevels";
 
-export type GermanLevelKey = "a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "culture";
+export type GermanLevelKey = "a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "culture" | "colloquial";
 export type GermanLevelPath = `de/${GermanLevelKey}`;
 
 export type GermanLevelInfo = {
@@ -32,6 +32,9 @@ export type GermanLevelInfo = {
   label: string;
   exam: string | null;
   description: string;
+  /** A bonus module after the levels (the website's badge "Bonus"): outside
+   * the path "Continue" follows. */
+  bonus?: boolean;
 };
 
 // Names and descriptions as the website's de-course.ts has them (that file
@@ -106,6 +109,20 @@ export const GERMAN_LEVELS: GermanLevelInfo[] = [
     exam: null,
     description:
       "Festivals and food culture, football, film and music, du and Sie etiquette, punctuality, Sunday quiet and the unwritten rules of German social life.",
+  },
+  // The course's bonus level on the website (/lessons/de/new, badge
+  // "Bonus"): the colloquial module, three units of four lessons and a
+  // check. Title and description as the website's colloquial/de.ts has them.
+  {
+    key: "colloquial",
+    levelPath: "de/colloquial",
+    code: "Colloquial",
+    name: "Colloquial German & Culture",
+    label: "Colloquial German & Culture",
+    exam: null,
+    bonus: true,
+    description:
+      "How Germans really talk and live: fillers and reactions, spoken short forms, du and Sie, chat language, Kaffee und Kuchen, the Biergarten and Feierabend, Karneval and Christmas markets, punctuality, recycling and superstitions.",
   },
 ];
 
@@ -196,12 +213,12 @@ export async function findGermanLesson(levelPath: string, slug: string): Promise
 /** Where to pick up in the German course, the way the Spanish levels do it
  * (levels.ts pickFurthestNext): in the furthest level with anything done,
  * its first unfinished required lesson; that level finished, the next
- * one's. The Culture module is separate, as on the website. Loads only the
+ * one's. The Culture module and the bonus level are separate, as on the website. Loads only the
  * levels it looks in. null once A1-C2 are done. */
 export async function nextGermanLesson(
   completedByLevel: Partial<Record<GermanLevelPath, Record<string, boolean>>>
 ): Promise<{ level: GermanLevelInfo; lesson: Lesson; unit: ModuleUnit | undefined } | null> {
-  const levels = GERMAN_LEVELS.filter((l) => l.key !== "culture");
+  const levels = GERMAN_LEVELS.filter((l) => l.key !== "culture" && !l.bonus);
   let start = 0;
   for (let i = levels.length - 1; i >= 0; i--) {
     if (Object.values(completedByLevel[levels[i].levelPath] ?? {}).some(Boolean)) {

@@ -19,7 +19,7 @@ import type { ModuleUnit } from "./registry";
 import { firstIncompleteRequired } from "./levels";
 import { loadRemoteLevel } from "./remoteLevels";
 
-export type ItalianLevelKey = "a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "culture";
+export type ItalianLevelKey = "a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "culture" | "colloquial";
 export type ItalianLevelPath = `it/${ItalianLevelKey}`;
 
 export type ItalianLevelInfo = {
@@ -109,6 +109,19 @@ export const ITALIAN_LEVELS: ItalianLevelInfo[] = [
     available: true,
     description:
       "The regions and their rivalries, the rhythm of the Italian day, food by region, festivals and saints' days, gestures, art, music, cinema, calcio and the practical side of living in Italy. Opens from Intermediate.",
+  },
+  // The colloquial module, the course's other bonus card on the website
+  // (/lessons/it/new, badge "Bonus"): three units of four lessons and a check.
+  // Title and description as the website's colloquial/it.ts has them.
+  {
+    key: "colloquial",
+    levelPath: "it/colloquial",
+    label: "Colloquial Italian & Culture",
+    exam: null,
+    kind: "bonus",
+    available: true,
+    description:
+      "How Italians really talk and live: the small words and mild slang of everyday speech, bars, pizza and plans, and the celebrations, manners and superstitions behind them.",
   },
 ];
 

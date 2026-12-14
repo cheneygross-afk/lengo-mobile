@@ -115,9 +115,12 @@ async function accessFromWebsite(): Promise<SiteAnswer> {
 }
 
 // Course order, for comparing a level against the pilot cap (the website's
-// LEVEL_RANK in src/lib/entitlements.ts).
+// LEVEL_RANK in src/lib/entitlements.ts). The Spanish bonus level's
+// lessons keep their progress under "cosas-coloquiales" and its unit
+// checks under "colloquial": both count as that module does on the website
+// (es-redesign/levels.ts accessLevel).
 const LEVEL_RANK: Record<string, number> = {
-  a1: 1, a2: 2, b1: 3, b2: 4, c1: 5, c2: 6, "cosas-coloquiales": 5,
+  a1: 1, a2: 2, b1: 3, b2: 4, c1: 5, c2: 6, "cosas-coloquiales": 5, colloquial: 5,
   "en-a1": 1, "en-a2": 2, "en-b1": 3, "en-b2": 4, "en-c1": 5, "en-c2": 6,
 };
 
