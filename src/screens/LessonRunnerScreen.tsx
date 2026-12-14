@@ -17,16 +17,15 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AppStackParamList } from "@/navigation/types";
-import { findLessonBySlug, isSpanishLessonLevel, moduleKeyForLesson, LESSON_SOURCES } from "@/lib/lessons/registry";
+import { findLessonBySlug, isSpanishLessonLevel, levelPathForLesson, moduleKeyForLesson, LESSON_SOURCES } from "@/lib/lessons/registry";
+import { isSpanishTrack, spanishStep } from "@/lib/lessons/newCourseLessons";
 import LessonNextSteps from "@/components/LessonNextSteps";
 import TryItYourself from "@/components/TryItYourself";
 import TroubleSpots from "@/components/TroubleSpots";
 import type { BuildStep, Exercise, Lesson, LessonSection, LessonTable } from "@/lib/lessons/types";
 import type { SpeechLang } from "@/lib/speech";
 import { displayTitle } from "@/lib/lessons/levels";
-import { unitOf } from "@/lib/lessons/units";
 import { LEVEL_EXIT_SLUGS } from "@/lib/lessons/level-exits";
-import { isOldSpanishLevel, loadOldSpanishLevel, oldSpanishReady } from "@/lib/lessons/old-spanish/load";
 import { authoredQuestions, buildReviewQuestions } from "@/lib/lessons/drill";
 import { helpOf, lessonFlow, lessonTables, RETEACH_AFTER, RETEACH_FOLLOW, stageOf, type BodyPiece, type Stage } from "@/lib/lessons/lessonFlow";
 import { FIRST_UNIT_MAX, OPENING_LESSON_MAX, capLesson, coreQuestions, practiceRound } from "@/lib/lessons/practiceCap";
@@ -91,7 +90,7 @@ import { setListenFirst, useListenFirst } from "@/lib/listenFirstPref";
 import { isLazyLevelPath, lazyLevelIfLoaded, loadLazyLevel, type LazyLevelData } from "@/lib/lessons/lazyLevels";
 import LevelDownload from "@/components/LevelDownload";
 import JustForYou from "@/components/JustForYou";
-import { allSteps, findStep, isOpeningStep, lessonOfStep, loadNewCourse, loadNewUnit, stepAfter, unitOf as newUnitOf, type NewCourse, type NewStep, type NewUnit, type NewUnitData } from "@/lib/lessons/newCourse";
+import { findStep, isOpeningStep, lessonOfStep, loadNewCourse, loadNewUnit, stepAfter, unitOf as newUnitOf, type NewCourse, type NewStep, type NewUnit, type NewUnitData } from "@/lib/lessons/newCourse";
 import { INTEREST_TOPICS, pickVersion, TOPIC_EMOJI, TOPIC_LABELS, TOPIC_LABELS_ES, type InterestTopic } from "@/lib/interests";
 
 // The new Spanish course's lessons check after every two cards, as on the website.
@@ -227,73 +226,47 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
       cancelled = true;
     };
   }, [lazyPath, lazyData?.levelPath, lazyRetry]);
-  // A lesson of the older Spanish course: the app carries its outline, and
-  // its sections and questions come from the website the first time
-  // (lessons/old-spanish/load.ts) -- until then, the same spinner.
-  const oldLevel = useMemo(() => {
-    if (lazyPath || newKey) return null;
-    const found = findLessonBySlug(slug);
-    const key = found ? moduleKeyForLesson(found) : null;
-    return isOldSpanishLevel(key) ? key : null;
-  }, [slug, lazyPath, newKey]);
-  // The older Spanish course's own lessons (A1 to C2) are retired. Anything
-  // that still opens one by its slug alone (a trouble spot, a note, a
-  // glossary or grammar link, a lesson saved for review) opens the same
-  // lesson in the course instead, or the course's home if it has no match.
-  // Cosas Coloquiales is not part of the course and still opens as before.
-  const retired = !!oldLevel && oldLevel !== "cosas-coloquiales";
-  const [retiredFailed, setRetiredFailed] = useState(false);
-  const [retiredRetry, setRetiredRetry] = useState(0);
+  // A lesson the app carries inside it (the earlier Japanese and Chinese
+  // betas): their slugs are unique, so the slug alone finds the lesson
+  // regardless of where the learner came from -- LessonList, Review, or a
+  // level picker.
+  const carried = useMemo(() => (lazyPath || newKey ? undefined : findLessonBySlug(slug)), [slug, lazyPath, newKey]);
+  // Anything else opened by its slug alone is a Spanish lesson (a trouble
+  // spot, a note, a glossary or grammar link, a lesson saved for review, a
+  // link kept from before): it opens as its step of the Spanish course.
+  // When the course has no lesson with that slug -- a lesson of the older
+  // Spanish course or of Cosas Coloquiales, both removed on 2026-12-13 --
+  // the course's home opens instead, at that level when the link named one.
+  const bySlug = !lazyPath && !newKey && !carried && courseOfLevelPath(route.params.levelPath ?? "a1") === "es";
+  const [bySlugFailed, setBySlugFailed] = useState(false);
+  const [bySlugRetry, setBySlugRetry] = useState(0);
   useEffect(() => {
-    if (!retired) return;
+    if (!bySlug) return;
     let cancelled = false;
-    setRetiredFailed(false);
+    setBySlugFailed(false);
+    const hint = route.params.levelPath;
     void loadNewCourse()
       .catch(() => null)
       .then((course) => {
         if (cancelled) return;
-        if (!course) return setRetiredFailed(true);
-        const step = allSteps(course).find((st) => st.kind === "lesson" && st.slug === slug);
+        if (!course) return setBySlugFailed(true);
+        const step = spanishStep(course, slug, hint);
         if (step) navigation.replace("LessonRunner", { slug: step.slug, levelPath: step.track, newStep: step.key });
-        else navigation.replace("NewCourse", { level: oldLevel ?? undefined });
+        else navigation.replace("NewCourse", isSpanishTrack(hint) ? { level: hint } : undefined);
       });
     return () => {
       cancelled = true;
     };
-  }, [retired, slug, oldLevel, retiredRetry, navigation]);
-  const [oldReady, setOldReady] = useState(() => !oldLevel || (!retired && oldSpanishReady(oldLevel)));
-  const [oldFailed, setOldFailed] = useState(false);
-  const [oldRetry, setOldRetry] = useState(0);
-  useEffect(() => {
-    if (!oldLevel) return setOldReady(true);
-    // A retired lesson is never shown: it stays on the spinner until the course's own opens.
-    if (retired) return setOldReady(false);
-    if (oldSpanishReady(oldLevel)) return setOldReady(true);
-    let cancelled = false;
-    setOldReady(false);
-    setOldFailed(false);
-    void loadOldSpanishLevel(oldLevel).then((ok) => {
-      if (cancelled) return;
-      if (ok) setOldReady(true);
-      else setOldFailed(true);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [oldLevel, oldRetry, retired]);
-  // Every other track's slugs are unique across the Spanish, Japanese and
-  // Chinese courses, so the slug alone finds the lesson regardless of which
-  // one the learner came from -- LessonList, Review, or a level picker.
+  }, [bySlug, slug, route.params.levelPath, bySlugRetry, navigation]);
   // The track is the lesson's level: its levelPath and lessons.
   const track = useMemo<{ levelPath: string; lessons: Lesson[] } | null>(() => {
     if (newKey) return newData ? { levelPath: route.params.levelPath ?? newData.unit.level, lessons: Object.values(newData.data.parts) } : null;
     if (lazyPath) return lazyData && lazyData.levelPath === lazyPath ? lazyData : null;
-    if (oldLevel && !oldReady) return null;
-    const found = findLessonBySlug(slug);
-    if (!found) return null;
-    const source = LESSON_SOURCES[moduleKeyForLesson(found)];
+    const key = carried ? moduleKeyForLesson(carried) : undefined;
+    if (!key) return null;
+    const source = LESSON_SOURCES[key];
     return { levelPath: source.levelPath, lessons: source.lessons };
-  }, [slug, lazyPath, lazyData, newKey, newData, route.params.levelPath, oldLevel, oldReady]);
+  }, [carried, lazyPath, lazyData, newKey, newData, route.params.levelPath]);
   const rawLesson = useMemo(
     () =>
       newKey
@@ -302,10 +275,8 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
           : undefined
         : lazyPath
           ? track?.lessons.find((l) => l.slug === slug)
-          : oldLevel && !oldReady
-            ? undefined
-            : findLessonBySlug(slug),
-    [slug, lazyPath, track, newKey, newData, shownTopic, oldLevel, oldReady]
+          : carried,
+    [slug, lazyPath, track, newKey, newData, shownTopic, carried]
   );
   const remote = !!lazyPath || !!newKey;
   const levelPath = track?.levelPath ?? "a1";
@@ -331,7 +302,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
         : rawLesson
         ? lazyData && lazyPath
           ? lazyData.units.find((u) => [...u.required, ...u.optional].some((l) => l.slug === rawLesson.slug))?.label
-          : unitOf(levelPath, rawLesson.slug)?.label
+          : undefined
         : undefined,
     [rawLesson, levelPath, lazyData, lazyPath, newData]
   );
@@ -879,15 +850,15 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
   // The lesson draws its own top bar (✕, progress, notes), so the stack's
   // back-arrow bar is hidden once it shows; it stays for the loading,
   // download and locked screens, which have no other way back.
-  const ownTopBar = !!lesson && !!allowed && steps.length > 0 && !(lazyPath && !track) && !(newKey && !newData) && !(oldLevel && !oldReady);
+  const ownTopBar = !!lesson && !!allowed && steps.length > 0 && !(lazyPath && !track) && !(newKey && !newData) && !bySlug;
   useEffect(() => {
     navigation.setOptions({ headerShown: !ownTopBar });
   }, [navigation, ownTopBar]);
 
   if (lazyPath && !track) return <LevelDownload failed={lazyFailed} onRetry={() => setLazyRetry((n) => n + 1)} />;
   if (newKey && !newData) return <LevelDownload failed={newFailed} onRetry={() => setNewRetry((n) => n + 1)} />;
-  if (retired) return <LevelDownload failed={retiredFailed} onRetry={() => setRetiredRetry((n) => n + 1)} />;
-  if (oldLevel && !oldReady) return <LevelDownload failed={oldFailed} onRetry={() => setOldRetry((n) => n + 1)} />;
+  // A Spanish lesson opened by its slug stays on the spinner until its step of the course opens.
+  if (bySlug) return <LevelDownload failed={bySlugFailed} onRetry={() => setBySlugRetry((n) => n + 1)} />;
   if (!lesson) {
     return (
       <View style={s.center}>
@@ -1293,7 +1264,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
                   else missedRef.current.add(currentStep.exercise);
                   setInARow((n) => (correct ? n + 1 : 0));
                   const from = lesson;
-                  if (from) void recordLessonAttempt(remote ? levelPath : LESSON_SOURCES[moduleKeyForLesson(from)].levelPath, from, currentStep.exercise, correct);
+                  if (from) void recordLessonAttempt(remote ? levelPath : levelPathForLesson(from) ?? levelPath, from, currentStep.exercise, correct);
                   setFeedback({ correct, explanation, title });
                   return;
                 }
@@ -1319,7 +1290,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
                 const from = currentStep.source.slug === lesson?.slug ? lesson : lessonInTrack(currentStep.source.slug);
                 if (from)
                   void recordLessonAttempt(
-                    remote ? levelPath : LESSON_SOURCES[moduleKeyForLesson(from)].levelPath,
+                    remote ? levelPath : levelPathForLesson(from) ?? levelPath,
                     from,
                     currentStep.exercise,
                     correct

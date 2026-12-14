@@ -218,16 +218,6 @@ export default function NewCourseScreen({ navigation, route }: Props) {
           />
         ))}
       </View>
-
-      {/* The slang and culture module sits beside the course, as on the website. */}
-      <Pressable
-        accessibilityRole="button"
-        style={({ pressed }) => [s.extra, pressed && s.pressed]}
-        onPress={() => navigation.navigate("LessonList", { moduleKey: "cosas-coloquiales" })}
-      >
-        <Text style={s.extraTitle}>Cosas Coloquiales →</Text>
-        <Text style={s.extraMeta}>Slang, sayings and culture, outside the main course</Text>
-      </Pressable>
     </ScrollView>
   );
 }
@@ -387,9 +377,6 @@ const s = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, backgroundColor: colors.background },
   offline: { fontSize: 15, color: colors.inkSoft, textAlign: "center", lineHeight: 21 },
   retry: { marginTop: 16, paddingVertical: 12, paddingHorizontal: 24, borderRadius: 999, backgroundColor: colors.foreground, minHeight: 44, justifyContent: "center" },
-  extra: { marginTop: 28, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
-  extraTitle: { fontSize: 16, fontWeight: "700", color: colors.ink },
-  extraMeta: { fontSize: 13, color: colors.inkSoft, marginTop: 4 },
   retryText: { color: "#fff", fontSize: 15, fontWeight: "700" },
   pressed: { opacity: 0.85 },
   next: { backgroundColor: colors.foreground, borderRadius: 22, padding: 20, marginBottom: 18, ...cardShadow },

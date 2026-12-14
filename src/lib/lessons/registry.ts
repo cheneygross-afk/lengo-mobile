@@ -1,17 +1,14 @@
-// Central lookup across every lesson track the app ships -- the full
-// Spanish A1-C2 course (plus the standalone Cosas Coloquiales culture
-// module) and the invite-only Japanese beta's four modules. Introduced
-// so screens that used to hardcode A1_LESSONS (LessonRunner, Review)
-// work for any track without knowing which one a given slug belongs to,
-// now that the app has more than one.
+// Central lookup across the lesson tracks the app carries inside it: the
+// earlier Japanese beta's modules and the Chinese beta's. So screens
+// (LessonRunner, Review) work for any of them without knowing which one a
+// given slug belongs to.
+//
+// The Spanish course is not here: it is downloaded (lessons/newCourse.ts,
+// looked up through lessons/newCourseLessons.ts), as are French, German,
+// Portuguese, Korean, Italian and the rebuilt Japanese, Chinese and English
+// courses (lessons/lazyLevels.ts). The older Spanish course that used to be
+// listed here (A1-C2 and Cosas Coloquiales) was removed on 2026-12-13.
 import type { Lesson } from "./types";
-import { A1_LESSONS } from "./a1";
-import { A2_LESSONS } from "./a2";
-import { B1_LESSONS } from "./b1";
-import { B2_LESSONS } from "./b2";
-import { C1_LESSONS } from "./c1";
-import { C2_LESSONS } from "./c2";
-import { COSAS_COLOQUIALES_LESSONS } from "./c1c2-cosas-coloquiales";
 import { JA_ALPHABETS_LESSONS } from "./ja-alphabets";
 import { JA_A1_LESSONS } from "./ja-a1";
 import { JA_A2_LESSONS } from "./ja-a2";
@@ -21,16 +18,8 @@ import { JA_C1_LESSONS } from "./ja-c1";
 import { JA_C2_LESSONS } from "./ja-c2";
 import { ZH_MODULES } from "./zh";
 import type { CanDoStatement } from "../curriculum/assess";
-import { spanishLevel } from "./levels";
 
 export type LessonModuleKey =
-  | "a1"
-  | "a2"
-  | "b1"
-  | "b2"
-  | "c1"
-  | "c2"
-  | "cosas-coloquiales"
   | "ja-alphabets"
   | "ja-a1"
   | "ja-a2"
@@ -55,9 +44,8 @@ export type LessonSource = {
   levelPath: string;
   title: string;
   lessons: Lesson[];
-  // Units for a track that isn't covered by units.ts (the Chinese beta's
-  // assembled units, see lessons/zh/index.ts). Spanish levels get theirs
-  // from units.ts instead.
+  // The track's units, if it has them (the Chinese beta's assembled units,
+  // see lessons/zh/index.ts).
   units?: ModuleUnit[];
   // Can-do statements linked to concepts (curriculum-engine courses).
   canDo?: CanDoStatement[];
@@ -96,26 +84,7 @@ function zhSource(moduleKey: "zh-pinyin" | "zh-a1" | "zh-a2" | "zh-b1" | "zh-b2"
   };
 }
 
-// Every lesson file here is synced from the website repo by
-// scripts/sync-content.mjs, so each level's export (A1_LESSONS, etc.) is
-// already the finished course: reinforcement and drill lessons woven in,
-// the Reading Practice stories dropped and the course order applied,
-// exactly as the website builds it. Level names (with their CEFR codes)
-// come from the synced levels.ts too.
-
 export const LESSON_SOURCES: Record<LessonModuleKey, LessonSource> = {
-  "a1": { moduleKey: "a1", levelPath: "a1", title: spanishLevel("a1").label, lessons: A1_LESSONS },
-  "a2": { moduleKey: "a2", levelPath: "a2", title: spanishLevel("a2").label, lessons: A2_LESSONS },
-  "b1": { moduleKey: "b1", levelPath: "b1", title: spanishLevel("b1").label, lessons: B1_LESSONS },
-  "b2": { moduleKey: "b2", levelPath: "b2", title: spanishLevel("b2").label, lessons: B2_LESSONS },
-  "c1": { moduleKey: "c1", levelPath: "c1", title: spanishLevel("c1").label, lessons: C1_LESSONS },
-  "c2": { moduleKey: "c2", levelPath: "c2", title: spanishLevel("c2").label, lessons: C2_LESSONS },
-  "cosas-coloquiales": {
-    moduleKey: "cosas-coloquiales",
-    levelPath: "cosas-coloquiales",
-    title: "Cosas Coloquiales",
-    lessons: COSAS_COLOQUIALES_LESSONS,
-  },
   "ja-alphabets": {
     moduleKey: "ja-alphabets",
     levelPath: "ja-alphabets",
@@ -139,13 +108,6 @@ export const LESSON_SOURCES: Record<LessonModuleKey, LessonSource> = {
 };
 
 export const ALL_LEVEL_PATHS: LessonModuleKey[] = [
-  "a1",
-  "a2",
-  "b1",
-  "b2",
-  "c1",
-  "c2",
-  "cosas-coloquiales",
   "ja-alphabets",
   "ja-a1",
   "ja-a2",
@@ -162,23 +124,18 @@ export const ALL_LEVEL_PATHS: LessonModuleKey[] = [
   "zh-c2",
 ];
 
+/** True for a key of LESSON_SOURCES (a saved link may still carry one of
+ * the removed Spanish keys, "a1" ... "cosas-coloquiales"). */
+export function isLessonModuleKey(key: string | null | undefined): key is LessonModuleKey {
+  return !!key && Object.prototype.hasOwnProperty.call(LESSON_SOURCES, key);
+}
+
 /** Which module a lesson belongs to, from its own `level` field -- lets a
  * caller that only has a Lesson object (not the moduleKey it came from,
- * e.g. after a review-list lookup) still find its levelPath. */
-export function moduleKeyForLesson(lesson: Lesson): LessonModuleKey {
+ * e.g. after a review-list lookup) still find its levelPath. Undefined for
+ * a lesson that isn't one of the tracks here (a Spanish lesson). */
+export function moduleKeyForLesson(lesson: Lesson): LessonModuleKey | undefined {
   switch (lesson.level) {
-    case "A2":
-      return "a2";
-    case "B1":
-      return "b1";
-    case "B2":
-      return "b2";
-    case "C1":
-      return "c1";
-    case "C2":
-      return "c2";
-    case "C1/C2":
-      return "cosas-coloquiales";
     case "JA-Alphabets":
       return "ja-alphabets";
     case "JA-A1":
@@ -208,13 +165,20 @@ export function moduleKeyForLesson(lesson: Lesson): LessonModuleKey {
     case "ZH-C2":
       return "zh-c2";
     default:
-      return "a1";
+      return undefined;
   }
 }
 
-/** Searches every track for a lesson by slug -- slugs are unique across
- * the whole app, so the caller never needs to know which track a slug
- * came from (LessonRunner, Review). */
+/** The levelPath a lesson of these tracks keeps its progress under. */
+export function levelPathForLesson(lesson: Lesson): string | undefined {
+  const key = moduleKeyForLesson(lesson);
+  return key ? LESSON_SOURCES[key].levelPath : undefined;
+}
+
+/** Searches every track here for a lesson by slug -- slugs are unique
+ * across them, so the caller never needs to know which track a slug came
+ * from (LessonRunner, Review). A Spanish lesson is not found here: see
+ * lessons/newCourseLessons.ts. */
 export function findLessonBySlug(slug: string): Lesson | undefined {
   for (const key of ALL_LEVEL_PATHS) {
     const found = LESSON_SOURCES[key].lessons.find((l) => l.slug === slug);

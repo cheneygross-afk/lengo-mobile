@@ -10,6 +10,8 @@ import { conceptCourse, masteryFromAttempts, troubleConcepts } from "@/lib/curri
 import { courseOfLevelPath } from "@/lib/courses";
 import { getMissedQuestions } from "@/lib/lessons/missedQuestions";
 import { SPANISH_REVIEW_TRACKS } from "@/lib/todaysReview";
+import { keptCourse } from "@/lib/lessons/newCourse";
+import { spanishStepKeys } from "@/lib/lessons/newCourseLessons";
 
 export type TroubleSpot = { levelPath: string; slug: string; title: string; number?: number; track: string };
 
@@ -20,7 +22,6 @@ const TRACK_LABEL: Record<string, string> = {
   b2: "Advanced",
   c1: "Mastery",
   c2: "Professional & Academic",
-  "cosas-coloquiales": "Cosas Coloquiales",
 };
 
 function prettySlug(slug: string): string {
@@ -30,7 +31,14 @@ function prettySlug(slug: string): string {
 
 /** The Spanish lessons the learner keeps missing questions from, shakiest first. */
 export async function spanishTroubleSpots(exclude?: string): Promise<TroubleSpot[]> {
-  const [attempts, pools] = await Promise.all([loadAttempts(), Promise.all(SPANISH_REVIEW_TRACKS.map((lp) => getMissedQuestions(lp)))]);
+  const [attempts, pools, course] = await Promise.all([
+    loadAttempts(),
+    Promise.all(SPANISH_REVIEW_TRACKS.map((lp) => getMissedQuestions(lp))),
+    keptCourse().catch(() => null),
+  ]);
+  // Only lessons the course has: a learner's history can still name lessons
+  // of the older Spanish course (removed 2026-12-13), which can't be opened.
+  const inCourse = course ? spanishStepKeys(course) : null;
   const titles = new Map<string, { title: string; number: number }>();
   SPANISH_REVIEW_TRACKS.forEach((lp, i) => {
     for (const q of pools[i]) titles.set(`${lp}/${q.lessonSlug}`, { title: q.lessonTitle, number: q.lessonNumber });
@@ -40,6 +48,7 @@ export async function spanishTroubleSpots(exclude?: string): Promise<TroubleSpot
     if (conceptCourse(c, courseOfLevelPath) !== "es") continue;
     const m = /^lesson:([^/]+)\/(.+)$/.exec(c);
     if (!m || m[2] === exclude) continue;
+    if (inCourse && !inCourse.has(`${m[1]}/${m[2]}`)) continue;
     const known = titles.get(`${m[1]}/${m[2]}`);
     out.push({ levelPath: m[1], slug: m[2], title: known?.title ?? prettySlug(m[2]), number: known?.number, track: TRACK_LABEL[m[1]] ?? m[1] });
   }

@@ -12,8 +12,7 @@ import {
   removeMissedQuestions,
 } from "@/lib/lessons/missedQuestions";
 import { authoredQuestions } from "@/lib/lessons/drill";
-import { LESSON_SOURCES, type LessonModuleKey } from "@/lib/lessons/registry";
-import { isOldSpanishLevel, loadOldSpanishLevels, oldSpanishReady } from "@/lib/lessons/old-spanish/load";
+import { loadSpanishLessons } from "@/lib/lessons/newCourseLessons";
 import type { Exercise } from "@/lib/lessons/types";
 import ExerciseBlock from "@/components/ExerciseBlock";
 import AudioGate from "@/components/AudioGate";
@@ -147,21 +146,22 @@ async function buildQueue(): Promise<{ items: Item[]; mixLeft: Record<string, { 
   let schedule = await loadSchedule();
   const before = schedule;
   const mix = pickDailyMix(schedule, now);
-  // The older Spanish course's questions come from the website the first
-  // time (lessons/old-spanish/load.ts); a level that can't load yet (offline)
-  // is left for another day, never dropped from the schedule.
-  await loadOldSpanishLevels(mix.map((e) => e.levelPath));
-  for (const entry of mix) {
-    if (isOldSpanishLevel(entry.levelPath) && !oldSpanishReady(entry.levelPath)) continue;
+  // The lessons' questions come from the Spanish course's units, on the
+  // phone or downloaded the first time (lessons/newCourseLessons.ts). A
+  // lesson whose unit can't be read yet (offline) is left for another day,
+  // never dropped from the schedule; one the course no longer has (a lesson
+  // of the older course, removed 2026-12-13) is dropped.
+  const looked = await loadSpanishLessons(mix);
+  for (const [m, entry] of mix.entries()) {
+    const hit = looked[m];
+    if (hit === "unavailable") continue;
     const key = spacedKey(entry.levelPath, entry.slug);
-    const source = LESSON_SOURCES[entry.levelPath as LessonModuleKey];
-    const lesson = source?.lessons.find((l) => l.slug === entry.slug);
-    if (!lesson) {
-      // Content gone: drop it from the schedule.
+    if (hit === "gone") {
       const { [key]: _gone, ...rest } = schedule;
       schedule = rest;
       continue;
     }
+    const lesson = hit.lesson;
     const questions = authoredQuestions(lesson);
     const t = SPANISH_REVIEW_TRACKS.indexOf(entry.levelPath);
     const inPool = new Set((t >= 0 ? pools[t] : []).map((q) => q.id));

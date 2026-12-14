@@ -14,7 +14,6 @@ import { loadAppSurvey } from "@/lib/appSurvey";
 import { Icon } from "@/ui/Icon";
 import { card, cardShadow, colors, fonts, wordmarkText } from "@/ui/theme";
 import { readJSON, writeJSON } from "@/lib/storage/asyncStore";
-import { LESSON_SOURCES } from "@/lib/lessons/registry";
 import { getCompletedMap, syncCompletedMapFromCloud } from "@/lib/lessons/completion";
 import { loadFlashcards } from "@/lib/flashcards/store";
 import { getDueCardsForToday, loadPrefsLocal, syncPrefs } from "@/lib/learnerPrefs";
@@ -28,10 +27,8 @@ import {
   getTodaysReviewCounts,
   seedScheduleFromCompletions } from "@/lib/todaysReview";
 import { todaysReviewTotal } from "@/lib/dailyReview";
-import { SPANISH_LEVEL_ORDER, nextLessonToContinue, type ContinueLesson, type LearnerPrefs } from "@/lib/learnerPlan";
+import { SPANISH_LEVEL_ORDER, type LearnerPrefs } from "@/lib/learnerPlan";
 import { formatMinutes } from "@/lib/duration";
-import { getSpanishVariety } from "@/lib/spanishVariety";
-import { VOSOTROS_ONLY_LESSONS } from "@/lib/vosotrosOnlyLessons";
 import { courseOfLevelPath } from "@/lib/courses";
 import { ITALIAN_TOOLS, italianToolsSummary } from "@/lib/italianTools";
 
@@ -65,17 +62,12 @@ const LANGUAGE_NAMES: Record<Language, string> = {
 const APP_LANGUAGES: Language[] = APP_COURSES.filter((c): c is Language => c in LANGUAGE_NAMES);
 const DEFAULT_LANGUAGE: Language = APP_LANGUAGES[0];
 
-const SPANISH_LESSONS_BY_LEVEL = Object.fromEntries(
-  SPANISH_LEVEL_ORDER.map((lp) => [lp, LESSON_SOURCES[lp].lessons])
-);
-
 // What the top of Home shows: the next lesson on the learner's path,
 // what's due in today's review (Spanish: missed questions, the daily mix
 // and flashcards; Japanese: flashcards), the streak (synced with the
 // account), and today's minutes toward the goal.
 type Summary = {
   prefs: LearnerPrefs;
-  next: ContinueLesson | null;
   hasSpanishProgress: boolean;
   dueByLang: Record<Language, number>;
   streak: number;
@@ -90,7 +82,6 @@ async function loadSummary(fromCloud: boolean): Promise<Summary> {
   const maps = await Promise.all(
     SPANISH_LEVEL_ORDER.map((lp) => (fromCloud ? syncCompletedMapFromCloud(lp) : getCompletedMap(lp)))
   );
-  const completed = Object.fromEntries(SPANISH_LEVEL_ORDER.map((lp, i) => [lp, maps[i]]));
   const cards = Object.values(await loadFlashcards());
   const ja = cards.filter((c) => courseOfLevelPath(c.levelPath) === "ja");
   const zh = cards.filter((c) => courseOfLevelPath(c.levelPath) === "zh");
@@ -101,16 +92,6 @@ async function loadSummary(fromCloud: boolean): Promise<Summary> {
   if (fromCloud) await seedScheduleFromCompletions();
   return {
     prefs,
-    // A Latin America learner never gets the lessons about vosotros.
-    next: nextLessonToContinue(
-      getSpanishVariety() === "latam"
-        ? Object.fromEntries(
-            Object.entries(SPANISH_LESSONS_BY_LEVEL).map(([lp, ls]) => [lp, ls?.filter((l) => !VOSOTROS_ONLY_LESSONS.has(l.slug))]),
-          )
-        : SPANISH_LESSONS_BY_LEVEL,
-      completed,
-      prefs.startLevel
-    ),
     hasSpanishProgress: maps.some((m) => Object.values(m).some(Boolean)),
     dueByLang: {
       es: todaysReviewTotal(await getTodaysReviewCounts()),

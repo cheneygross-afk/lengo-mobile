@@ -1,4 +1,11 @@
-// Synced from cheneygross-afk/lengo:src/lib/lessons/unit-reviews.ts by scripts/sync-content.mjs -- edit it there, not here.
+// The unit-review machinery (which sentences are usable, the wording of the
+// listening and speaking practice, buildUnitReview). This is the app's own
+// copy now, no longer synced: the website's unit-reviews.ts also carries the
+// older Spanish course's reviews (its unit list, hand-written reviews and
+// writing tasks), and that course is gone from the app (2026-12-13).
+// Everything below is the website's code with only those parts taken out; if
+// the website changes its copy, port the change here by hand
+// (scripts/sync-content.mjs leaves this file alone).
 import type {
   DictationExercise,
   Exercise,
@@ -10,26 +17,7 @@ import type {
   TranslateExercise,
   WriteExercise,
 } from "./types";
-import { UNIT_DEFS } from "./unit-defs";
 import { pickUnitTestQuestions } from "./unitTest";
-import { A1_UNIT_WRITING } from "./unit-writing-a1";
-import { soundsUnitReview } from "./unit-review-sounds";
-import { verbsUnitReview } from "./unit-review-verbs";
-import { irregularsUnitReview } from "./unit-review-irregulars";
-import { serEstarUnitReview } from "./unit-review-ser-estar";
-import { possessivesTimeUnitReview } from "./unit-review-possessives-time";
-import { datesQuestionsUnitReview } from "./unit-review-dates-questions";
-import { gustarVerbsUnitReview } from "./unit-review-gustar-verbs";
-import { houseDemonstrativesUnitReview } from "./unit-review-house-demonstratives";
-import { beginnerFinalUnitReview } from "./unit-review-beginner-final";
-import { preteriteRegularUnitReview } from "./unit-review-preterite-regular";
-import { preteriteIrregularUnitReview } from "./unit-review-preterite-irregular";
-import { imperfectUnitReview } from "./unit-review-imperfect";
-import { A2_UNIT_WRITING } from "./unit-writing-a2";
-import { B1_UNIT_WRITING } from "./unit-writing-b1";
-import { B2_UNIT_WRITING } from "./unit-writing-b2";
-import { C1_UNIT_WRITING } from "./unit-writing-c1";
-import { C2_UNIT_WRITING } from "./unit-writing-c2";
 
 // Unit reviews: every A1-C2 unit (unit-defs.ts) ends with a required
 // review lesson, added by buildLevel() in sequencing.ts:
@@ -55,15 +43,6 @@ import { C2_UNIT_WRITING } from "./unit-writing-c2";
 // en-unit-reviews.ts); the Spanish course's profile is spanishProfile().
 
 type Level = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
-
-const WRITING: Record<Level, Record<string, WriteExercise>> = {
-  A1: A1_UNIT_WRITING,
-  A2: A2_UNIT_WRITING,
-  B1: B1_UNIT_WRITING,
-  B2: B2_UNIT_WRITING,
-  C1: C1_UNIT_WRITING,
-  C2: C2_UNIT_WRITING,
-};
 
 /** Questions in the A1-B2 unit quiz. */
 export const UNIT_QUIZ_QUESTIONS = 6;
@@ -409,8 +388,6 @@ export const ES_COPY: Copy = {
 
 // ---- Building one review -----------------------------------------------------
 
-type UnitInput = { level: Level; number: number; start: string; title: string; lessons: Lesson[] };
-
 /** How one course builds its unit reviews (see spanishProfile and
  * en-unit-reviews.ts). */
 export type ReviewProfile = {
@@ -630,76 +607,6 @@ export function buildUnitReview(
   };
 }
 
-/** Summaries that say what a C1 unit's review practises (instead of the generic one), keyed by the unit's first lesson. */
-const ES_UNIT_SUMMARIES: Record<string, string> = {
-  "ser-estar-haber-limits-part-1-1": "Repasa con audio, voz y escritura los casos límite de ser, estar y haber: eventos, resultados, adjetivos que cambian de sentido y verbos de cambio.",
-  "prepositional-verbs-part-1-1": "Repasa con audio, voz y escritura el régimen verbal: verbos con a, de, en y con, y el uso correcto de «de que» y «que» (queísmo y dequeísmo).",
-  "advanced-discourse-markers-1": "Repasa con audio, voz y escritura los conectores avanzados: matizar (ahora bien, dicho esto), destacar (cabe señalar), concluir (en definitiva) y advertir (so pena de, a riesgo de).",
-  "emphatic-structures-1": "Repasa con audio, voz y escritura las estructuras enfáticas: oraciones escindidas y pseudoescindidas, anteposición, «sí que» y «lo + adjetivo + que».",
-  "future-conditional-conjecture-1": "Repasa con audio, voz y escritura la conjetura con futuro y condicional, deber de + infinitivo, a lo mejor y quizás, y el futuro concesivo.",
-  "formal-informal-register-1": "Repasa con audio, voz y escritura la elección entre tú, usted y vos, el paso de uno a otro y las fórmulas de cortesía.",
-  "voseo-part-1-1": "Repasa con audio, voz y escritura el voseo: presente, imperativo, pronombres y su uso en el Río de la Plata y Centroamérica.",
-  "regional-lexical-variation-1": "Repasa con audio, voz y escritura el vocabulario cotidiano que cambia según el país (carro, coche, auto; palomitas, pochoclo) y los falsos amigos dialectales como «coger».",
-  "neutral-vs-colloquial-1": "Repasa con audio, voz y escritura el español neutro frente al coloquial, y el leísmo, el laísmo y el loísmo.",
-};
-
-// Spanish summaries (what the review practises) for units whose English title
-// alone says little; keyed by the unit's first lesson.
-const SPANISH_REVIEW_SUMMARIES: Record<string, string> = {
-  "subjunctive-mastery-review-1": "Repasa el subjuntivo avanzado (perfecto frente a presente, concordancia temporal, atenuación y fórmulas concesivas) escuchando, hablando y escribiendo.",
-  "concessive-aunque-1": "Repasa las concesivas (aunque + indicativo o subjuntivo, por más que, si bien, pese a) escuchando, hablando y escribiendo.",
-  "nominalization-part-1-1": "Repasa la nominalización (el hecho de que, lo + adjetivo, sufijos y titulares nominales) escuchando, hablando y escribiendo.",
-  "gerund-infinitive-advanced-part-1-1": "Repasa el gerundio y el infinitivo (gerundio de posterioridad, infinitivo sujeto, perífrasis de continuidad y de duración) escuchando, hablando y escribiendo.",
-  "passive-impersonal-mastery-1": "Repasa la pasiva con ser, el se pasivo, el se impersonal y estar + participio escuchando, hablando y escribiendo.",
-  "free-indirect-style-part-1-1": "Repasa el estilo indirecto libre y los tiempos del relato escuchando, hablando y escribiendo.",
-  "por-para-precision-1": "Repasa por y para en contextos profesionales (sustitución, causa, finalidad, plazo y expresiones fijas) escuchando, hablando y escribiendo.",
-};
-
-// Spanish unit names for B1 reviews whose title and summary would otherwise
-// quote the English unit name; keyed by the unit's first lesson.
-const ES_UNIT_TITLES: Record<string, string> = {
-  "b1r-contrast-future-conditional": "El condicional en la práctica",
-  "si-clauses-simple-1": "Cláusulas con si + presente",
-  "b1r-spiral-commands-conditional-si": "Condiciones, mandatos y repaso",
-  "past-perfect-1": "El pluscuamperfecto",
-  "b1d-cuento-boda-tarde": "Los tiempos del pasado en contexto",
-  "b1r-challenge-subjunctive-gauntlet": "Desafíos intermedios y prueba final",
-};
-
-// Units whose review is written by hand, keyed by the unit's first lesson.
-const HAND_REVIEWS: Record<string, (generated: Lesson) => Lesson> = {
-  "sounds-vowels": soundsUnitReview,
-  "present-tense-ar-verbs": verbsUnitReview,
-  "a1-irregulars-yo-go": irregularsUnitReview,
-  "a1r-word-web-jobs": serEstarUnitReview,
-  "possessives-prepositions": possessivesTimeUnitReview,
-  "days-months-dates": datesQuestionsUnitReview,
-  "gustar-1": gustarVerbsUnitReview,
-  "a1r-word-web-house": houseDemonstrativesUnitReview,
-  "a1-final-review-1": beginnerFinalUnitReview,
-  "preterite-regular-verbs-1": preteriteRegularUnitReview,
-  "preterite-irregular-verbs-1": preteriteIrregularUnitReview,
-  "imperfect-tense-1": imperfectUnitReview,
-};
-
-function buildReview({ level, number, start, title, lessons }: UnitInput, writing: WriteExercise): Lesson {
-  const generated = buildUnitReview(spanishProfile(level, start), { number, title, lessons }, writing)!;
-  const review = HAND_REVIEWS[start]?.(generated) ?? generated;
-  const summary = ES_UNIT_SUMMARIES[start] ?? SPANISH_REVIEW_SUMMARIES[start];
-  const es = ES_UNIT_TITLES[start];
-  if (es) {
-    const t = review.title.split(title).join(es);
-    return { ...review, title: t, summary: summary ?? review.summary.split(title).join(es) };
-  }
-  return summary ? { ...review, summary } : review;
-}
-
-/**
- * Inserts a review lesson at the end of each of the level's units: after
- * the unit's last required lesson, or, for the last unit, right before
- * the level test (`exitSlug`). `lessons` is the level in final course
- * order; numbers are left for the caller to redo.
- */
 /** The unit check that closes a redesigned Spanish unit (es-redesign): the
  * same build as a unit review (listening, speaking and a quiz or
  * translations, all from sentences the unit's own lessons use), made from
@@ -707,43 +614,4 @@ function buildReview({ level, number, start, title, lessons }: UnitInput, writin
 export function buildRedesignUnitCheck(level: Level, unit: { number: number; title: string; lessons: Lesson[] }): Lesson | null {
   const start = `es-${level.toLowerCase()}-unit-${unit.number}`;
   return buildUnitReview({ ...spanishProfile(level, start), strict: false }, { number: unit.number, title: unit.title, lessons: unit.lessons.filter((l) => !l.unitReview) }, undefined);
-}
-
-export function withUnitReviews(level: Level, lessons: Lesson[], exitSlug: string): Lesson[] {
-  const defs = UNIT_DEFS[level.toLowerCase() as Lowercase<Level>];
-  const writing = WRITING[level];
-  const starts = new Set(defs.map((d) => d.start));
-  for (const key of Object.keys(writing)) {
-    if (!starts.has(key)) throw new Error(`unit reviews (${level}): writing task for unknown unit "${key}"`);
-  }
-  const required = lessons.filter((l) => !l.optional);
-  const startIdx = defs.map((d) => {
-    const i = required.findIndex((l) => l.slug === d.start);
-    if (i === -1) throw new Error(`unit reviews (${level}): unit start "${d.start}" is not a required lesson`);
-    return i;
-  });
-  const out = [...lessons];
-  // Last unit first, so earlier insert positions don't move.
-  for (let i = defs.length - 1; i >= 0; i--) {
-    const d = defs[i];
-    const unitLessons = required.slice(startIdx[i], i + 1 < defs.length ? startIdx[i + 1] : required.length);
-    const task = writing[d.start];
-    if (!task) throw new Error(`unit reviews (${level}): no writing task for unit "${d.start}"`);
-    const review = buildReview(
-      {
-        level,
-        number: i + 1,
-        start: d.start,
-        title: d.title,
-        lessons: unitLessons.filter((l) => l.slug !== exitSlug),
-      },
-      task
-    );
-    const last = i === defs.length - 1;
-    const anchor = last ? exitSlug : unitLessons[unitLessons.length - 1].slug;
-    const at = out.findIndex((l) => l.slug === anchor);
-    if (at === -1) throw new Error(`unit reviews (${level}): "${anchor}" is missing`);
-    out.splice(last ? at : at + 1, 0, review);
-  }
-  return out;
 }

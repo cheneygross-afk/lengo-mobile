@@ -3,26 +3,27 @@
 //
 //   - every lesson of A1 Unit 1 (required and its optional extras), and
 //   - the first lesson of every level (the kana, Hangul and pinyin modules too;
-//     not Cosas Coloquiales).
+//     for Spanish, the steps its outline marks free).
 //
 // Everything else needs a plan covering the course (AuthContext's
 // lessonsCourses). Worked out from the app's own lessons, since its
 // Japanese and Chinese courses are its own copies: the Japanese A1, which
 // has no units here, counts its first two topics (greetings, then です)
 // as its first unit.
+//
+// The Spanish course doesn't come through here: its outline says which of
+// its steps are free (NewStep.free, lessons/newCourseOutline.ts).
 import type { Lesson } from "./lessons/types";
-import { isUnitLevelPath, unitsFor } from "./lessons/units";
 import { LESSON_SOURCES, type LessonModuleKey } from "./lessons/registry";
 
 type Unit = { required: Lesson[]; optional: Lesson[] };
 
 const A1_PATHS = new Set(["a1", "fr/a1", "de/a1", "pt/a1", "ko/a1", "it/a1", "ja/a1", "zh/a1", "en/a1", "ja-a1", "zh-a1"]);
 
-/** A level's units: given (a loaded French, German, Portuguese, Korean or Italian level), from units.ts
- * (Spanish), or from the lesson registry (Chinese). */
+/** A level's units: given (a loaded French, German, Portuguese, Korean or Italian level),
+ * or from the lesson registry (Chinese). */
 function unitsOf(levelPath: string, given?: Unit[]): Unit[] | undefined {
   if (given?.length) return given;
-  if (isUnitLevelPath(levelPath)) return unitsFor(levelPath);
   return LESSON_SOURCES[levelPath as LessonModuleKey]?.units;
 }
 
@@ -30,8 +31,6 @@ const cache = new Map<string, ReadonlySet<string>>();
 
 /** Slugs of the free lessons in a level ("a1", "fr/b1", "ja-a2", "zh-pinyin"). */
 export function freeSlugs(levelPath: string, lessons: Lesson[], units?: Unit[]): ReadonlySet<string> {
-  // Cosas Coloquiales, like on the website, has no free lessons.
-  if (levelPath === "cosas-coloquiales") return new Set();
   const cached = cache.get(levelPath);
   if (cached && lessons.length) return cached;
   const all = unitsOf(levelPath, units);

@@ -5,14 +5,13 @@ import GlowBackground from "@/ui/GlowBackground";
 import { card, colors, fonts } from "@/ui/theme";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AppStackParamList } from "@/navigation/types";
-import { SPANISH_LEVELS, requiredLessons, type SpanishLevelPath } from "@/lib/lessons/levels";
-import { LESSON_SOURCES } from "@/lib/lessons/registry";
+import { SPANISH_LEVELS, type SpanishLevelPath } from "@/lib/lessons/levels";
 import { markLessonsCompletedBulk } from "@/lib/lessons/completion";
 import ExerciseBlock from "@/components/ExerciseBlock";
 import { PLACEMENT_LEVELS, ROUTER_QUESTIONS } from "@/lib/placementTest";
 import { trackEvent } from "@/lib/analytics";
 import { askForStudyReminders } from "@/lib/studyReminder";
-import { loadNewCourse, openingStepOf } from "@/lib/lessons/newCourse";
+import { allSteps, loadNewCourse, openingStepOf, type NewCourse } from "@/lib/lessons/newCourse";
 import { syncPrefs, updatePrefs } from "@/lib/learnerPrefs";
 import {
   DAILY_GOAL_LABELS,
@@ -41,7 +40,7 @@ const LADDER = PLACEMENT_LEVELS.map((lv) => ROUTER_QUESTIONS.find((q) => q.level
 // short first lesson that ends with a win, as on the website). The outline
 // is the website's, the one kept on the phone, or the copy the app carries;
 // null only if none can be read, and then setup opens the course's home,
-// which says so and offers to try again. Never the retired older course.
+// which says so and offers to try again.
 async function firstLessonRoute(levelPath: SpanishLevelPath): Promise<AppStackParamList["LessonRunner"] | null> {
   const course = await loadNewCourse().catch(() => null);
   const step = course ? openingStepOf(course, levelPath) : undefined;
@@ -58,6 +57,9 @@ export default function OnboardingScreen({ navigation }: Props) {
   const [markKnown, setMarkKnown] = useState(false);
   const [goal, setGoal] = useState<DailyGoalMinutes>(DEFAULT_DAILY_GOAL);
   const [saving, setSaving] = useState(false);
+  // The course's outline, for "mark earlier levels as known". Null until it
+  // is read (or if it can't be): the switch just isn't offered then.
+  const [course, setCourse] = useState<NewCourse | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -66,16 +68,27 @@ export default function OnboardingScreen({ navigation }: Props) {
       setLevel(p.startLevel ?? p.placement?.level ?? null);
       setGoal(p.dailyGoalMinutes);
     });
+    void loadNewCourse()
+      .catch(() => null)
+      .then((c) => {
+        if (!cancelled) setCourse(c);
+      });
     return () => {
       cancelled = true;
     };
   }, []);
 
   const earlier = level ? levelsBelow(level) : [];
-  const earlierLessons = earlier.map((lp) => ({
-    levelPath: lp,
-    lessons: requiredLessons(LESSON_SOURCES[lp].lessons).map((l) => ({ slug: l.slug, number: l.number })),
-  }));
+  // Every step of the course's units below the chosen level, under the track
+  // its progress is kept in.
+  const earlierLessons = earlier
+    .map((lp) => ({
+      levelPath: lp as string,
+      lessons: (course ? allSteps(course) : [])
+        .filter((st) => st.track === lp)
+        .map((st, i) => ({ slug: st.slug, number: i + 1 })),
+    }))
+    .filter((l) => l.lessons.length > 0);
   const earlierCount = earlierLessons.reduce((n, l) => n + l.lessons.length, 0);
   const earlierNames = earlier.map((lp) => lp.toUpperCase()).join(", ");
 
@@ -84,7 +97,7 @@ export default function OnboardingScreen({ navigation }: Props) {
     if (markKnown && earlierCount > 0) {
       Alert.alert(
         "Mark earlier levels as known?",
-        `This marks all ${earlierCount} required lessons in ${earlierNames} as complete. You can still open and redo any of them later.`,
+        `This marks all ${earlierCount} lessons in ${earlierNames} as complete. You can still open and redo any of them later.`,
         [
           { text: "Cancel", style: "cancel" },
           { text: "Mark as known", onPress: () => setStep("goal") },
@@ -272,7 +285,7 @@ export default function OnboardingScreen({ navigation }: Props) {
               <View style={s.knownText}>
                 <Text style={s.knownTitle}>Mark earlier levels as known</Text>
                 <Text style={s.optionBody}>
-                  Counts the {earlierCount} required lessons in {earlierNames} as complete.
+                  Counts the {earlierCount} lessons in {earlierNames} as complete.
                 </Text>
               </View>
               <Switch value={markKnown} onValueChange={setMarkKnown} />

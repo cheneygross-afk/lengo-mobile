@@ -23,9 +23,14 @@ import { GERMAN_LEVEL_PATHS } from "@/lib/lessons/german";
 import { PORTUGUESE_LEVEL_PATHS } from "@/lib/lessons/portuguese";
 import { KOREAN_LEVEL_PATHS } from "@/lib/lessons/korean";
 import { ITALIAN_LEVEL_PATHS } from "@/lib/lessons/italian";
+import { keptCourse } from "@/lib/lessons/newCourse";
+import { SPANISH_TRACKS, spanishStepKeys } from "@/lib/lessons/newCourseLessons";
 
-/** Spanish tracks Today's review covers, in course order. */
-export const SPANISH_REVIEW_TRACKS = ["a1", "a2", "b1", "b2", "c1", "c2", "cosas-coloquiales"];
+/** Spanish tracks Today's review reads missed questions from, in course
+ * order. "cosas-coloquiales" is the removed older course's side module:
+ * it has no lessons any more, but the questions a learner missed there
+ * were saved whole and are still theirs to review. */
+export const SPANISH_REVIEW_TRACKS = [...SPANISH_TRACKS, "cosas-coloquiales"];
 
 /** The French course's own Today's review, as on the website
  * (/lessons/fr/review): the questions missed in its lessons, then its
@@ -109,16 +114,28 @@ export async function scheduleLessonForReview(levelPath: string, slug: string): 
 }
 
 /** Brings in lessons finished before the schedule existed, or on the
- * website (call after completions are synced from the account). */
+ * website (call after completions are synced from the account).
+ *
+ * Only lessons the Spanish course has are scheduled, and entries for
+ * lessons it doesn't have are taken out: a learner's completions can
+ * still name lessons of the older course that was removed on 2026-12-13,
+ * which have no questions to ask any more (they would only inflate the
+ * review count). Without the course outline (it can't be read at all)
+ * nothing is added or removed this time. */
 export async function seedScheduleFromCompletions(): Promise<SpacedSchedule> {
   const before = await loadSchedule();
+  const course = await keptCourse().catch(() => null);
+  if (!course) return before;
+  const inCourse = spanishStepKeys(course);
+  const kept = Object.entries(before).filter(([, e]) => courseOfLevelPath(e.levelPath) !== "es" || inCourse.has(`${e.levelPath}/${e.slug}`));
+  const pruned: SpacedSchedule = kept.length === Object.keys(before).length ? before : Object.fromEntries(kept);
   const completed = await Promise.all(
-    SPANISH_REVIEW_TRACKS.map(async (levelPath) => {
+    SPANISH_TRACKS.map(async (levelPath) => {
       const map = await getCompletedMap(levelPath);
-      return { levelPath, slugs: Object.keys(map).filter((s) => map[s]) };
+      return { levelPath, slugs: Object.keys(map).filter((s) => map[s] && inCourse.has(`${levelPath}/${s}`)) };
     })
   );
-  const after = seedSchedule(before, completed);
+  const after = seedSchedule(pruned, completed);
   if (after !== before) await saveSchedule(after);
   return after;
 }
