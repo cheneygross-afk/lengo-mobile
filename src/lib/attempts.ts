@@ -27,7 +27,7 @@ import { RECENT_ITEM_DAYS, composeReview, type ReviewCandidate } from "@/lib/cur
 import { attemptConcepts, itemIdOf, lessonConceptId, lessonItems } from "@/lib/curriculum/items";
 import { curriculumFor } from "@/lib/lessons/curricula";
 import { LESSON_SOURCES, type LessonModuleKey } from "@/lib/lessons/registry";
-import { loadOldSpanishStudied, oldSpanishVersion } from "@/lib/lessons/old-spanish/load";
+import { loadStudiedSpanishLessons, spanishLessonsFound, spanishLessonsVersion } from "@/lib/lessons/newCourseLessons";
 import { getMissedQuestions, isMissedQuestionDue } from "@/lib/lessons/missedQuestions";
 import { MIX_STORAGE_KEY, SPACED_INTERVAL_DAYS, type SpacedSchedule } from "@/lib/dailyReview";
 import { supabase } from "@/lib/supabase/client";
@@ -38,6 +38,8 @@ const MIGRATED_KEY = "deepend-attempts-migrated";
 const SYNCED_KEY = "deepend-attempts-synced-at";
 const FLAG_KEY = "deepend-unified-review";
 const MAX_ATTEMPTS = 20000;
+// "cosas-coloquiales" is the removed older course's side module: its lessons
+// are gone, but questions a learner missed there are still theirs to review.
 const SPANISH_TRACKS = ["a1", "a2", "b1", "b2", "c1", "c2", "cosas-coloquiales"];
 
 let flagCache: boolean | null = null;
@@ -202,16 +204,19 @@ export async function getDueConcepts(course: string, now: number = Date.now()): 
   return dueConcepts(masteryFromAttempts(await loadAttempts()), now).filter((d) => conceptCourse(d.concept, courseOfLevelPath) === course);
 }
 
-/** The question bank by concept, built once from the content the app ships. */
+/** The question bank by concept: the lessons the app carries (Japanese,
+ * Chinese) and the Spanish course's lessons read so far (the ones the
+ * learner has finished, see buildUnifiedReview). */
 let bank: Map<string, ReviewCandidate[]> | null = null;
-// Rebuilt when more of the older Spanish course has come from the website.
+// Rebuilt when more Spanish lessons have been read from the phone or the website.
 let bankVersion = -1;
 function localBank(): Map<string, ReviewCandidate[]> {
-  if (bank && bankVersion === oldSpanishVersion()) return bank;
-  bankVersion = oldSpanishVersion();
+  if (bank && bankVersion === spanishLessonsVersion()) return bank;
+  bankVersion = spanishLessonsVersion();
   bank = new Map();
-  for (const key of Object.keys(LESSON_SOURCES) as LessonModuleKey[]) {
-    const source = LESSON_SOURCES[key];
+  const sources: { levelPath: string; lessons: Lesson[] }[] = (Object.keys(LESSON_SOURCES) as LessonModuleKey[]).map((key) => LESSON_SOURCES[key]);
+  for (const { lesson, step } of spanishLessonsFound()) sources.push({ levelPath: step.track, lessons: [lesson] });
+  for (const source of sources) {
     const curriculum = curriculumFor(source.levelPath);
     // Untagged courses: target-language typing as on the website's route.
     const typed = curriculum?.plugin.typedInTarget ?? ((e: Exercise) => e.type === "fill-blank" || e.type === "dictation" || (e.type === "translate" && e.direction === "en-es"));
@@ -229,8 +234,8 @@ function localBank(): Map<string, ReviewCandidate[]> {
 }
 
 /**
- * Today's unified review, composed on the device (the app ships the
- * lesson content, so no server round trip): due concepts, the learner's
+ * Today's unified review, composed on the device (the lesson content is on
+ * the phone, so no server round trip): due concepts, the learner's
  * own due missed questions first for their concept, bank items for the
  * rest, interleaved -- for one course only (TodayReviewScreen for
  * Spanish, behind the flag; ChineseReviewScreen for Chinese).
@@ -238,9 +243,11 @@ function localBank(): Map<string, ReviewCandidate[]> {
 export async function buildUnifiedReview(course: string, now: number = Date.now()): Promise<ReviewCandidate[]> {
   if (course === "es") await migrateLegacyOnce();
   const due = (await getDueConcepts(course, now)).slice(0, 40);
-  // The older Spanish course's questions for the levels the learner has
-  // studied (downloaded the first time, see lessons/old-spanish/load.ts).
-  if (course === "es") await loadOldSpanishStudied();
+  // The Spanish course's questions come from the lessons the learner has
+  // finished (their units are read from the phone, or downloaded the first
+  // time; see lessons/newCourseLessons.ts). A concept whose lesson is no
+  // longer in the course simply has no questions to ask.
+  if (course === "es") await loadStudiedSpanishLessons();
   const dueSet = new Set(due.map((d) => d.concept));
   const candidates = new Map<string, ReviewCandidate[]>();
   for (const lp of course === "es" ? SPANISH_TRACKS : [])

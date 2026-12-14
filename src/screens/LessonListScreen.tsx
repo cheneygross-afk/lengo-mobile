@@ -5,22 +5,17 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { card, cardShadow, colors, fonts } from "@/ui/theme";
 import type { AppStackParamList } from "@/navigation/types";
 import type { Lesson } from "@/lib/lessons/types";
-import { LESSON_SOURCES, type LessonModuleKey, type LessonSource, type ModuleUnit } from "@/lib/lessons/registry";
+import { ALL_LEVEL_PATHS, LESSON_SOURCES, isLessonModuleKey, type LessonModuleKey, type LessonSource, type ModuleUnit } from "@/lib/lessons/registry";
+import { isSpanishTrack } from "@/lib/lessons/newCourseLessons";
 import { getCompletedMap, syncCompletedMapFromCloud } from "@/lib/lessons/completion";
 import { displayTitle, firstIncompleteRequired, requiredLessons } from "@/lib/lessons/levels";
 import { useSpanishVariety } from "@/lib/spanishVariety";
 import { isSpanishLessonLevel } from "@/lib/lessons/registry";
 import { scrubTitle, scrubVosotros, touchesVosotros } from "@/lib/vosotros";
 import { VOSOTROS_ONLY_LESSONS } from "@/lib/vosotrosOnlyLessons";
-import { isUnitLevelPath, unitsFor } from "@/lib/lessons/units";
 import { getPendingReviewBatch, type PendingReviewBatch } from "@/lib/lessons/reviewCadence";
 import { parseDurationMinutes, formatMinutes } from "@/lib/duration";
-import LevelWatchSection from "@/components/LevelWatchSection";
-import CanDoCard from "@/components/CanDoCard";
 import ConceptCanDoCard from "@/components/ConceptCanDoCard";
-import { CAN_DO_STATEMENTS } from "@/lib/lessons/canDo";
-import { LEVEL_WATCH_VIDEOS } from "@/lib/lessons/lessonVideos";
-import type { SpanishLevelPath } from "@/lib/lessons/levels";
 import { frenchLevelIfLoaded, frenchLevelInfo, loadFrenchLevel } from "@/lib/lessons/french";
 import { germanLevelIfLoaded, germanLevelInfo, loadGermanLevel } from "@/lib/lessons/german";
 import { loadPortugueseLevel, portugueseLevelIfLoaded, portugueseLevelInfo } from "@/lib/lessons/portuguese";
@@ -38,8 +33,6 @@ type LazyLevelData = { levelPath: string; lessons: Lesson[]; units: ModuleUnit[]
 
 type Props = NativeStackScreenProps<AppStackParamList, "LessonList">;
 
-const RETIRED_SPANISH_LEVELS = new Set<string>(["a1", "a2", "b1", "b2", "c1", "c2"]);
-
 // One row in a unit: a lesson, the unit's "Test out" button, or the
 // toggle for its folded Extra Practice lessons.
 type Row =
@@ -49,14 +42,12 @@ type Row =
 
 type Section = { key: string; unit?: ModuleUnit; title: string; data: Row[] };
 
-// Screen 4. Spanish's A1 is the default when no moduleKey is passed, so
-// every existing "Lessons" navigation call keeps working unchanged. The
-// Spanish levels (and Cosas Coloquiales) show their units from the
-// synced units.ts -- the same grouping as the website's level pages --
-// each collapsible, with its progress and a "Test out" quiz; only the
-// unit holding the next lesson starts open. The Chinese beta's modules
-// show their assembled units the same way, with a test-out drawn from
-// the item bank, and their can-do statements ticked off from progress.
+// Screen 4: one level's lessons, for every course but Spanish (whose
+// course has its own screen, NewCourseScreen; a Spanish link that still
+// arrives here is sent on to it). The Chinese beta's modules show their
+// assembled units, each collapsible, with its progress and a "Test out"
+// quiz drawn from the item bank, and their can-do statements ticked off
+// from progress; only the unit holding the next lesson starts open.
 // The Japanese beta's modules (see JapaneseLevelsScreen) stay one flat
 // list. A French level (route param frenchLevel) or German level
 // (germanLevel) or Brazilian Portuguese course level (portugueseLevel) shows
@@ -86,15 +77,19 @@ export default function LessonListScreen({ navigation, route }: Props) {
             ? italianLevelInfo(italianKey)
             : remoteInfo;
   const lazyLevelPath = lazyInfo?.levelPath ?? null;
-  // Unused for a French or German level (its data comes from lazyData below).
-  const moduleKey: LessonModuleKey = route.params?.moduleKey ?? "a1";
-  // The older Spanish course's level lists are retired: anything that still
-  // asks for one (an old link, a saved shortcut) lands on the course at
-  // that level instead. Cosas Coloquiales keeps its own list.
-  const retiredSpanish = !lazyInfo && RETIRED_SPANISH_LEVELS.has(moduleKey);
+  // Spanish has no lesson list here: its course has its own screen
+  // (NewCourseScreen). Anything that still asks for a Spanish list -- no
+  // module at all, or a key of the older Spanish course that was removed on
+  // 2026-12-13 ("a1" ... "c2", "cosas-coloquiales"; an old link or a saved
+  // shortcut) -- lands on the course, at that level when it names one.
+  const wantedKey: string | undefined = route.params?.moduleKey;
+  const spanish = !lazyInfo && !isLessonModuleKey(wantedKey);
   useEffect(() => {
-    if (retiredSpanish) navigation.replace("NewCourse", { level: moduleKey });
-  }, [retiredSpanish, moduleKey, navigation]);
+    if (spanish) navigation.replace("NewCourse", isSpanishTrack(wantedKey) ? { level: wantedKey } : undefined);
+  }, [spanish, wantedKey, navigation]);
+  // Unused for a French or German level (its data comes from lazyData below),
+  // and while a Spanish link is being sent on (nothing is drawn then).
+  const moduleKey: LessonModuleKey = isLessonModuleKey(wantedKey) ? wantedKey : ALL_LEVEL_PATHS[0];
   const [lazyData, setLazyData] = useState<LazyLevelData | null>(() =>
     frenchKey
       ? frenchLevelIfLoaded(frenchKey) ?? null
@@ -190,14 +185,12 @@ export default function LessonListScreen({ navigation, route }: Props) {
     }, [source.levelPath])
   );
 
-  const hasUnits = !lazyInfo && isUnitLevelPath(moduleKey);
-
-  // Spanish levels are titled with their plain-English name ("Advanced"),
-  // like the website's level header; French and German levels with theirs.
+  // A downloaded level is titled with its plain-English name ("Advanced"),
+  // like the website's level header.
   const isLazy = !!lazyInfo;
   useLayoutEffect(() => {
-    if (isLazy || (hasUnits && moduleKey !== "cosas-coloquiales")) navigation.setOptions({ title: source.title });
-  }, [navigation, moduleKey, hasUnits, source.title, isLazy]);
+    if (isLazy) navigation.setOptions({ title: source.title });
+  }, [navigation, source.title, isLazy]);
 
   // A learner who picked Latin America never sees vosotros: the lessons
   // about it are left out, and titles lose it (see vosotros.ts).
@@ -211,7 +204,7 @@ export default function LessonListScreen({ navigation, route }: Props) {
     [source.lessons, latam]
   );
   const units: ModuleUnit[] | null = useMemo(() => {
-    const all = hasUnits ? unitsFor(moduleKey as Parameters<typeof unitsFor>[0]).map((u) => ({ ...u, testOut: true })) : source.units ?? null;
+    const all = source.units ?? null;
     if (!latam || !all) return all;
     return all
       .map((u) => ({
@@ -223,7 +216,7 @@ export default function LessonListScreen({ navigation, route }: Props) {
       }))
       .filter((u) => u.required.length + u.optional.length > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [moduleKey, hasUnits, source.units, latam]);
+  }, [source.units, latam]);
   const titles = useMemo(() => new Map(lessons.map((l) => [l.slug, displayTitle(l, lessons)])), [lessons]);
 
   // Counts the required path only -- optional Extra Practice lessons (see
@@ -259,7 +252,6 @@ export default function LessonListScreen({ navigation, route }: Props) {
         {completedCount} of {required.length} required lessons completed
         {units ? ` · ${units.length} units` : ""}
       </Text>
-      {!lazyInfo && moduleKey in CAN_DO_STATEMENTS && <CanDoCard levelPath={moduleKey as SpanishLevelPath} />}
       {source.canDo && <ConceptCanDoCard statements={source.canDo} lessons={lessons} completed={completed} />}
       {next && units && (
         <Pressable accessibilityRole="button" style={styles.continueCard} onPress={() => openLesson(next.slug)}>
@@ -292,7 +284,7 @@ export default function LessonListScreen({ navigation, route }: Props) {
     </View>
   );
 
-  if (retiredSpanish) return null;
+  if (spanish) return null;
   if (lazyInfo && lazyData?.levelPath !== lazyInfo.levelPath) {
     return <LevelDownload failed={loadFailed} onRetry={() => setRetry((n) => n + 1)} />;
   }
@@ -305,9 +297,6 @@ export default function LessonListScreen({ navigation, route }: Props) {
         contentContainerStyle={styles.list}
         stickySectionHeadersEnabled={false}
         ListHeaderComponent={header}
-        ListFooterComponent={
-          !lazyInfo && moduleKey in LEVEL_WATCH_VIDEOS ? <LevelWatchSection levelPath={moduleKey as SpanishLevelPath} /> : null
-        }
         renderSectionHeader={({ section }) => {
           const unit = section.unit;
           if (!unit) {

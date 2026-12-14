@@ -3,6 +3,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { View, Text, TextInput, Pressable, FlatList, StyleSheet } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AppStackParamList } from "@/navigation/types";
+import { isSpanishTrack } from "@/lib/lessons/newCourseLessons";
 import TapText from "@/components/TapText";
 import { SPANISH_LANG } from "@/lib/speech";
 import { GLOSSARY_ENTRIES, GLOSSARY_SOURCES } from "@/lib/glossary/data";
@@ -137,7 +138,8 @@ export default function GlossaryScreen({ navigation }: Props) {
                 key={`${src.kind}:${src.slug}`}
                 onPress={() =>
                   src.kind === "lesson"
-                    ? navigation.navigate("LessonRunner", { slug: src.slug })
+                    ? // Opens the lesson's step of the Spanish course, or the course at that level when it has none.
+                      navigation.navigate("LessonRunner", isSpanishTrack(src.levelPath) ? { slug: src.slug, levelPath: src.levelPath } : { slug: src.slug })
                     : navigation.navigate("StoryReader", { slug: src.slug })
                 }
               >

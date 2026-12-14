@@ -6,10 +6,9 @@ import { VOSOTROS_ONLY_LESSONS } from "@/lib/vosotrosOnlyLessons";
 import { View, Text, Pressable, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AppStackParamList } from "@/navigation/types";
-import type { LessonModuleKey } from "@/lib/lessons/registry";
 import { GRAMMAR_GUIDES } from "@/lib/grammar/guides";
 import { lessonsForGuide } from "@/lib/lessons/grammarLinks";
-import { findLessonBySlug } from "@/lib/lessons/registry";
+import { spanishStep, useSpanishCourse } from "@/lib/lessons/newCourseLessons";
 import TapText from "@/components/TapText";
 import { ENGLISH_LANG, SPANISH_LANG, type SpeechLang } from "@/lib/speech";
 import type { GrammarGuide } from "@/lib/grammar/types";
@@ -33,7 +32,8 @@ import { koGuideLevelLabel } from "./GrammarListScreen";
 
 type Props = NativeStackScreenProps<AppStackParamList, "GrammarGuide">;
 
-const LESSONS_FOR_LEVEL: Record<string, LessonModuleKey> = {
+// The course level a guide's CEFR level opens.
+const LESSONS_FOR_LEVEL: Record<string, string> = {
   A1: "a1",
   A2: "a2",
   B1: "b1",
@@ -88,6 +88,7 @@ function guideForLatam<G extends (typeof GRAMMAR_GUIDES)[number]>(g: G): G {
 
 function SpanishGrammarGuideScreen({ route, navigation }: Props) {
   const latam = useSpanishVariety() === "latam";
+  const course = useSpanishCourse();
   const found = GRAMMAR_GUIDES.find((g) => g.slug === route.params.slug);
   const guide = found && latam ? guideForLatam(found) : found;
   if (!guide) {
@@ -97,12 +98,15 @@ function SpanishGrammarGuideScreen({ route, navigation }: Props) {
       </View>
     );
   }
-  // The first lesson that teaches this topic (see grammarLinks.ts); the
-  // level's lesson list when none is linked.
-  const firstLesson = lessonsForGuide(guide.slug)
-    .filter((ref) => !(latam && VOSOTROS_ONLY_LESSONS.has(ref.slug)))
-    .map((ref) => findLessonBySlug(ref.slug))
-    .find((l) => !!l);
+  // The first lesson of the course that teaches this topic (see
+  // grammarLinks.ts); the level's lessons when none is linked, when the
+  // linked lesson isn't in the course, or until the outline is read.
+  const firstLesson = course
+    ? lessonsForGuide(guide.slug)
+        .filter((ref) => !(latam && VOSOTROS_ONLY_LESSONS.has(ref.slug)))
+        .map((ref) => spanishStep(course, ref.slug))
+        .find((st) => !!st)
+    : undefined;
   const related = guide.related
     .map((slug) => GRAMMAR_GUIDES.find((g) => g.slug === slug))
     .filter((g): g is (typeof GRAMMAR_GUIDES)[number] => !!g);
@@ -114,8 +118,8 @@ function SpanishGrammarGuideScreen({ route, navigation }: Props) {
       practiceLabel={firstLesson ? "Practice this in lessons" : `Practice with the ${levelName(guide.level)} lessons`}
       onPractice={() =>
         firstLesson
-          ? navigation.navigate("LessonRunner", { slug: firstLesson.slug })
-          : navigation.navigate("LessonList", { moduleKey: LESSONS_FOR_LEVEL[guide.level] })
+          ? navigation.navigate("LessonRunner", { slug: firstLesson.slug, levelPath: firstLesson.track, newStep: firstLesson.key })
+          : navigation.navigate("NewCourse", LESSONS_FOR_LEVEL[guide.level] ? { level: LESSONS_FOR_LEVEL[guide.level] } : undefined)
       }
       storyLabel={`Read a ${levelName(guide.level)} story`}
       onStory={() => navigation.navigate("ReadingsList", { levelPath: guide.readingLevelPath })}

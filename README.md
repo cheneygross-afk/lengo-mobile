@@ -81,6 +81,7 @@ npx tsx scripts/check-app.ts          # grading, question cap, streak
 npx tsx scripts/check-new-course.ts ../lengo/public/app-content/v1/new/es
 NODE_OPTIONS=--max-old-space-size=14000 npx tsc --noEmit -p tsconfig.app.json
 npm run verify-content
+node scripts/check-imports.mjs       # every import resolves, every imported name exists (no install needed)
 ```
 
 ## Lesson content comes from the website repo

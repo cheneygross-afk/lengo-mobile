@@ -3,10 +3,8 @@ import { View, Text, FlatList, Pressable, StyleSheet } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AppStackParamList } from "@/navigation/types";
-import type { Lesson } from "@/lib/lessons/types";
-import { ALL_LEVEL_PATHS, LESSON_SOURCES, findLessonBySlug, moduleKeyForLesson } from "@/lib/lessons/registry";
+import { SPANISH_TRACKS, spanishCourse, spanishStep } from "@/lib/lessons/newCourseLessons";
 import { getReviewSlugs, removeFromReview } from "@/lib/lessons/review";
-import { courseOfLevelPath } from "@/lib/courses";
 import { FRENCH_LEVEL_PATHS } from "@/lib/lessons/french";
 import { GERMAN_LEVEL_PATHS } from "@/lib/lessons/german";
 import { PORTUGUESE_LEVEL_PATHS } from "@/lib/lessons/portuguese";
@@ -15,7 +13,9 @@ import { ITALIAN_LEVEL_PATHS } from "@/lib/lessons/italian";
 import { loadLazyLevel } from "@/lib/lessons/lazyLevels";
 import { REMOTE_COURSE_LEVELS } from "@/lib/lessons/remoteCourses";
 
-type Saved = { lesson: Lesson; levelPath: string };
+// A saved lesson as the list shows and opens it. `newStep` is set for a
+// Spanish lesson: the step of the course it opens.
+type Saved = { lesson: { slug: string; title: string; summary?: string }; levelPath: string; newStep?: string };
 
 // Courses whose levels load on demand; their lessons open by levelPath.
 const LAZY_LANGS = new Set(["fr", "de", "pt", "ko", "it", "ja", "zh", "en"]);
@@ -50,13 +50,21 @@ async function loadSaved(lang: string): Promise<Saved[]> {
     }
     return out;
   }
-  const keys = ALL_LEVEL_PATHS.filter((key) => courseOfLevelPath(key) === lang);
-  const lists = await Promise.all(keys.map((key) => getReviewSlugs(LESSON_SOURCES[key].levelPath)));
-  return lists
-    .flat()
-    .map((slug) => findLessonBySlug(slug))
-    .filter((l): l is Lesson => !!l)
-    .map((lesson) => ({ lesson, levelPath: LESSON_SOURCES[moduleKeyForLesson(lesson)].levelPath }));
+  // Spanish: the saved slugs that are steps of the course, named from its
+  // outline (no lesson text is fetched just to list them). A slug saved from
+  // the course the app used to carry that isn't a step any more is left out;
+  // it stays saved and nothing breaks.
+  const course = await spanishCourse();
+  if (!course) return [];
+  const lists = await Promise.all(SPANISH_TRACKS.map((lp) => getReviewSlugs(lp)));
+  const out: Saved[] = [];
+  for (const [i, levelPath] of SPANISH_TRACKS.entries()) {
+    for (const slug of lists[i]) {
+      const step = spanishStep(course, slug, levelPath);
+      if (step) out.push({ lesson: { slug: step.slug, title: step.title }, levelPath, newStep: step.key });
+    }
+  }
+  return out;
 }
 
 type Props = NativeStackScreenProps<AppStackParamList, "Review">;
@@ -115,14 +123,16 @@ export default function ReviewListScreen({ navigation, route }: Props) {
               onPress={() =>
                 navigation.navigate(
                   "LessonRunner",
-                  LAZY_LANGS.has(lang) ? { slug: item.lesson.slug, levelPath: item.levelPath } : { slug: item.lesson.slug }
+                  { slug: item.lesson.slug, levelPath: item.levelPath, ...(item.newStep ? { newStep: item.newStep } : {}) }
                 )
               }
             >
               <Text style={styles.rowTitle}>{item.lesson.title}</Text>
-              <Text style={styles.rowSummary} numberOfLines={2}>
-                {item.lesson.summary}
-              </Text>
+              {!!item.lesson.summary && (
+                <Text style={styles.rowSummary} numberOfLines={2}>
+                  {item.lesson.summary}
+                </Text>
+              )}
             </Pressable>
             <Pressable accessibilityRole="button" style={styles.removeBtn} onPress={() => handleRemove(item)} hitSlop={8}>
               <Text style={styles.removeBtnText}>Remove</Text>

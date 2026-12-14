@@ -2,8 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, Pressable, StyleSheet, ScrollView } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AppStackParamList } from "@/navigation/types";
-import type { LessonModuleKey } from "@/lib/lessons/registry";
-import { findLessonBySlug } from "@/lib/lessons/registry";
+import { spanishStep, useSpanishCourse } from "@/lib/lessons/newCourseLessons";
 import {
   PLACEMENT_PROGRESS_KEY,
   PLACEMENT_TOTAL,
@@ -30,7 +29,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Placement">;
 
-const LEVEL_KEY: Record<PlacementLevel, LessonModuleKey> = {
+const LEVEL_KEY: Record<PlacementLevel, string> = {
   A1: "a1",
   A2: "a2",
   B1: "b1",
@@ -59,6 +58,7 @@ function saveProgress(answers: PlacementAnswers | null) {
 // after every answer, then a results screen that recommends a level and
 // links every missed question to the lesson that teaches it.
 export default function PlacementTestScreen({ navigation }: Props) {
+  const course = useSpanishCourse();
   const [answers, setAnswers] = useState<PlacementAnswers>({});
   const [saved, setSaved] = useState<PlacementAnswers | null>(null);
   const [started, setStarted] = useState(false);
@@ -211,7 +211,8 @@ export default function PlacementTestScreen({ navigation }: Props) {
             <Text style={s.sectionHeader}>Lessons to revisit ({missed.length})</Text>
             <Text style={s.body}>Every question you missed, with the lesson that teaches it.</Text>
             {missed.map(({ question }) => {
-              const lesson = findLessonBySlug(question.relatedLessonSlug);
+              // The course lesson that teaches it, when the course has one.
+              const lesson = course ? spanishStep(course, question.relatedLessonSlug) : undefined;
               return (
                 <View key={question.id} style={s.missed}>
                   <TapText
@@ -221,11 +222,11 @@ export default function PlacementTestScreen({ navigation }: Props) {
                   />
                   {lesson ? (
                     <Pressable accessibilityRole="button"
-                      onPress={() => navigation.navigate("LessonRunner", { slug: lesson.slug })}
+                      onPress={() => navigation.navigate("LessonRunner", { slug: lesson.slug, levelPath: lesson.track, newStep: lesson.key })}
                       hitSlop={6}
                     >
                       <Text style={s.missedLink}>
-                        {LEVEL_NAME[question.level as PlacementLevel] ?? question.level} · Lesson {lesson.number}: {lesson.title} →
+                        {LEVEL_NAME[question.level as PlacementLevel] ?? question.level} · {lesson.title} →
                       </Text>
                     </Pressable>
                   ) : (

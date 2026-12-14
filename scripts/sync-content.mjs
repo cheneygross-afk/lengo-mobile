@@ -34,6 +34,10 @@ const DIRS = {
     "migrateC1C2Progress.ts",
     "readingPracticeRanges.ts",
     "courseProgress.ts", // feeds the website's course home page (imports a web component)
+    // The app's own copies since the older Spanish course was removed here
+    // (2026-12-13): the website's also build that course's units and reviews.
+    "units.ts",
+    "unit-reviews.ts",
   ],
   // The Chinese (Mandarin) course and the curriculum engine it runs on
   // (src/lib/lessons/zh, src/lib/curriculum) are no longer synced: the
@@ -140,8 +144,17 @@ const JSON_DIRS = new Set(["src/lib/fr-tools/data", "src/lib/de-tools/data", "sr
 // no longer synced). ja-alphabets.ts still syncs.
 const WEB_ONLY_JA = /^(ja-(a1|a2|b1|b2|c1|c2)([-.].*)?\.ts|ja-course\.ts|ja-units\.ts|ja-unit-reviews\.ts|jaVideos\.ts)$/;
 const JA_WEB_DIRS = new Set(["src/lib/stories", "src/lib/grammar"]);
+
+// The older Spanish course (its A1-C2 lesson files, Cosas Coloquiales, extra
+// drills, level tests, skills lessons, unit reviews and writing tasks, and
+// the code that sequenced them) was removed from the app on 2026-12-13 and
+// is never synced, even while the website still has the files. The app's
+// Spanish course is the one it downloads (lessons/newCourse.ts).
+const OLD_SPANISH =
+  /^((a1|a2|b1|b2|c1|c2)([-.].*)?\.ts|c1c2-cosas-coloquiales\.ts|cosas-coloquiales-reinforcement\.ts|extra-drills([-.].*)?\.ts|fill-blank-.*\.ts|level-tests?([-.].*)?\.ts|skills(-(a1|a2|b1|b2|c1|c2|dictation|samples))?\.ts|survival-.*\.ts|unit-review-.*\.ts|unit-writing-.*\.ts|writing-tasks-.*\.ts|(authoring|practice|sequencing|sounds-of-spanish|translate-blanks|unit-defs|unit-fixes|weave)\.ts)$/;
+
 const webOnly = (dir, name) =>
-  (dir === "src/lib/lessons" && WEB_ONLY_JA.test(name)) || (JA_WEB_DIRS.has(dir) && name.startsWith("ja-"));
+  (dir === "src/lib/lessons" && (WEB_ONLY_JA.test(name) || OLD_SPANISH.test(name))) || (JA_WEB_DIRS.has(dir) && name.startsWith("ja-"));
 
 // Single website files mirrored to the same path here (pure data that
 // doesn't live in one of the directories above).
