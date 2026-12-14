@@ -15,11 +15,12 @@ const fs = require("fs");
 const path = require("path");
 
 // "Continue with Google" needs the iOS client id's reversed form as a URL
-// scheme. The ids live in src/lib/auth/oauthIds.ts; until the iOS one is
-// filled in, the Google sign-in plugin is left out.
+// scheme. The id comes from the build setting EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID
+// (eas.json "env") or from src/lib/auth/oauthIds.ts; until one is filled
+// in, the Google sign-in plugin is left out (docs/google-sign-in.md).
 function withGoogleSignIn(config) {
   const ids = fs.readFileSync(path.join(__dirname, "src/lib/auth/oauthIds.ts"), "utf8");
-  const ios = ids.match(/GOOGLE_IOS_CLIENT_ID = "([^"]+)"/)?.[1];
+  const ios = (process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || ids.match(/GOOGLE_IOS_CLIENT_ID_IN_CODE = "([^"]+)"/)?.[1] || "").trim();
   if (!ios) return config;
   const scheme = `com.googleusercontent.apps.${ios.replace(/\.apps\.googleusercontent\.com$/, "")}`;
   return { ...config, plugins: [...(config.plugins ?? []), ["@react-native-google-signin/google-signin", { iosUrlScheme: scheme }]] };
