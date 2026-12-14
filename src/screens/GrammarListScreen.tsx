@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useState } from "react";
-import { View, Text, Pressable, StyleSheet, SectionList, ActivityIndicator } from "react-native";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { View, Text, TextInput, Pressable, StyleSheet, SectionList, ActivityIndicator } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AppStackParamList } from "@/navigation/types";
 import { GRAMMAR_GUIDES } from "@/lib/grammar/guides";
@@ -8,6 +8,8 @@ import TapText from "@/components/TapText";
 import { loadKoreanGuides } from "@/lib/grammar/korean";
 import { KO_LEVEL_ORDER, TOPIK_FOR_LEVEL, type KoGrammarGuide, type KoLevel } from "@/lib/grammar/ko-types";
 import { KOREAN_LANG } from "@/lib/speech";
+import { levelName } from "@/lib/levelNames";
+import { buildGuideIndex, searchGuides, type GuideSearchEntry } from "@/lib/grammar/search";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Grammar">;
 
@@ -162,11 +164,31 @@ function KoreanGrammarList({ navigation }: Props) {
   );
 }
 
+// The Spanish guides, by level, with a search box on top (the same search
+// as the website's /grammar, lib/grammar/search.ts). As the learner types,
+// the list becomes the matching guides: the ones about the topic first,
+// then the ones that cover it along the way.
 function SpanishGrammarList({ navigation }: Props) {
-  const sections = LEVEL_ORDER.map((level) => ({
-    title: level,
-    data: GRAMMAR_GUIDES.filter((g) => g.level === level),
-  })).filter((s) => s.data.length > 0);
+  const [query, setQuery] = useState("");
+  const index = useMemo(() => buildGuideIndex(GRAMMAR_GUIDES, (level) => levelName(level)), []);
+  const searching = query.trim().length > 0;
+
+  const sections: { title: string; data: GuideSearchEntry[] }[] = useMemo(() => {
+    if (!searching) {
+      return LEVEL_ORDER.map((level) => ({
+        title: levelName(level),
+        data: index.filter((g) => g.level === level),
+      })).filter((s) => s.data.length > 0);
+    }
+    const results = searchGuides(index, query);
+    const about = results.filter((r) => r.strong);
+    const along = results.filter((r) => !r.strong);
+    const count = results.length === 1 ? "1 guide matches" : `${results.length} guides match`;
+    return [
+      ...(about.length ? [{ title: count, data: about }] : []),
+      ...(along.length ? [{ title: about.length ? "Also covered in" : `${count} · covered in`, data: along }] : []),
+    ];
+  }, [index, query, searching]);
 
   return (
     <SectionList
@@ -175,14 +197,37 @@ function SpanishGrammarList({ navigation }: Props) {
       sections={sections}
       keyExtractor={(g) => g.slug}
       stickySectionHeadersEnabled={false}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       ListHeaderComponent={
-        <Text style={styles.subtitle}>
-          Clear explanations of Spanish grammar from beginner to advanced, with tables, examples and the mistakes to avoid.
-        </Text>
+        <>
+          <Text style={styles.subtitle}>
+            Clear explanations of Spanish grammar from beginner to advanced, with tables, examples and the mistakes to avoid.
+          </Text>
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search, like “subjunctive” or “por vs para”"
+            accessibilityLabel="Search the grammar guides"
+            autoCapitalize="none"
+            autoCorrect={false}
+            clearButtonMode="while-editing"
+            returnKeyType="search"
+            style={styles.search}
+          />
+        </>
+      }
+      ListEmptyComponent={
+        searching ? (
+          <Text style={styles.empty}>
+            No guides match “{query.trim()}”. Try one word for the topic, like “pronouns” or “past”.
+          </Text>
+        ) : null
       }
       renderSectionHeader={({ section }) => <Text style={styles.sectionHeader}>{section.title}</Text>}
       renderItem={({ item }) => (
         <Pressable accessibilityLabel={`${item.title}, ${item.description}`} accessibilityRole="button" style={styles.card} onPress={() => navigation.navigate("GrammarGuide", { slug: item.slug })}>
+          {searching && <Text style={styles.cardLevel}>{item.levelName}</Text>}
           <Text style={styles.cardTitle}>{item.title}</Text>
           <Text style={styles.cardBody} numberOfLines={3}>
             {item.description}
@@ -215,5 +260,18 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   cardTitle: { fontSize: 16, fontWeight: "700", color: "#2A1513", marginBottom: 4 },
+  cardLevel: { fontSize: 11.5, fontWeight: "800", color: "#2A151366", letterSpacing: 0.5, marginBottom: 4 },
+  search: {
+    borderWidth: 1,
+    borderColor: "#2A151333",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 16,
+    backgroundColor: "#fff",
+    color: "#2A1513",
+    marginTop: 8,
+  },
+  empty: { fontSize: 14, color: "#2A151399", marginTop: 18, lineHeight: 20 },
   cardBody: { fontSize: 13.5, color: "#2A151399", lineHeight: 19 },
 });
