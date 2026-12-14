@@ -18,16 +18,10 @@ There are two apps built from this one codebase:
 
 ## Devices
 
-**iPhone only**, from the next store build: `supportsTablet` is now `false` in
-`app.json`.
-
-Check one thing before submitting. Apple does not let an app drop iPad support
-once a version that supported iPad has been released. iPad support was switched
-on in the code on 2026-12-10. If a build made after that date has already been
-released on the App Store, Apple will refuse the iPhone-only build; in that case
-set `supportsTablet` back to `true` and upload iPad screenshots instead. If no
-such build was released, nothing else is needed and no iPad screenshots are
-required.
+**iPhone and iPad.** `supportsTablet` stays `true` (switched on 2026-12-10 in
+#236: on wide screens the app sits in a centred column). Before submitting,
+upload iPad screenshots (13-inch iPad size) in App Store Connect and make sure
+the listing doesn't say iPad is unsupported.
 
 ## Deep End (Spanish app)
 
