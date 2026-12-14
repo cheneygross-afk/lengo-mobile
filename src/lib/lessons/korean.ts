@@ -18,7 +18,7 @@ import type { ModuleUnit } from "./registry";
 import { firstIncompleteRequired } from "./levels";
 import { loadRemoteLevel } from "./remoteLevels";
 
-export type KoreanLevelKey = "hangul" | "a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "culture";
+export type KoreanLevelKey = "hangul" | "a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "culture" | "colloquial";
 export type KoreanLevelPath = `ko/${KoreanLevelKey}`;
 
 export type KoreanLevelInfo = {
@@ -118,6 +118,19 @@ export const KOREAN_LEVELS: KoreanLevelInfo[] = [
     available: true,
     description:
       "Age and how to address people, 눈치 and saying things indirectly, food and drinking etiquette, holidays and family rites, school and work life, internet culture, Konglish, K-culture words, regional Korea and Korean history in brief. Opens from Elementary.",
+  },
+  // The colloquial module, the course's other bonus card on the website
+  // (/lessons/ko/colloquial): three units of four lessons and a check.
+  // Title and description as the website's colloquial/ko.ts has them.
+  {
+    key: "colloquial",
+    levelPath: "ko/colloquial",
+    label: "Colloquial Korean & Culture",
+    topik: null,
+    kind: "bonus",
+    available: true,
+    description:
+      "How Koreans really talk and live: reactions and fillers, 반말 and chat shorthand, 치맥 and the 회식, birthdays, fan words, table manners and superstitions.",
   },
 ];
 

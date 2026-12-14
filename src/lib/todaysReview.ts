@@ -24,13 +24,13 @@ import { PORTUGUESE_LEVEL_PATHS } from "@/lib/lessons/portuguese";
 import { KOREAN_LEVEL_PATHS } from "@/lib/lessons/korean";
 import { ITALIAN_LEVEL_PATHS } from "@/lib/lessons/italian";
 import { keptCourse } from "@/lib/lessons/newCourse";
-import { SPANISH_TRACKS, spanishStepKeys } from "@/lib/lessons/newCourseLessons";
+import { SPANISH_PROGRESS_TRACKS, spanishStepKeys } from "@/lib/lessons/newCourseLessons";
 
 /** Spanish tracks Today's review reads missed questions from, in course
- * order. "cosas-coloquiales" is the removed older course's side module:
- * it has no lessons any more, but the questions a learner missed there
- * were saved whole and are still theirs to review. */
-export const SPANISH_REVIEW_TRACKS = [...SPANISH_TRACKS, "cosas-coloquiales"];
+ * order: the six levels, then the bonus level "Colloquial Spanish &
+ * Culture" (its lessons under "cosas-coloquiales", the older course's name
+ * for them, and its unit checks under "colloquial"). */
+export const SPANISH_REVIEW_TRACKS = SPANISH_PROGRESS_TRACKS;
 
 /** The French course's own Today's review, as on the website
  * (/lessons/fr/review): the questions missed in its lessons, then its
@@ -130,7 +130,7 @@ export async function seedScheduleFromCompletions(): Promise<SpacedSchedule> {
   const kept = Object.entries(before).filter(([, e]) => courseOfLevelPath(e.levelPath) !== "es" || inCourse.has(`${e.levelPath}/${e.slug}`));
   const pruned: SpacedSchedule = kept.length === Object.keys(before).length ? before : Object.fromEntries(kept);
   const completed = await Promise.all(
-    SPANISH_TRACKS.map(async (levelPath) => {
+    SPANISH_PROGRESS_TRACKS.map(async (levelPath) => {
       const map = await getCompletedMap(levelPath);
       return { levelPath, slugs: Object.keys(map).filter((s) => map[s] && inCourse.has(`${levelPath}/${s}`)) };
     })

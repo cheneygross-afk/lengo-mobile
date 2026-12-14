@@ -1,6 +1,7 @@
-// Home of the new Spanish course (6 levels x 7 units), as on the website
+// Home of the new Spanish course (6 levels x 7 units, then the bonus level
+// "Colloquial Spanish & Culture"), as on the website
 // (lengo: src/components/lessons/NewCourseHome.tsx): an "Up next" card, the
-// six levels, a level's units as tiles with a big Spanish phrase, and a
+// levels (the bonus one in teal, with its badge), a level's units as tiles with a big Spanish phrase, and a
 // unit opened as a path of its steps (lesson parts, unit check, Read and
 // write). The course itself comes from the website (lessons/newCourse.ts),
 // so it's always the website's course. Progress is the same per-level
@@ -152,7 +153,9 @@ export default function NewCourseScreen({ navigation, route }: Props) {
   const open = (st: NewStep) => navigation.navigate("LessonRunner", { slug: st.slug, levelPath: st.track, newStep: st.key });
   const levelUnits = course.units.filter((u) => u.level === shownLevel);
   const levelIndex = course.levels.findIndex((l) => l.levelPath === shownLevel);
-  const accent = levelColor(levelIndex);
+  // A level with a badge (the bonus level) is teal, as on the website.
+  const colorOf = (i: number) => (course.levels[i]?.badge ? colors.sea : levelColor(i));
+  const accent = colorOf(levelIndex);
 
   return (
     <ScrollView style={s.container} contentContainerStyle={s.content}>
@@ -174,17 +177,20 @@ export default function NewCourseScreen({ navigation, route }: Props) {
           const n = steps.filter(done).length;
           const on = l.levelPath === shownLevel;
           return (
-            <Pressable accessibilityLabel={`${l.label}, ${steps.length ? Math.round((100 * n) / steps.length) : 0}%`} accessibilityRole="button"
+            <Pressable accessibilityLabel={`${l.label}${l.badge ? `, ${l.badge}` : ""}, ${steps.length ? Math.round((100 * n) / steps.length) : 0}%`} accessibilityRole="button"
               key={l.levelPath}
               onPress={() => {
                 setLevel(l.levelPath);
                 setOpenUnit(null);
               }}
-              style={[s.levelPill, { borderColor: levelColor(i) }, on && { backgroundColor: levelColor(i) }]}
+              style={[s.levelPill, { borderColor: colorOf(i) }, on && { backgroundColor: colorOf(i) }]}
               accessibilityState={{ selected: on }}
             >
               <Text style={[s.levelName, on && s.levelNameOn]}>{l.label}</Text>
-              <Text style={[s.levelMeta, on && s.levelNameOn]}>{steps.length ? Math.round((100 * n) / steps.length) : 0}%</Text>
+              <Text style={[s.levelMeta, on && s.levelNameOn]}>
+                {l.badge ? `${l.badge} · ` : ""}
+                {steps.length ? Math.round((100 * n) / steps.length) : 0}%
+              </Text>
             </Pressable>
           );
         })}

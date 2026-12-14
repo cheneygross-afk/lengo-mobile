@@ -3,7 +3,7 @@ import { View, Text, FlatList, Pressable, StyleSheet } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AppStackParamList } from "@/navigation/types";
-import { SPANISH_TRACKS, spanishCourse, spanishStep } from "@/lib/lessons/newCourseLessons";
+import { SPANISH_PROGRESS_TRACKS, spanishCourse, spanishStep } from "@/lib/lessons/newCourseLessons";
 import { getReviewSlugs, removeFromReview } from "@/lib/lessons/review";
 import { FRENCH_LEVEL_PATHS } from "@/lib/lessons/french";
 import { GERMAN_LEVEL_PATHS } from "@/lib/lessons/german";
@@ -56,9 +56,10 @@ async function loadSaved(lang: string): Promise<Saved[]> {
   // it stays saved and nothing breaks.
   const course = await spanishCourse();
   if (!course) return [];
-  const lists = await Promise.all(SPANISH_TRACKS.map((lp) => getReviewSlugs(lp)));
+  // The six levels, then the bonus level's tracks.
+  const lists = await Promise.all(SPANISH_PROGRESS_TRACKS.map((lp) => getReviewSlugs(lp)));
   const out: Saved[] = [];
-  for (const [i, levelPath] of SPANISH_TRACKS.entries()) {
+  for (const [i, levelPath] of SPANISH_PROGRESS_TRACKS.entries()) {
     for (const slug of lists[i]) {
       const step = spanishStep(course, slug, levelPath);
       if (step) out.push({ lesson: { slug: step.slug, title: step.title }, levelPath, newStep: step.key });

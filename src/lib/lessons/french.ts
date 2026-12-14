@@ -11,7 +11,7 @@
 // show French lessons await loadFrenchLevel(); code that only needs to know
 // whether a lesson is loaded can use frenchLevelIfLoaded().
 //
-// levelPaths are the website's ("fr/a1" ... "fr/culture"), so completions,
+// levelPaths are the website's ("fr/a1" ... "fr/culture", "fr/colloquial"), so completions,
 // highlights, missed questions and flashcards line up across both.
 import type { Lesson } from "./types";
 import type { UnitOutline } from "./units";
@@ -19,7 +19,7 @@ import type { ModuleUnit } from "./registry";
 import { firstIncompleteRequired } from "./levels";
 import { loadRemoteLevel } from "./remoteLevels";
 
-export type FrenchLevelKey = "a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "culture";
+export type FrenchLevelKey = "a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "culture" | "colloquial";
 export type FrenchLevelPath = `fr/${FrenchLevelKey}`;
 
 export type FrenchLevelInfo = {
@@ -32,6 +32,9 @@ export type FrenchLevelInfo = {
   label: string;
   exam: string | null;
   description: string;
+  /** A bonus module after the levels (the website's badge "Bonus"): outside
+   * the path "Continue" follows. */
+  bonus?: boolean;
 };
 
 // Names and descriptions as the website's fr-course.ts has them (that file
@@ -106,6 +109,20 @@ export const FRENCH_LEVELS: FrenchLevelInfo[] = [
     exam: null,
     description:
       "Festivals and food culture, football, cinema and chanson, la bise, tu and vous etiquette, superstitions and the unwritten rules of French social life.",
+  },
+  // The course's bonus level on the website (/lessons/fr/new, badge
+  // "Bonus"): the colloquial module, three units of four lessons and a
+  // check. Title and description as the website's colloquial/fr.ts has them.
+  {
+    key: "colloquial",
+    levelPath: "fr/colloquial",
+    code: "Colloquial",
+    name: "Colloquial French & Culture",
+    label: "Colloquial French & Culture",
+    exam: null,
+    bonus: true,
+    description:
+      "How the French really talk and live: du coup and je sais pas, tu and vous, verlan and texting, the apéro and the boulangerie, la bise, the 14 juillet and Friday the 13th.",
   },
 ];
 
@@ -196,12 +213,12 @@ export async function findFrenchLesson(levelPath: string, slug: string): Promise
 /** Where to pick up in the French course, the way the Spanish levels do it
  * (levels.ts pickFurthestNext): in the furthest level with anything done,
  * its first unfinished required lesson; that level finished, the next
- * one's. The Culture module is separate, as on the website. Loads only the
+ * one's. The Culture module and the bonus level are separate, as on the website. Loads only the
  * levels it looks in. null once A1-C2 are done. */
 export async function nextFrenchLesson(
   completedByLevel: Partial<Record<FrenchLevelPath, Record<string, boolean>>>
 ): Promise<{ level: FrenchLevelInfo; lesson: Lesson; unit: ModuleUnit | undefined } | null> {
-  const levels = FRENCH_LEVELS.filter((l) => l.key !== "culture");
+  const levels = FRENCH_LEVELS.filter((l) => l.key !== "culture" && !l.bonus);
   let start = 0;
   for (let i = levels.length - 1; i >= 0; i--) {
     if (Object.values(completedByLevel[levels[i].levelPath] ?? {}).some(Boolean)) {

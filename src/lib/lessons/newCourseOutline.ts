@@ -46,7 +46,12 @@ export type NewCourse = {
   course: NewCourseId;
   /** Everyone is on it (false: a preview the app doesn't show yet). */
   live: boolean;
-  levels: { levelPath: string; label: string }[];
+  /** The six levels, then the bonus level "Colloquial Spanish & Culture"
+   * (levelPath "colloquial"). badge: what the website shows in place of
+   * "Level N" ("Bonus"). The bonus level's lessons keep their progress
+   * under the track "cosas-coloquiales" (NewLesson.home), its unit checks
+   * under "colloquial", as on the website. */
+  levels: { levelPath: string; label: string; badge?: string }[];
   units: NewUnit[];
 };
 

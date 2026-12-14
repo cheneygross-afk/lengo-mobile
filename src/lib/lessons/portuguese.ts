@@ -16,7 +16,7 @@ import type { ModuleUnit } from "./registry";
 import { firstIncompleteRequired } from "./levels";
 import { loadRemoteLevel } from "./remoteLevels";
 
-export type PortugueseLevelKey = "a1" | "a2" | "b1" | "b2" | "c1" | "c2";
+export type PortugueseLevelKey = "a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "colloquial";
 export type PortugueseLevelPath = `pt/${PortugueseLevelKey}`;
 
 export type PortugueseLevelInfo = {
@@ -29,6 +29,9 @@ export type PortugueseLevelInfo = {
   label: string;
   exam: string | null;
   description: string;
+  /** A bonus module after the levels (the website's badge "Bonus"): outside
+   * the path "Continue" follows. */
+  bonus?: boolean;
 };
 
 // Names and descriptions as the website's pt-course.ts has them (that file
@@ -93,6 +96,20 @@ export const PORTUGUESE_LEVELS: PortugueseLevelInfo[] = [
     exam: "Celpe-Bras Avançado Superior",
     description:
       "Style and figures of speech, humour and wordplay, proverbs and cultural references, poetry and song, translation and mediation, rhetoric, specialist registers, sociolinguistics and near-native precision.",
+  },
+  // The course's bonus level on the website (/lessons/pt/new, badge
+  // "Bonus"): the colloquial module, three units of four lessons and a
+  // check. Title and description as the website's colloquial/pt.ts has them.
+  {
+    key: "colloquial",
+    levelPath: "pt/colloquial",
+    code: "Colloquial",
+    name: "Colloquial Brazilian Portuguese & Culture",
+    label: "Colloquial Brazilian Portuguese & Culture",
+    exam: null,
+    bonus: true,
+    description:
+      "How Brazilians really talk and live: the small words, spoken short forms and mild slang of everyday speech, the padaria, the boteco and making plans, and the celebrations, soccer, manners and superstitions behind them.",
   },
 ];
 
@@ -186,7 +203,8 @@ export async function findPortugueseLesson(levelPath: string, slug: string): Pro
 export async function nextPortugueseLesson(
   completedByLevel: Partial<Record<PortugueseLevelPath, Record<string, boolean>>>
 ): Promise<{ level: PortugueseLevelInfo; lesson: Lesson; unit: ModuleUnit | undefined } | null> {
-  const levels = PORTUGUESE_LEVELS;
+  // The bonus level is separate, as on the website.
+  const levels = PORTUGUESE_LEVELS.filter((l) => !l.bonus);
   let start = 0;
   for (let i = levels.length - 1; i >= 0; i--) {
     if (Object.values(completedByLevel[levels[i].levelPath] ?? {}).some(Boolean)) {

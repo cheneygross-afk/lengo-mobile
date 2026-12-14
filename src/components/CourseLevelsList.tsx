@@ -22,7 +22,8 @@ import type { SpeechLang } from "@/lib/speech";
 
 type Nav = Pick<NativeStackNavigationProp<AppStackParamList>, "navigate">;
 
-type LevelInfo<K extends string> = { key: K; levelPath: string; label: string; exam: string | null; description: string };
+/** bonus: a module after the levels, shown with the website's "Bonus" badge and in its teal. */
+type LevelInfo<K extends string> = { key: K; levelPath: string; label: string; exam: string | null; description: string; bonus?: boolean };
 
 export type LevelsKit<K extends string> = {
   /** "fr", "de", "pt": the course's app-content folder and levelPath prefix. */
@@ -113,22 +114,24 @@ export default function CourseLevelsList<K extends string>({ kit, navigation }: 
       <View style={styles.cards}>
         {kit.levels.map((level, i) => {
           const count = counts[level.key];
+          const color = level.bonus ? colors.sea : levelColor(i);
           return (
-            <Pressable accessibilityLabel={`${level.label}${level.exam ? `, ${level.exam}` : ""}, ${level.description}, ${count ? `${count.done} of ${count.total} required completed` : "Loading"}`} accessibilityRole="button"
+            <Pressable accessibilityLabel={`${level.label}${level.bonus ? ", Bonus" : ""}${level.exam ? `, ${level.exam}` : ""}, ${level.description}, ${count ? `${count.done} of ${count.total} required completed` : "Loading"}`} accessibilityRole="button"
               key={level.key}
-              style={[styles.card, { borderLeftColor: levelColor(i) }]}
+              style={[styles.card, { borderLeftColor: color }]}
               onPress={() => kit.openLevel(navigation, level.key)}
             >
               <View style={styles.cardTop}>
                 <Text style={styles.cardName}>{level.label}</Text>
                 {level.exam ? <Text style={styles.cardExam}>{level.exam}</Text> : null}
+                {level.bonus ? <Text style={styles.cardExam}>Bonus</Text> : null}
               </View>
               {kit.descriptionLang ? (
                 <TapText text={level.description} lang={kit.descriptionLang} mode="mixed" style={styles.cardDescription} />
               ) : (
                 <Text style={styles.cardDescription}>{level.description}</Text>
               )}
-              <ProgressBar done={count?.done ?? 0} total={count?.total ?? 0} color={levelColor(i)} />
+              <ProgressBar done={count?.done ?? 0} total={count?.total ?? 0} color={color} />
               <Text style={styles.cardMeta}>
                 {count ? `${count.done} of ${count.total} required completed` : "Loading…"}
               </Text>
