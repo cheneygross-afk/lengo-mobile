@@ -95,12 +95,12 @@ never here. `src/content-sync.json` records each synced file's hash.
   `--only src/lib/glossary`.
 - `npm run verify-content` fails if a synced file was edited here.
 - The website's "Sync content to mobile" job that used to open a sync PR here is
-  **not running**, so bundled content drifts until someone syncs by hand. As of
-  2026-12-13 a full sync stops on four lesson files that now import website-only
-  code (`en-units.ts`, `ja-alphabets.ts`, `ko-hangul.ts`, `ko-units.ts` import
-  `./en/finish`, `./ja/finish`, `./ko/finish`) and on the website's new
-  `courseTiles.ts`. Either port those helpers or add the files to the script's
-  excluded lists; until then sync folder by folder with `--only`.
+  **not running**, so bundled content drifts until someone syncs by hand. Last
+  full sync: 2026-12-13. It now also copies the helpers the English, Japanese and
+  Korean lesson files import (`src/lib/lessons/en`, `ja`, `ko` and
+  `zh/patch.ts`). If a sync stops on a file that imports something the app
+  doesn't have, either add what it imports to the script's lists or add the file
+  to its excluded list.
 
 The new Spanish course is not synced at all: the app downloads it.
 
@@ -136,9 +136,15 @@ Screenshots: `store-assets/`, and the iPad set in the owner's project files
   and `APPLE_PRIVATE_KEY` (a Sign in with Apple key from the Apple Developer
   account), and apply `supabase/schema_apple_signin_tokens.sql` from the lengo repo.
   Until then deletion still works; the token just isn't revoked.
-- **Google sign-in.** Create the Google OAuth client ids (web and iOS) and put them
-  in `src/lib/auth/oauthIds.ts`, add Google as a provider in Supabase, then make a
-  new store build.
-- **Crash reporting.** The app only reports errors its own error screen catches,
-  to the website's event log. A crash reporter (Sentry or similar) needs an
-  account and a new store build.
+- **Google sign-in.** Works on iPhone and Android once the Google client ids exist;
+  the button is hidden until then. Steps: `docs/google-sign-in.md`.
+- **Crash reporting.** Errors in the app's own code (including failed promises) go
+  to the website's event log with the app version and build. Native crashes are
+  only in App Store Connect and the Play Console; what a crash reporter would need
+  is written down in `docs/crash-reporting.md`.
+- **Store listing.** New listing text and privacy-label answers to paste into App
+  Store Connect and Google Play: `docs/store-listing.md`. The app is iPhone only
+  from the next store build; read "Devices" there first.
+- **Reminder wording.** The study reminders' texts (`src/lib/studyReminder.ts`)
+  include two new ones, "Keep your N-day streak" and "It's been a week"; change
+  them there if you want other words.

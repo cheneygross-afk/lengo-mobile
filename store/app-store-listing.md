@@ -1,5 +1,9 @@
 # Deep End (Spanish app): App Store and Google Play listing
 
+> **2026-12-13:** the listing text and the privacy-label answers now live in
+> `docs/store-listing.md` (both apps). Where this file and that one differ, that
+> one is current. This file keeps the product ids, review notes and screenshots.
+
 The store listing for the Spanish app, matched to what the app does as of version
 1.0.5 plus the December 2026 audit fixes. Character counts are checked against
 Apple's limits. The other app, Deep End Languages (Japanese, French, German,
@@ -18,9 +22,9 @@ here should mention Japanese, hiragana, katakana or kanji.
 - **Secondary category:** Reference
 - **Price:** Free, with in-app subscriptions (below)
 - **Copyright:** 2026 BBC LLC
-- **Devices:** iPhone and iPad. `supportsTablet` is true in app.json, and Apple does
-  not allow removing iPad support from an app that has been released with it, so
-  iPad stays. That makes iPad screenshots required (see Screenshots).
+- **Devices:** iPhone only from the next store build (`supportsTablet` is false in
+  app.json since 2026-12-13). Apple refuses that if a build with iPad support was
+  already released; see "Devices" in `docs/store-listing.md`.
 - **Age rating:** answer Apple's questionnaire again for this version. The app now
   has Talk with Luz (an AI chat partner) and in-app purchases, which the newer
   questionnaire asks about. Do not carry over the old 4+ answer without checking.
@@ -157,8 +161,8 @@ https://deependspanish.com/support.
 ## Screenshots
 - **iPhone 6.9" (1320 x 2868):** required. Current files: `store-assets/ios/`.
   Retake any that still show the old course list or the old Home.
-- **iPad 13" (2064 x 2752):** required because iPad is supported. They exist in the
-  owner's project files: `deep-end-marketing/ipad-13-screenshots`. Upload those.
+- **iPad 13" (2064 x 2752):** only needed if iPad support has to stay (see Devices).
+  They exist in the owner's project files: `deep-end-marketing/ipad-13-screenshots`.
 - **Google Play phone:** `store-assets/play/`.
 - Suggested set: Home with "Up next", a unit of the course, a lesson question,
   Talk with Luz, a story with a tapped word, flashcards.
@@ -172,11 +176,12 @@ Suggested review note:
 > Deep End teaches Spanish. You can try the first lesson without an account from the welcome screen, or sign in with the provided account, which has Premium. Lessons are on the Learn tab; Talk with Luz (an AI conversation partner) is on the Talk tab; the subscriptions are under Settings > Premium and on any locked lesson. Account deletion is at the bottom of Settings. The microphone is used only for optional speaking practice and for talking to Luz.
 
 ## Before the next submission
-1. Upload the iPad screenshots (above).
+1. Check whether iPad support can be dropped (Devices, above); if not, set
+   `supportsTablet` back to true and upload the iPad screenshots.
 2. Answer the age-rating questionnaire again (AI chat, in-app purchases).
 3. Update the privacy label to the table above (Device ID, Diagnostics and the
    Luz and writing text are new since the first submission).
 4. Apply the website's Sign in with Apple key and table (README, "Owner steps") so
    account deletion revokes the Apple token, which guideline 5.1.1(v) requires.
 5. Google sign-in stays hidden until the Google client ids are created and filled
-   in (`src/lib/auth/oauthIds.ts`). That needs a new store build.
+   in (`docs/google-sign-in.md`). That needs a new store build.
