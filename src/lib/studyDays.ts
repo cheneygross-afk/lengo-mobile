@@ -25,6 +25,8 @@ import {
   type StudyDayRow,
   type StudyDays,
 } from "@/lib/studyCredit";
+// studyReminder.ts imports this file too; each only calls the other from inside functions.
+import { queueStudyReminders } from "./studyReminder";
 
 const DAYS_KEY = "deepend-study-days";
 const DEVICE_KEY = "deepend-device-id";
@@ -109,7 +111,12 @@ async function creditNow(minutes: number, opts: { counts: boolean }): Promise<Cr
   const summary = await getStudySummary(now);
   await writeJSON(LONGEST_KEY, summary.streak.longest);
   schedulePush();
-  return { ...summary, dayJustCounted: opts.counts && !alreadyCounted, minutesAdded: Math.max(0, minutes) };
+  const dayJustCounted = opts.counts && !alreadyCounted;
+  // Today now counts (a lesson, flashcards, a story, a review): the phone
+  // reminders move ahead, so "keep your streak" isn't shown for a day
+  // that is already safe (lib/studyReminder.ts).
+  if (dayJustCounted) void queueStudyReminders();
+  return { ...summary, dayJustCounted, minutesAdded: Math.max(0, minutes) };
 }
 
 /** creditStudy that adds its minutes only once a day per `key` (a story,

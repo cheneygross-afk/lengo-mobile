@@ -1,6 +1,6 @@
 import { Component, type ReactNode } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { trackError, trackEvent } from "@/lib/analytics";
+import { errorSnapshot, errorSummary, trackError, trackSavedError } from "@/lib/analytics";
 import { readJSON, writeJSON } from "@/lib/storage/asyncStore";
 import { colors, fonts } from "@/ui/theme";
 
@@ -28,7 +28,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
       <View style={s.wrap}>
         <Text style={s.title}>Something went wrong</Text>
         <Text style={s.body}>Sorry about that. We've been told about it. Your progress is safe.</Text>
-        <Pressable
+        <Pressable accessibilityLabel="Try again"
           style={({ pressed }) => [s.btn, pressed && { opacity: 0.9 }]}
           onPress={() => this.setState({ failed: false })}
           accessibilityRole="button"
@@ -40,8 +40,54 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
   }
 }
 
+// At most this many promise errors are sent per run of the app, each
+// message once, so one failing request in a loop can't flood the log.
+const MAX_PROMISE_REPORTS = 8;
+
+/**
+ * Errors in promises that nothing caught (an `async` tap handler that
+ * threw, a rejected request with no catch). React Native only warns about
+ * these while developing; in a store build they vanished without a trace.
+ * Hermes, the app's JavaScript engine, can report them: each is logged as
+ * "app_error" with where: "promise" (app audit 2026-12-13).
+ */
+function installPromiseErrorReporting(): void {
+  // In development React Native shows these itself; leave its tracker in place.
+  if (typeof __DEV__ !== "undefined" && __DEV__) return;
+  const hermes = (globalThis as unknown as {
+    HermesInternal?: {
+      enablePromiseRejectionTracker?: (options: {
+        allRejections: boolean;
+        onUnhandled: (id: number, rejection: unknown) => void;
+        onHandled: (id: number) => void;
+      }) => void;
+    };
+  }).HermesInternal;
+  if (!hermes?.enablePromiseRejectionTracker) return;
+  const seen = new Set<string>();
+  try {
+    hermes.enablePromiseRejectionTracker({
+      allRejections: true,
+      onUnhandled: (_id, rejection) => {
+        try {
+          const { message } = errorSummary(rejection);
+          if (seen.size >= MAX_PROMISE_REPORTS || seen.has(message)) return;
+          seen.add(message);
+          trackError(rejection, "promise");
+        } catch {
+          // reporting must never throw
+        }
+      },
+      onHandled: () => {},
+    });
+  } catch {
+    // an engine without the tracker: nothing to install
+  }
+}
+
 /** Fatal JS errors outside React drawing (a failed tap handler, a promise): logged too. */
 export function installGlobalErrorReporting(): void {
+  installPromiseErrorReporting();
   // ErrorUtils is React Native's global error hook (absent on the web build).
   const g = globalThis as unknown as {
     ErrorUtils?: { getGlobalHandler: () => (e: unknown, fatal?: boolean) => void; setGlobalHandler: (h: (e: unknown, fatal?: boolean) => void) => void };
@@ -52,7 +98,7 @@ export function installGlobalErrorReporting(): void {
   void readJSON<Record<string, unknown> | null>(PENDING_KEY, null).then((pending) => {
     if (!pending) return;
     void writeJSON(PENDING_KEY, null);
-    trackEvent("app_error", { ...pending, where: "global", fatal: true, lastRun: true });
+    trackSavedError(pending);
   });
   const previous = eu.getGlobalHandler();
   eu.setGlobalHandler((error, fatal) => {
@@ -60,8 +106,7 @@ export function installGlobalErrorReporting(): void {
     if (!fatal) return previous(error, fatal);
     // A fatal error closes the app: keep it on the phone so the next
     // launch sends it if this send doesn't make it, and give both a moment.
-    const e = error instanceof Error ? error : new Error(String(error));
-    void writeJSON(PENDING_KEY, { message: e.message.slice(0, 300), stack: (e.stack ?? "").split("\n").slice(0, 8).join("\n").slice(0, 1000) });
+    void writeJSON(PENDING_KEY, errorSnapshot(error));
     setTimeout(() => previous(error, fatal), 400);
   });
 }
