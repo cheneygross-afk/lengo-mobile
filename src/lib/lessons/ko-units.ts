@@ -2,6 +2,7 @@
 import type { Lesson, WriteExercise } from "./types";
 import type { UnitOutline } from "./units";
 import { buildKoreanUnitReview, type KoreanLevelCode } from "./ko-unit-reviews";
+import { american, finishKoreanLesson } from "./ko/finish";
 
 // Shared plumbing for the Korean course levels (see ko-course.ts), the same
 // as the Portuguese course's pt-units.ts: a level is a list of units, each
@@ -33,6 +34,13 @@ export function buildKoreanLevel(levelCode: KoreanLevelCode, defs: KoreanUnitDef
       const extra = [...u.lessons.filter((l) => l.optional), ...(u.extra ?? [])].map((l) => ({ ...l, optional: true }));
       return { def: u, number: i + 1, lessons: [...main, ...(review ? [review] : []), ...extra] };
     });
+  // The served frame (ko/finish.ts): goals, heard and said items, warm-ups,
+  // American English. Warm-ups draw on the level's earlier units.
+  const prior: Lesson[][] = [];
+  for (const u of built) {
+    u.lessons = u.lessons.map((l) => finishKoreanLesson(l, u.def.title, u.number, prior));
+    prior.push(u.lessons.filter((l) => !l.unitReview));
+  }
   const lessons = built.flatMap((u) => u.lessons).map((lesson, i) => ({ ...lesson, number: i + 1 }));
   const units: UnitOutline[] = built.map(({ def, number, lessons: unitLessons }) => ({
     id: `ko-${levelCode.toLowerCase()}-${def.id}`,
@@ -40,9 +48,9 @@ export function buildKoreanLevel(levelCode: KoreanLevelCode, defs: KoreanUnitDef
     // this field (it takes levelPath as its own prop).
     levelPath: levelPath as unknown as UnitOutline["levelPath"],
     number,
-    label: `Unit ${number} · ${def.title}`,
-    title: def.title,
-    description: def.description,
+    label: `Unit ${number} · ${american(def.title)}`,
+    title: american(def.title),
+    description: american(def.description),
     requiredSlugs: unitLessons.filter((l) => !l.optional).map((l) => l.slug),
     optionalSlugs: unitLessons.filter((l) => l.optional).map((l) => l.slug),
   }));

@@ -2,6 +2,7 @@
 import type { Lesson } from "./types";
 import type { UnitOutline } from "./units";
 import { withEnglishUnitReview, type EnglishLevelCode } from "./en-unit-reviews";
+import { finishEnglishLesson } from "./en/finish";
 
 // Shared plumbing for the English for Spanish speakers levels (see
 // en-course.ts): a level is a list of units, each one a run of lessons
@@ -27,6 +28,14 @@ export function buildEnglishLevel(levelPath: string, defs: EnglishUnitDef[]): En
   const withReviews = defs
     .filter((u) => u.lessons.length > 0)
     .map((u, i) => ({ ...u, lessons: withEnglishUnitReview(code, { id: u.id, number: i + 1, title: u.title, lessons: u.lessons }) }));
+  // The served frame (en/finish.ts): goals, heard and said items, warm-ups,
+  // Latin American Spanish, short cards. Warm-ups draw on the level's
+  // earlier units.
+  const prior: Lesson[][] = [];
+  withReviews.forEach((u, i) => {
+    u.lessons = u.lessons.map((l) => finishEnglishLesson(l, u.title, i + 1, prior));
+    prior.push(u.lessons.filter((l) => !l.unitReview && !l.optional));
+  });
   const lessons = withReviews.flatMap((u) => u.lessons).map((lesson, i) => ({ ...lesson, number: i + 1 }));
   const units: UnitOutline[] = withReviews.map((u, i) => ({
     id: `${levelPath.replace("/", "-")}-${u.id}`,

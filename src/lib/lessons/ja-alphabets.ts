@@ -1,7 +1,10 @@
 // Synced from cheneygross-afk/lengo:src/lib/lessons/ja-alphabets.ts by scripts/sync-content.mjs -- edit it there, not here.
 import type { Lesson } from "./types";
+import { finishKana } from "./ja/finish";
 
-export const JA_ALPHABETS_LESSONS: Lesson[] = [
+// The module as written; JA_ALPHABETS_LESSONS (below) is what is served,
+// with the audit fixes and the closing Kana Check (ja/finish.ts).
+const KANA_LESSONS: Lesson[] = [
   {
     "slug": "how-hiragana-works",
     "level": "JA-Alphabets",
@@ -2914,3 +2917,5 @@ export const JA_ALPHABETS_LESSONS: Lesson[] = [
     ]
   }
 ];
+
+export const JA_ALPHABETS_LESSONS: Lesson[] = finishKana(KANA_LESSONS);
