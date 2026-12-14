@@ -93,7 +93,7 @@ export default function PlanLock({
       {STORE_IAP ? <ApplePlans course={course} /> : null}
       {canLinkToWebPlans() ? (
         <>
-          <Pressable
+          <Pressable accessibilityLabel={`${opening ? "Opening…" : STORE_IAP ? "Or buy on the website" : "See plans"}`}
             style={[s.btn, STORE_IAP && s.btnQuiet, opening && s.btnDisabled]}
             disabled={opening}
             accessibilityRole="button"

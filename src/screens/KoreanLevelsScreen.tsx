@@ -124,7 +124,7 @@ export default function KoreanLevelsScreen({ navigation }: Props) {
       );
     }
     return (
-      <Pressable accessibilityRole="button"
+      <Pressable accessibilityLabel={`${level.label}${level.exam ? `, ${level.exam}` : ""}, ${level.description}`} accessibilityRole="button"
         key={level.key}
         style={[styles.card, { borderLeftColor: color }]}
         onPress={() => navigation.navigate("LessonList", { koreanLevel: level.key })}
@@ -141,7 +141,7 @@ export default function KoreanLevelsScreen({ navigation }: Props) {
         Bite-sized, self-paced Korean lessons organized by level and lined up with the TOPIK. Tap any Korean word to hear it.
       </Text>
       {next && (
-        <Pressable accessibilityRole="button"
+        <Pressable accessibilityLabel={`${next.levelPath === "ko/hangul" && next.lesson.number === 1 ? "Start" : "Continue"} · ${next.label}${next.unitLabel ? ` · ${next.unitLabel}` : ""}, Lesson ${next.lesson.number}: ${next.title}`} accessibilityRole="button"
           style={styles.continueCard}
           onPress={() => navigation.navigate("LessonRunner", { slug: next.lesson.slug, levelPath: next.levelPath })}
         >
@@ -163,25 +163,25 @@ export default function KoreanLevelsScreen({ navigation }: Props) {
         </>
       )}
       <View style={styles.links}>
-        <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("TodayReview", { lang: "ko" })}>
+        <Pressable accessibilityLabel="Today's review, The questions you missed in Korean lessons, then your Korean flashcards." accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("TodayReview", { lang: "ko" })}>
           <Text style={styles.linkTitle}>Today's review</Text>
           <Text style={styles.linkBody}>The questions you missed in Korean lessons, then your Korean flashcards.</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("StudyTools", { lang: "ko" })}>
+        <Pressable accessibilityLabel="Study tools, Grammar guides, verb conjugation, vocabulary, TOPIK practice, writing and a placement test." accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("StudyTools", { lang: "ko" })}>
           <Text style={styles.linkTitle}>Study tools</Text>
           <Text style={styles.linkBody}>Grammar guides, verb conjugation, vocabulary, TOPIK practice, writing and a placement test.</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("ReadingLevels", { lang: "ko" })}>
+        <Pressable accessibilityLabel="Stories, Original Korean stories from Beginner to Mastery, with audio and questions. Tap any word for its meaning." accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("ReadingLevels", { lang: "ko" })}>
           <Text style={styles.linkTitle}>Stories</Text>
           <Text style={styles.linkBody}>
             Original Korean stories from Beginner to Mastery, with audio and questions. Tap any word for its meaning.
           </Text>
         </Pressable>
-        <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("Flashcards", { lang: "ko" })}>
+        <Pressable accessibilityLabel="Flashcards, Star a word or sentence in any lesson to add it to your Korean flashcards." accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("Flashcards", { lang: "ko" })}>
           <Text style={styles.linkTitle}>Flashcards</Text>
           <Text style={styles.linkBody}>Star a word or sentence in any lesson to add it to your Korean flashcards.</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("Review", { lang: "ko" })}>
+        <Pressable accessibilityLabel="Saved lessons, The Korean lessons you saved to review." accessibilityRole="button" style={styles.link} onPress={() => navigation.navigate("Review", { lang: "ko" })}>
           <Text style={styles.linkTitle}>Saved lessons</Text>
           <Text style={styles.linkBody}>The Korean lessons you saved to review.</Text>
         </Pressable>

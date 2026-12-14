@@ -96,7 +96,7 @@ export default function CourseLevelsList<K extends string>({ kit, navigation }: 
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.subtitle}>{kit.subtitle}</Text>
       {next && (
-        <Pressable accessibilityRole="button"
+        <Pressable accessibilityLabel={`${next.levelPath === `${kit.course}/a1` && next.lesson.number === 1 ? "Start" : "Continue"} · ${next.label}${next.unitLabel ? ` · ${next.unitLabel}` : ""}, Lesson ${next.lesson.number}: ${next.title}`} accessibilityRole="button"
           style={styles.continueCard}
           onPress={() => navigation.navigate("LessonRunner", { slug: next.lesson.slug, levelPath: next.levelPath })}
         >
@@ -114,7 +114,7 @@ export default function CourseLevelsList<K extends string>({ kit, navigation }: 
         {kit.levels.map((level, i) => {
           const count = counts[level.key];
           return (
-            <Pressable accessibilityRole="button"
+            <Pressable accessibilityLabel={`${level.label}${level.exam ? `, ${level.exam}` : ""}, ${level.description}, ${count ? `${count.done} of ${count.total} required completed` : "Loading"}`} accessibilityRole="button"
               key={level.key}
               style={[styles.card, { borderLeftColor: levelColor(i) }]}
               onPress={() => kit.openLevel(navigation, level.key)}

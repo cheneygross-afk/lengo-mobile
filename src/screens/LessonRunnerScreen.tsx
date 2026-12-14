@@ -42,6 +42,7 @@ import {
   langForLevel,
   langForLevelPath,
   preloadSpeech,
+  setSpeechPage,
   stopAllAudio,
   warmSpeech,
   ENGLISH_LANG,
@@ -90,7 +91,7 @@ import { setListenFirst, useListenFirst } from "@/lib/listenFirstPref";
 import { isLazyLevelPath, lazyLevelIfLoaded, loadLazyLevel, type LazyLevelData } from "@/lib/lessons/lazyLevels";
 import LevelDownload from "@/components/LevelDownload";
 import JustForYou from "@/components/JustForYou";
-import { findStep, isOpeningStep, lessonOfStep, loadNewCourse, loadNewUnit, stepAfter, unitOf as newUnitOf, type NewCourse, type NewStep, type NewUnit, type NewUnitData } from "@/lib/lessons/newCourse";
+import { findStep, isOpeningStep, lessonOfStep, loadNewCourse, loadNewUnit, stepAfter, stepPage, unitOf as newUnitOf, type NewCourse, type NewStep, type NewUnit, type NewUnitData } from "@/lib/lessons/newCourse";
 import { INTEREST_TOPICS, pickVersion, TOPIC_EMOJI, TOPIC_LABELS, TOPIC_LABELS_ES, type InterestTopic } from "@/lib/interests";
 
 // The new Spanish course's lessons check after every two cards, as on the website.
@@ -194,6 +195,14 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
       cancelled = true;
     };
   }, [newKey, newRetry]);
+  // A free step's audio also works before sign-in: the website records its
+  // clips for a guest who says which page they are on (lib/speech.ts).
+  // Declared before the audio is made ready below, so it is set first.
+  const freePage = newData?.step.free ? stepPage(newData.step) : null;
+  useEffect(() => {
+    setSpeechPage(freePage);
+    return () => setSpeechPage(null);
+  }, [freePage]);
   const newTopics = useMemo(
     () => (newData?.step.kind === "task" ? INTEREST_TOPICS.filter((t) => newData.data.task?.topics[t]) : []),
     [newData]
@@ -1141,13 +1150,13 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
             <Text style={s.topicText}>
               {TOPIC_EMOJI[shownTopic]} {(newData?.unit.spanishScreens ? TOPIC_LABELS_ES : TOPIC_LABELS)[shownTopic]}
             </Text>
-            <Pressable onPress={() => setChoosingTopic((c) => !c)} hitSlop={8} accessibilityRole="button">
+            <Pressable accessibilityLabel={`${newData?.unit.spanishScreens ? "Cambiar de tema" : "Change topic"}`} onPress={() => setChoosingTopic((c) => !c)} hitSlop={8} accessibilityRole="button">
               <Text style={s.topicChange}>{newData?.unit.spanishScreens ? "Cambiar de tema" : "Change topic"}</Text>
             </Pressable>
             {choosingTopic && (
               <View style={s.topicChoices}>
                 {newTopics.map((t) => (
-                  <Pressable accessibilityRole="button"
+                  <Pressable accessibilityLabel={`${TOPIC_EMOJI[t]} ${(newData?.unit.spanishScreens ? TOPIC_LABELS_ES : TOPIC_LABELS)[t]}`} accessibilityRole="button"
                     key={t}
                     onPress={() => {
                       setTopic(t);
@@ -1192,7 +1201,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
               </Text>
             ) : null}
             {audioSkip ? (
-              <Pressable accessibilityRole="button" hitSlop={10} onPress={() => setAudioReady(true)}>
+              <Pressable accessibilityLabel="Start now" accessibilityRole="button" hitSlop={10} onPress={() => setAudioReady(true)}>
                 <Text style={s.audioSkip}>Start now</Text>
               </Pressable>
             ) : null}
@@ -1313,7 +1322,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
                     <LessonTables tables={allTables} lang={lang} accent={accent} />
                   </>
                 ) : (
-                  <Pressable hitSlop={8} onPress={() => setPeek(true)} accessibilityRole="button">
+                  <Pressable accessibilityLabel="👀 Peek at the table" hitSlop={8} onPress={() => setPeek(true)} accessibilityRole="button">
                     <Text style={s.peekBtn}>👀 Peek at the table</Text>
                   </Pressable>
                 )}
@@ -1352,7 +1361,7 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
           <View style={s.choiceCard}>
             <Text style={s.choiceTitle}>Save your progress</Text>
             <Text style={s.choiceBody}>Create your free account to keep this lesson and go on to the next one.</Text>
-            <Pressable accessibilityRole="button" style={[s.choicePrimary, { backgroundColor: accent }]} onPress={() => navigation.navigate("Signup" as never)}>
+            <Pressable accessibilityLabel="Create my free account" accessibilityRole="button" style={[s.choicePrimary, { backgroundColor: accent }]} onPress={() => navigation.navigate("Signup" as never)}>
               <Text style={s.choicePrimaryText}>Create my free account →</Text>
             </Pressable>
           </View>
@@ -1655,7 +1664,7 @@ function TeachStep({
         </View>
         );
       })}
-      <Pressable accessibilityRole="button" style={s.bigBtn} onPress={onContinue}>
+      <Pressable accessibilityLabel={`${nextIsQuestion ? "Check yourself" : "Continue"}`} accessibilityRole="button" style={s.bigBtn} onPress={onContinue}>
         <Text style={s.bigBtnText}>{nextIsQuestion ? "Check yourself" : "Continue"}</Text>
       </Pressable>
     </View>
@@ -1680,7 +1689,7 @@ function BuildIt({ steps, lang, accent }: { steps: BuildStep[]; lang: SpeechLang
         </View>
       ))}
       {shown < steps.length ? (
-        <Pressable style={s.buildBtn} onPress={() => setShown((n) => n + 1)} accessibilityRole="button">
+        <Pressable accessibilityLabel="Next step" style={s.buildBtn} onPress={() => setShown((n) => n + 1)} accessibilityRole="button">
           <Text style={s.buildBtnText}>Next step →</Text>
         </Pressable>
       ) : null}
@@ -1707,7 +1716,7 @@ function ReteachStep({ section, lang, accent, onContinue }: { section: LessonSec
           {ex.en ? <Text style={s.buildNote}>{ex.en}</Text> : null}
         </View>
       ))}
-      <Pressable accessibilityRole="button" style={s.bigBtn} onPress={onContinue}>
+      <Pressable accessibilityLabel="Try again" accessibilityRole="button" style={s.bigBtn} onPress={onContinue}>
         <Text style={s.bigBtnText}>Try again</Text>
       </Pressable>
     </View>
@@ -1798,34 +1807,34 @@ function CompleteStep({
         <>
           {nextSteps}
           <View style={s.secondaryRow}>
-            <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={onRedo}>
+            <Pressable accessibilityLabel="↻ Redo lesson" accessibilityRole="button" style={s.secondaryBtn} onPress={onRedo}>
               <Text style={s.secondaryBtnText}>↻ Redo lesson</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={onAddToReview} disabled={addedToReview}>
+            <Pressable accessibilityLabel={`${addedToReview ? "✓ Added to review" : "+ Add to review"}`} accessibilityRole="button" style={s.secondaryBtn} onPress={onAddToReview} disabled={addedToReview}>
               <Text style={s.secondaryBtnText}>{addedToReview ? "✓ Added to review" : "+ Add to review"}</Text>
             </Pressable>
           </View>
 
-          <Pressable accessibilityRole="button" style={[s.bigBtn, s.completeBtn]} disabled={finishing} onPress={onDone}>
+          <Pressable accessibilityLabel={`${finishing ? "Saving…" : "Back to lessons"}`} accessibilityRole="button" style={[s.bigBtn, s.completeBtn]} disabled={finishing} onPress={onDone}>
             <Text style={s.bigBtnText}>{finishing ? "Saving…" : "Back to lessons"}</Text>
           </Pressable>
         </>
       ) : (
         <>
-          <Pressable accessibilityRole="button" style={[s.bigBtn, s.completeBtn]} disabled={finishing} onPress={onRedo}>
+          <Pressable accessibilityLabel="↻ Try again" accessibilityRole="button" style={[s.bigBtn, s.completeBtn]} disabled={finishing} onPress={onRedo}>
             <Text style={s.bigBtnText}>↻ Try again</Text>
           </Pressable>
           <View style={[s.secondaryRow, s.retryRow]}>
             {nextLessonTitle ? (
-              <Pressable accessibilityRole="button" style={s.secondaryBtn} disabled={finishing} onPress={onNextLesson}>
+              <Pressable accessibilityLabel="Continue to next lesson" accessibilityRole="button" style={s.secondaryBtn} disabled={finishing} onPress={onNextLesson}>
                 <Text style={s.secondaryBtnText}>Continue to next lesson</Text>
               </Pressable>
             ) : null}
-            <Pressable accessibilityRole="button" style={s.secondaryBtn} disabled={finishing} onPress={onDone}>
+            <Pressable accessibilityLabel="Back to lessons" accessibilityRole="button" style={s.secondaryBtn} disabled={finishing} onPress={onDone}>
               <Text style={s.secondaryBtnText}>Back to lessons</Text>
             </Pressable>
           </View>
-          <Pressable accessibilityRole="button" onPress={onAddToReview} disabled={addedToReview} hitSlop={8}>
+          <Pressable accessibilityLabel={`${addedToReview ? "✓ Added to review" : "+ Add to review"}`} accessibilityRole="button" onPress={onAddToReview} disabled={addedToReview} hitSlop={8}>
             <Text style={s.retryLink}>{addedToReview ? "✓ Added to review" : "+ Add to review"}</Text>
           </Pressable>
         </>
@@ -1867,11 +1876,11 @@ function PracticeChoice({
           : "That's all the practice this lesson has. On to the next one!"}
       </Text>
       {moreCount > 0 && (
-        <Pressable accessibilityRole="button" style={[s.choiceSecondary, { borderColor: accent }]} onPress={onKeepPracticing}>
+        <Pressable accessibilityLabel={`🔁 Keep practicing (${moreCount} more)`} accessibilityRole="button" style={[s.choiceSecondary, { borderColor: accent }]} onPress={onKeepPracticing}>
           <Text style={[s.choiceSecondaryText, { color: accent }]}>🔁 Keep practicing ({moreCount} more)</Text>
         </Pressable>
       )}
-      <Pressable accessibilityRole="button" style={[s.choicePrimary, { backgroundColor: accent }]} onPress={onMoveOn}>
+      <Pressable accessibilityLabel="I'm ready to move on" accessibilityRole="button" style={[s.choicePrimary, { backgroundColor: accent }]} onPress={onMoveOn}>
         <Text style={s.choicePrimaryText}>I&apos;m ready to move on →</Text>
       </Pressable>
     </View>

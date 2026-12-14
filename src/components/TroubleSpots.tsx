@@ -93,7 +93,7 @@ export default function TroubleSpots({
             </Text>
             {sp.title}
           </Text>
-          <Pressable style={s.btn} onPress={() => onOpen(sp.slug)} accessibilityRole="button">
+          <Pressable accessibilityLabel="Go over it now" style={s.btn} onPress={() => onOpen(sp.slug)} accessibilityRole="button">
             <Text style={s.btnText}>Go over it now →</Text>
           </Pressable>
         </View>

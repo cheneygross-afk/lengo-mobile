@@ -179,7 +179,7 @@ export default function LoginScreen({ navigation }: Props) {
           />
           {error ? <Text style={styles.error}>{error}</Text> : null}
           {resetNote ? <Text style={styles.note}>{resetNote}</Text> : null}
-          <Pressable accessibilityRole="button"
+          <Pressable accessibilityLabel={submitting ? "Logging in" : "Log in"} accessibilityRole="button"
             style={({ pressed }) => [
               styles.button,
               pressed && styles.buttonPressed,
@@ -198,12 +198,12 @@ export default function LoginScreen({ navigation }: Props) {
         )}
 
         {!school && (
-          <Pressable onPress={() => void forgotPassword()} hitSlop={8} disabled={resetting} accessibilityRole="button">
+          <Pressable accessibilityLabel={`${resetting ? "Sending…" : "Forgot password?"}`} onPress={() => void forgotPassword()} hitSlop={8} disabled={resetting} accessibilityRole="button">
             <Text style={styles.forgot}>{resetting ? "Sending…" : "Forgot password?"}</Text>
           </Pressable>
         )}
         {!IS_LANGUAGES_APP && (
-          <Pressable
+          <Pressable accessibilityLabel={`${school ? "Log in with email instead" : "School login (class code)"}`}
             accessibilityRole="button"
             hitSlop={8}
             onPress={() => {
@@ -217,7 +217,7 @@ export default function LoginScreen({ navigation }: Props) {
           </Pressable>
         )}
         {!school && (
-          <Pressable accessibilityRole="button" onPress={() => navigation.navigate("Signup")} hitSlop={8}>
+          <Pressable accessibilityLabel="Don't have an account? Sign up" accessibilityRole="button" onPress={() => navigation.navigate("Signup")} hitSlop={8}>
             <Text style={styles.footer}>Don't have an account? Sign up</Text>
           </Pressable>
         )}

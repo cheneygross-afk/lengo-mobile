@@ -121,17 +121,17 @@ function Quiz({ video, onClose }: { video: LessonVideo; onClose: () => void }) {
             />
             <StudyCreditNote result={credit} />
             <View style={s.row}>
-              <Pressable onPress={restart} accessibilityRole="button" style={s.outlineBtn}>
+              <Pressable accessibilityLabel={`${t.retry}`} onPress={restart} accessibilityRole="button" style={s.outlineBtn}>
                 <Text style={s.outlineBtnText}>{t.retry}</Text>
               </Pressable>
-              <Pressable
+              <Pressable accessibilityLabel="YouTube"
                 onPress={() => void Linking.openURL(videoUrlFor(video.videoId))}
                 accessibilityRole="link"
                 style={s.outlineBtn}
               >
                 <Text style={s.outlineBtnText}>YouTube ↗</Text>
               </Pressable>
-              <Pressable onPress={onClose} accessibilityRole="button" style={s.primaryBtn}>
+              <Pressable accessibilityLabel={`${t.close}`} onPress={onClose} accessibilityRole="button" style={s.primaryBtn}>
                 <Text style={s.primaryBtnText}>{t.close}</Text>
               </Pressable>
             </View>
@@ -153,7 +153,7 @@ function Quiz({ video, onClose }: { video: LessonVideo; onClose: () => void }) {
                 const showCorrect = picked !== null && i === q.answerIndex;
                 const showWrong = picked === i && i !== q.answerIndex;
                 return (
-                  <Pressable
+                  <Pressable accessibilityLabel={`${q.options[i]}`}
                     key={i}
                     disabled={picked !== null}
                     onPress={() => pick(i)}
@@ -182,7 +182,7 @@ function Quiz({ video, onClose }: { video: LessonVideo; onClose: () => void }) {
                   />
                   <TapText text={q.explanation} lang={LANG} mode={textMode} style={s.feedbackBody} />
                   {q.atSeconds !== undefined ? (
-                    <Pressable
+                    <Pressable accessibilityLabel={`${t.rewatch} ${formatTimestamp(q.atSeconds)}`}
                       onPress={() => void Linking.openURL(videoUrlAt(video.videoId, q.atSeconds!))}
                       accessibilityRole="link"
                       hitSlop={6}
@@ -193,7 +193,7 @@ function Quiz({ video, onClose }: { video: LessonVideo; onClose: () => void }) {
                     </Pressable>
                   ) : null}
                 </View>
-                <Pressable onPress={next} accessibilityRole="button" style={[s.primaryBtn, s.nextBtn]}>
+                <Pressable accessibilityLabel={index + 1 < total ? t.next : t.finish} onPress={next} accessibilityRole="button" style={[s.primaryBtn, s.nextBtn]}>
                   <Text style={s.primaryBtnText}>{index + 1 < total ? t.next : t.finish} →</Text>
                 </Pressable>
               </>

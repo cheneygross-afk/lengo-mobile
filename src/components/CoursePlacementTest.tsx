@@ -185,7 +185,7 @@ export default function CoursePlacementTest<L extends string, Q extends Placemen
           <Text style={s.cardKicker}>We recommend starting at</Text>
           <Text style={s.cardLevel}>{label(result.recommendedLevel)}</Text>
           <Text style={s.cardBody}>{kit.recommendText(result)}</Text>
-          <Pressable
+          <Pressable accessibilityLabel={`Start at ${kit.levelName[result.recommendedLevel]}`}
             accessibilityRole="button"
             style={s.bigBtn}
             onPress={() => (kit.startAt ?? kit.openLevel)(navigation, result.recommendedLevel)}
@@ -193,11 +193,11 @@ export default function CoursePlacementTest<L extends string, Q extends Placemen
             <Text style={s.bigBtnText}>Start at {kit.levelName[result.recommendedLevel]}</Text>
           </Pressable>
           {also && (
-            <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => also.go(navigation)}>
+            <Pressable accessibilityLabel={`${also.label}`} accessibilityRole="button" style={s.secondaryBtn} onPress={() => also.go(navigation)}>
               <Text style={s.secondaryBtnText}>{also.label}</Text>
             </Pressable>
           )}
-          <Pressable accessibilityRole="button" style={s.secondaryBtn} onPress={() => kit.openAllLevels(navigation)}>
+          <Pressable accessibilityLabel="See all levels" accessibilityRole="button" style={s.secondaryBtn} onPress={() => kit.openAllLevels(navigation)}>
             <Text style={s.secondaryBtnText}>See all levels</Text>
           </Pressable>
         </View>
@@ -218,7 +218,7 @@ export default function CoursePlacementTest<L extends string, Q extends Placemen
             {missed.map((question) => (
               <View key={question.id} style={s.missed}>
                 <TapText text={kit.questionText(question)} lang={kit.lang} style={s.missedQuestion} />
-                <Pressable
+                <Pressable accessibilityLabel={`${kit.levelName[question.level]} · Review`}
                   accessibilityRole="button"
                   onPress={() =>
                     kit.loadLessonSlugs && !lessonSlugs?.has(question.relatedLessonSlug)
@@ -237,7 +237,7 @@ export default function CoursePlacementTest<L extends string, Q extends Placemen
           </>
         )}
 
-        <Pressable accessibilityRole="button" onPress={retake} hitSlop={8} style={{ marginTop: 18 }}>
+        <Pressable accessibilityLabel="← Retake the test" accessibilityRole="button" onPress={retake} hitSlop={8} style={{ marginTop: 18 }}>
           <Text style={s.retake}>← Retake the test</Text>
         </Pressable>
       </ScrollView>
@@ -252,7 +252,7 @@ export default function CoursePlacementTest<L extends string, Q extends Placemen
         {/* A true beginner would only be guessing. */}
         <View style={s.skipCard}>
           <Text style={s.skipText}>{kit.skip.text}</Text>
-          <Pressable style={s.skipBtn} accessibilityRole="button" onPress={() => kit.skip.go(navigation)}>
+          <Pressable accessibilityLabel={`${kit.skip.button}`} style={s.skipBtn} accessibilityRole="button" onPress={() => kit.skip.go(navigation)}>
             <Text style={s.skipBtnText}>{kit.skip.button}</Text>
           </Pressable>
         </View>
@@ -260,12 +260,12 @@ export default function CoursePlacementTest<L extends string, Q extends Placemen
         <Text style={s.progress}>Your progress is saved as you go, so you can stop and come back later.</Text>
         {saved && savedCount > 0 ? (
           <>
-            <Pressable accessibilityRole="button" style={s.bigBtn} onPress={() => begin(saved)}>
+            <Pressable accessibilityLabel={`Resume: question ${savedCount + 1} of ${kit.total}`} accessibilityRole="button" style={s.bigBtn} onPress={() => begin(saved)}>
               <Text style={s.bigBtnText}>
                 Resume: question {savedCount + 1} of {kit.total}
               </Text>
             </Pressable>
-            <Pressable
+            <Pressable accessibilityLabel="Start over"
               accessibilityRole="button"
               style={s.secondaryBtn}
               onPress={() => {
@@ -278,7 +278,7 @@ export default function CoursePlacementTest<L extends string, Q extends Placemen
             </Pressable>
           </>
         ) : (
-          <Pressable accessibilityRole="button" style={s.bigBtn} onPress={() => begin({})}>
+          <Pressable accessibilityLabel="Start the test" accessibilityRole="button" style={s.bigBtn} onPress={() => begin({})}>
             <Text style={s.bigBtnText}>Start the test</Text>
           </Pressable>
         )}
@@ -294,7 +294,7 @@ export default function CoursePlacementTest<L extends string, Q extends Placemen
         <Text style={s.progressTop}>
           Question {index + 1} of {kit.total} · Part {stage} of 2
         </Text>
-        <Pressable onPress={() => navigation.goBack()} hitSlop={8} accessibilityRole="button">
+        <Pressable accessibilityLabel="Save and exit" onPress={() => navigation.goBack()} hitSlop={8} accessibilityRole="button">
           <Text style={s.exit}>Save and exit</Text>
         </Pressable>
       </View>
@@ -317,11 +317,11 @@ export default function CoursePlacementTest<L extends string, Q extends Placemen
       </View>
 
       {answeredNow ? (
-        <Pressable accessibilityRole="button" style={s.bigBtn} onPress={goNext}>
+        <Pressable accessibilityLabel={`${kit.next(answers) ? "Next question" : "See my results"}`} accessibilityRole="button" style={s.bigBtn} onPress={goNext}>
           <Text style={s.bigBtnText}>{kit.next(answers) ? "Next question" : "See my results"}</Text>
         </Pressable>
       ) : (
-        <Pressable
+        <Pressable accessibilityLabel="I don't know -- skip"
           accessibilityRole="button"
           hitSlop={8}
           onPress={() => {

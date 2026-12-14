@@ -11,7 +11,7 @@ export default function NavCard({ icon, tint, title, body, onPress }: {
   onPress: () => void;
 }) {
   return (
-    <Pressable accessibilityRole="button" style={({ pressed }) => [styles.card, pressed && styles.pressed]} onPress={onPress}>
+    <Pressable accessibilityLabel={`${title}, ${body}`} accessibilityRole="button" style={({ pressed }) => [styles.card, pressed && styles.pressed]} onPress={onPress}>
       <IconTile name={icon} tint={tint} />
       <View style={styles.text}>
         <Text style={styles.title}>{title}</Text>

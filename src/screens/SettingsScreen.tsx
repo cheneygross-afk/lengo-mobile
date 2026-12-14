@@ -325,7 +325,7 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
         </View>
 
         <View style={s.saveRow}>
-          <Pressable accessibilityRole="button"
+          <Pressable accessibilityLabel={savingUsername ? "Saving" : "Save"} accessibilityRole="button"
             style={[s.saveBtn, savingUsername && s.buttonDisabled]}
             onPress={saveUsername}
             disabled={savingUsername}
@@ -344,7 +344,7 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
           <>
             <View style={s.passwordRow}>
               <Text style={s.passwordDots}>••••••••</Text>
-              <Pressable accessibilityRole="button"
+              <Pressable accessibilityLabel="Change" accessibilityRole="button"
                 onPress={() => {
                   setPasswordError(null);
                   setPasswordExpanded(true);
@@ -387,7 +387,7 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
             />
             {passwordError ? <Text style={s.errorText}>{passwordError}</Text> : null}
             <View style={s.saveRow}>
-              <Pressable accessibilityRole="button"
+              <Pressable accessibilityLabel={changingPassword ? "Saving" : "Save new password"} accessibilityRole="button"
                 style={[s.saveBtn, changingPassword && s.buttonDisabled]}
                 onPress={changePassword}
                 disabled={changingPassword || !newPassword || !confirmPassword}
@@ -398,7 +398,7 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
                   <Text style={s.saveBtnText}>Save new password</Text>
                 )}
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={cancelPasswordChange} disabled={changingPassword}>
+              <Pressable accessibilityLabel="Cancel" accessibilityRole="button" onPress={cancelPasswordChange} disabled={changingPassword}>
                 <Text style={s.cancelText}>Cancel</Text>
               </Pressable>
             </View>
@@ -411,7 +411,9 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
       <PremiumSettings />
 
       {canLinkToWebPlans() && !schoolStudent ? (
-      <Pressable accessibilityRole="button" style={s.premiumBtn} onPress={openPremium} disabled={openingPremium}>
+      <Pressable accessibilityLabel={`${openingPremium ? "Opening…" : STORE_IAP ? "Or get Premium on the website" : "Get Premium"}, ${IS_LANGUAGES_APP
+            ? "Every lesson and study tool for your language. Cancel anytime."
+            : "The whole Spanish course for $9/mo or $90/yr. Cancel anytime."}Opens ${APP_WEBSITE.replace("https://", "")} in your browser, already signed in.`} accessibilityRole="button" style={s.premiumBtn} onPress={openPremium} disabled={openingPremium}>
         <Text style={s.premiumBtnText}>{openingPremium ? "Opening…" : STORE_IAP ? "Or get Premium on the website" : "Get Premium"}</Text>
         <Text style={s.premiumBtnSub}>
           {IS_LANGUAGES_APP
@@ -423,7 +425,7 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
       ) : null}
 
       {surveyMonths !== null && !schoolStudent && (
-        <Pressable accessibilityRole="button" style={s.section} onPress={() => navigation.navigate("FeedbackSurvey")}>
+        <Pressable accessibilityLabel={`Get ${surveyMonths} free months, Answer our feedback survey, about 10 minutes, and every lesson is free for ${surveyMonths} months.`} accessibilityRole="button" style={s.section} onPress={() => navigation.navigate("FeedbackSurvey")}>
           <Text style={s.sectionTitle}>Get {surveyMonths} free months</Text>
           <Text style={s.sectionSub}>Answer our feedback survey, about 10 minutes, and every lesson is free for {surveyMonths} months.</Text>
         </Pressable>
@@ -436,7 +438,7 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
           {DAILY_GOAL_OPTIONS.map((m) => {
             const active = learnerPrefs.dailyGoalMinutes === m;
             return (
-              <Pressable accessibilityRole="button"
+              <Pressable accessibilityLabel={`${m} min · ${DAILY_GOAL_LABELS[m]}`} accessibilityRole="button"
                 key={m}
                 onPress={() => saveLearnerPrefs({ dailyGoalMinutes: m })}
                 style={[s.voicePill, active && s.voicePillActive]}
@@ -459,7 +461,7 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
           {NEW_CARDS_PER_DAY_OPTIONS.map((n) => {
             const active = learnerPrefs.newCardsPerDay === n;
             return (
-              <Pressable accessibilityRole="button"
+              <Pressable accessibilityLabel={`${newCardsPerDayLabel(n)}`} accessibilityRole="button"
                 key={String(n)}
                 onPress={() => saveLearnerPrefs({ newCardsPerDay: n })}
                 style={[s.voicePill, active && s.voicePillActive]}
@@ -477,7 +479,7 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
       {!IS_LANGUAGES_APP && <View style={s.section}>
         <Text style={s.sectionTitle}>Your level</Text>
         <Text style={s.sectionSub}>Not sure your Spanish level is right? Take the placement test again any time.</Text>
-        <Pressable accessibilityRole="button" onPress={() => navigation.navigate("Placement")} style={s.placementLink}>
+        <Pressable accessibilityLabel="Retake the Spanish placement test" accessibilityRole="button" onPress={() => navigation.navigate("Placement")} style={s.placementLink}>
           <Text style={s.placementLinkText}>Retake the Spanish placement test →</Text>
         </Pressable>
       </View>}
@@ -526,7 +528,7 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
           {PICKABLE_VOICES.map((v) => {
             const active = pronunciationVoice === v.value;
             return (
-              <Pressable accessibilityRole="button"
+              <Pressable accessibilityLabel={`${v.label}`} accessibilityRole="button"
                 key={v.value}
                 disabled={!!savingVoice}
                 onPress={() => pickPronunciationVoice(v.value)}
@@ -542,13 +544,13 @@ export default function SettingsScreen({ navigation }: NativeStackScreenProps<Ap
 
       {!schoolStudent && <EmailPrefs />}
 
-      <Pressable accessibilityRole="button" style={s.logoutBtn} onPress={signOut}>
+      <Pressable accessibilityLabel="Log out" accessibilityRole="button" style={s.logoutBtn} onPress={signOut}>
         <Text style={s.logoutBtnText}>Log out</Text>
       </Pressable>
 
       {/* A school student's account belongs to the school: the teacher removes it. */}
       {!schoolStudent && (
-      <Pressable accessibilityRole="button" onPress={confirmDeleteAccount} disabled={deletingAccount} style={s.deleteAccountLink} hitSlop={8}>
+      <Pressable accessibilityLabel={`${deletingAccount ? "Deleting account…" : "Delete account"}`} accessibilityRole="button" onPress={confirmDeleteAccount} disabled={deletingAccount} style={s.deleteAccountLink} hitSlop={8}>
         <Text style={s.deleteAccountText}>{deletingAccount ? "Deleting account…" : "Delete account"}</Text>
       </Pressable>
       )}

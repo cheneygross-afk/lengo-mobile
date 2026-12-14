@@ -57,7 +57,7 @@ export default function TopicsScreen({ navigation }: Props) {
       <Text style={s.section}>More reading and writing</Text>
       <View style={s.grid}>
         {more.map((m) => (
-          <Pressable key={m.title} accessibilityRole="button" style={({ pressed }) => [s.tile, s.tileSmall, pressed && s.pressed]} onPress={m.go}>
+          <Pressable accessibilityLabel={`${m.emoji}, ${m.title}, ${m.body}`} key={m.title} accessibilityRole="button" style={({ pressed }) => [s.tile, s.tileSmall, pressed && s.pressed]} onPress={m.go}>
             <Text style={s.emoji}>{m.emoji}</Text>
             <Text style={s.name}>{m.title}</Text>
             <Text style={s.blurb}>{m.body}</Text>

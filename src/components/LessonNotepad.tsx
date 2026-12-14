@@ -137,7 +137,7 @@ export function NotepadSheet({
                 {lessonTitle}
               </Text>
             </View>
-            <Pressable hitSlop={10} onPress={onClose} accessibilityRole="button" style={[s.done, { backgroundColor: accent }]}>
+            <Pressable accessibilityLabel="Done" hitSlop={10} onPress={onClose} accessibilityRole="button" style={[s.done, { backgroundColor: accent }]}>
               <Text style={s.doneText}>Done</Text>
             </Pressable>
           </View>
@@ -165,7 +165,7 @@ export function NotepadSheet({
                     ? "Saved on this phone"
                     : ""}
             </Text>
-            <Pressable hitSlop={8} onPress={onOpenAll} accessibilityRole="link">
+            <Pressable accessibilityLabel="All my notes" hitSlop={8} onPress={onOpenAll} accessibilityRole="link">
               <Text style={s.allLink}>All my notes →</Text>
             </Pressable>
           </View>

@@ -5,14 +5,29 @@
 // time anyone anywhere asks for that exact text, then served from storage
 // to everyone forever after.
 //
-// There is deliberately NO fallback to the phone's own text-to-speech
-// voices (expo-speech): many of them sound robotic, and a learner copying
-// a robotic voice learns the wrong sounds. When a clip can't be played
-// (offline, a failed request), the learner gets a "Couldn't play the
-// audio -- Retry" prompt instead (see speechStatus.ts and
-// SpeechStatusToast).
+// Nobody is left in silence (app audit 2026-12-13). The recorded clip is
+// always tried first. A learner who isn't signed in can have the clips of
+// a free Spanish step recorded too (setSpeechPage; the website allows it
+// for the page they are on, see its /api/pronounce and freeLessonAudio.ts).
+// Only when a clip still can't be fetched (offline, a failed request, a
+// guest outside the free steps) does the phone's own voice say it
+// (expo-speech), in the same language and, for Spanish, the learner's
+// Spain or Latin America choice. If the phone has no voice for that
+// language either, the learner gets the "Couldn't play the audio --
+// Retry" prompt (see speechStatus.ts and SpeechStatusToast).
 import { plainJa } from "./japanese";
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer, type AudioStatus } from "expo-audio";
+import type * as SpeechModule from "expo-speech";
+
+// Loaded with care: a store build from before expo-speech was added has no
+// such native module, and there the phone's voice is simply not used.
+let Speech: typeof SpeechModule | null = null;
+try {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  Speech = require("expo-speech") as typeof SpeechModule;
+} catch {
+  Speech = null;
+}
 import { Platform } from "react-native";
 import { Directory, File, Paths } from "expo-file-system";
 import { supabase } from "@/lib/supabase/client";
@@ -264,6 +279,7 @@ function replayKept(url: string, rate: number): boolean {
 }
 
 function stopPlayback(): void {
+  deviceStop?.();
   currentPlayer?.remove();
   currentPlayer = null;
   currentTap?.pause();
@@ -482,10 +498,13 @@ async function requestGeneration(text: string, lang: SpeechLang, voice: Pronunci
   try {
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
-    if (!token) return null;
+    // Not signed in: the website records only the words of the free Spanish
+    // step the learner is on, so it is told which one (see setSpeechPage).
+    const page = !token && speechPage && lang.startsWith("es") ? speechPage : null;
+    if (!token && !page) return null;
     const res = await fetch(
-      `${PRONOUNCE_API_URL}?text=${encodeURIComponent(text)}&lang=${encodeURIComponent(lang)}&voice=${voice}`,
-      { headers: { Authorization: `Bearer ${token}` } }
+      `${PRONOUNCE_API_URL}?text=${encodeURIComponent(text)}&lang=${encodeURIComponent(lang)}&voice=${voice}${page ? `&page=${encodeURIComponent(page)}` : ""}`,
+      token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
     );
     if (!res.ok) return null;
     const json = await res.json();
@@ -495,10 +514,128 @@ async function requestGeneration(text: string, lang: SpeechLang, voice: Pronunci
   }
 }
 
+// The free Spanish step on screen, as the website names its page
+// ("/lessons/new/a1/greetings-pronouns-ser-1"), or null. A learner who
+// isn't signed in can have that step's clips recorded (requestGeneration).
+let speechPage: string | null = null;
+
+/** Says which free step of the Spanish course is on screen (null when it
+ * closes), so its audio also works before sign-in. */
+export function setSpeechPage(page: string | null): void {
+  speechPage = page;
+}
+
+// ---- The phone's own voice, when a clip can't be fetched --------------
+
+type ClipResult = "ended" | "failed" | "stopped";
+
+// The cloud voices' languages as the phone names them. Latin American
+// Spanish is recorded as es-US; phones carry it as Mexican Spanish.
+const DEVICE_LANG: Partial<Record<SpeechLang, string>> = { "es-US": "es-MX" };
+// Stops the phone's voice if it is speaking (see deviceSpeak).
+let deviceStop: (() => void) | null = null;
+let deviceVoices: Promise<SpeechModule.Voice[]> | null = null;
+
+const sameLang = (a: string, b: string) => a.replace("_", "-").toLowerCase() === b.toLowerCase();
+
+/** The phone's best voice for `language` ("es-MX"): its identifier,
+ * undefined to let the phone choose one for the language (its voice list
+ * can't be read), or null when it has no voice in that language at all
+ * (better the retry prompt than Spanish read by an English voice). */
+async function deviceVoiceFor(language: string): Promise<string | undefined | null> {
+  if (!Speech) return null;
+  const speech = Speech;
+  if (!deviceVoices) deviceVoices = speech.getAvailableVoicesAsync().catch(() => []);
+  const voices = await deviceVoices;
+  if (!voices.length) {
+    // Android lists none until its speech engine has started: ask again next time.
+    deviceVoices = null;
+    return undefined;
+  }
+  const base = language.split("-")[0].toLowerCase();
+  const inLanguage = voices.filter((v) => v.language.replace("_", "-").toLowerCase().split("-")[0] === base);
+  if (!inLanguage.length) return null;
+  const best = (list: SpeechModule.Voice[]) => list.find((v) => v.quality === speech.VoiceQuality.Enhanced) ?? list[0];
+  const exact = inLanguage.filter((v) => sameLang(v.language, language));
+  if (exact.length) return best(exact).identifier;
+  // Latin American Spanish: any American Spanish voice before a Castilian one.
+  if (language === "es-MX") {
+    const american = inLanguage.filter((v) => !sameLang(v.language, "es-ES"));
+    if (american.length) return best(american).identifier;
+  }
+  return best(inLanguage).identifier;
+}
+
+/** Says `text` with the phone's own voice. Resolves when it ends, is
+ * stopped (any later tap, step or screen change) or can't be said. */
+function deviceSpeak(text: string, lang: SpeechLang, rate: number, onStart?: () => void): Promise<ClipResult> {
+  const language = DEVICE_LANG[lang] ?? lang;
+  return new Promise((resolve) => {
+    let settled = false;
+    let started = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const finish = (result: ClipResult) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      if (deviceStop === stop) deviceStop = null;
+      if (stopCurrentClip === stop) stopCurrentClip = null;
+      resolve(result);
+    };
+    const stop = () => {
+      void Speech?.stop().catch(() => {});
+      finish("stopped");
+    };
+    deviceStop = stop;
+    stopCurrentClip = stop;
+    void deviceVoiceFor(language)
+      .catch(() => undefined)
+      .then((voice) => {
+        if (settled) return;
+        const speech = Speech;
+        if (voice === null || !speech) return finish("failed");
+        const begun = () => {
+          if (started || settled) return;
+          started = true;
+          onStart?.();
+        };
+        try {
+          speech.speak(text, {
+            language,
+            voice: voice ?? undefined,
+            rate,
+            onStart: begun,
+            onDone: () => finish("ended"),
+            onStopped: () => finish("stopped"),
+            onError: () => finish("failed"),
+          });
+        } catch {
+          return finish("failed");
+        }
+        // Some phones never report the start: ask whether it is speaking.
+        timer = setTimeout(() => {
+          if (started || settled) return;
+          void speech
+            .isSpeakingAsync()
+            .catch(() => false)
+            .then((speaking) => (speaking ? begun() : finish("failed")));
+        }, 4000);
+      });
+  });
+}
+
+/** True once the phone's voice has started saying `text` (or a newer tap
+ * took over); false when the phone can't say it. */
+function deviceSpeakStarted(text: string, lang: SpeechLang, rate: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    void deviceSpeak(text, lang, rate, () => resolve(true)).then((result) => resolve(result !== "failed"));
+  });
+}
+
 // Speaks `text` in `lang` with the HD cloud voice. The first time this
 // exact text is ever requested anywhere, it's recorded first (a second or
-// two) and then played. If it can't be played, the learner gets a retry
-// prompt -- never a robotic stand-in voice. Cancels anything already
+// two) and then played. If it can't be fetched, the phone's own voice says
+// it; if the phone can't either, the learner gets a retry prompt. Cancels anything already
 // playing first so rapid taps (flipping through flashcards, tapping
 // several words) don't pile up overlapping audio. `rate` below 1 slows
 // playback down (dictation's "slow" replay).
@@ -532,9 +669,16 @@ export function speak(text: string, requestedLang: SpeechLang, rate = 1, voiceOv
     const lang = exactLang ?? voiceLang(requestedLang);
     if (currentStatus().state === "failed") setStatus({ state: "idle" });
     const cancelLoading = startLoading(current);
-    const ok = await playCloud(clean, lang, voiceOverride ?? preferredVoice, rate, current);
+    let ok = await playCloud(clean, lang, voiceOverride ?? preferredVoice, rate, current);
     cancelLoading();
     if (!current()) return;
+    if (!ok) {
+      // The clip couldn't be fetched: the phone's own voice, so it's never silent.
+      dropCurrentPlayer();
+      if (currentStatus().state === "loading") setStatus({ state: "idle" });
+      ok = await deviceSpeakStarted(clean, lang, rate);
+      if (!current()) return;
+    }
     setStatus(ok ? { state: "idle" } : { state: "failed", retry: () => speak(text, requestedLang, rate, voiceOverride, exactLang) });
   })();
 }
@@ -671,8 +815,6 @@ export function speechChunks(paragraph: string): string[] {
   return chunks;
 }
 
-type ClipResult = "ended" | "failed" | "stopped";
-
 // Bumped by every new readAloud(), stopReadAloud(), speak() and
 // stopSpeaking(), so a read-aloud loop can tell it has been replaced.
 let readAloudRun = 0;
@@ -796,13 +938,18 @@ async function playChunk(text: string, lang: SpeechLang, run: number, voice: Pro
     result = await playClipToEnd(generatedUrl);
     if (result !== "failed") return result;
   }
-  return run !== readAloudRun ? "stopped" : "failed";
+  if (run !== readAloudRun) return "stopped";
+  // The clip couldn't be fetched: the phone's own voice reads this sentence.
+  result = await deviceSpeak(text, lang, 1, () => {
+    if (currentStatus().state === "loading") setStatus({ state: "idle" });
+  });
+  return run !== readAloudRun ? "stopped" : result;
 }
 
 /**
  * Reads `chunks` aloud one after another (see speechChunks), with the
- * same cached cloud voice speak() uses and the same device-voice
- * fallback. Calls onChunk(i) as each chunk starts and onChunk(null) when
+ * same cached cloud voice speak() uses and the same fallback to the
+ * phone's own voice. Calls onChunk(i) as each chunk starts and onChunk(null) when
  * it finishes. Any later speak(), readAloud(), stopReadAloud() or
  * stopSpeaking() call stops it. `voices` optionally picks a cloud voice
  * per chunk (a dialogue with two speakers); unset chunks use the

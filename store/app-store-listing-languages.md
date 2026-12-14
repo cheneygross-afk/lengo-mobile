@@ -1,5 +1,9 @@
 # Deep End Languages: App Store Connect listing
 
+> **2026-12-13:** the listing text and the privacy-label answers now live in
+> `docs/store-listing.md` (both apps). Where this file and that one differ, that
+> one is current. This file keeps the product ids, review notes and screenshots.
+
 App Store Connect app id 6835842589, bundle com.deependlanguages.app. Built from the
 same code as the Spanish app (APP_VARIANT=languages, see app.config.js). Courses in
 this release: Japanese, French, German, Portuguese, Italian, Korean. Chinese and
@@ -16,10 +20,9 @@ English are held back (src/lib/appVariant.ts).
   course in its own subscription group so a learner can hold several). Plans are
   also sold on deependlanguages.com. On Android this app has no in-app billing yet
   (src/lib/applePurchases.ts: Google Play billing is the Spanish app's only).
-- **Devices:** iPhone and iPad (`supportsTablet` is true, and Apple does not allow
-  removing iPad support from a released app). iPad screenshots are required; the
-  Spanish app's are in the owner's project files
-  (`deep-end-marketing/ipad-13-screenshots`), and this app needs its own set.
+- **Devices:** iPhone only from the next store build (`supportsTablet` is false in
+  app.json since 2026-12-13). Apple refuses that if a build with iPad support was
+  already released; see "Devices" in `docs/store-listing.md`.
 - **Copyright:** 2026 BBC LLC
 
 ## URLs

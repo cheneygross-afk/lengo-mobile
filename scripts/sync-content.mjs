@@ -38,7 +38,17 @@ const DIRS = {
     // (2026-12-13): the website's also build that course's units and reviews.
     "units.ts",
     "unit-reviews.ts",
+    "courseTiles.ts", // the website's course home tiles (reads the new Spanish course's web-only files)
   ],
+  // The frame the English, Japanese and Korean lessons are served in (goals,
+  // heard and said questions, warm-ups, the audit fixes): en-units.ts,
+  // ja-alphabets.ts, ko-hangul.ts and ko-units.ts import these.
+  "src/lib/lessons/en": [],
+  "src/lib/lessons/en/fixes": [],
+  "src/lib/lessons/ja": [],
+  "src/lib/lessons/ja/fixes": [],
+  "src/lib/lessons/ko": [],
+  "src/lib/lessons/ko/fixes": [],
   // The Chinese (Mandarin) course and the curriculum engine it runs on
   // (src/lib/lessons/zh, src/lib/curriculum) are no longer synced: the
   // website's rebuilt HSK 3.0 course is web-only for now (like the rebuilt
@@ -159,7 +169,8 @@ const webOnly = (dir, name) =>
 // Single website files mirrored to the same path here (pure data that
 // doesn't live in one of the directories above).
 // interests.ts: what a learner is into (the redesigned course picks videos and readings by it).
-const FILES = ["src/lib/interests.ts", "src/lib/placementTest.ts", "src/lib/fr-placementTest.ts", "src/lib/de-placementTest.ts", "src/lib/pt-placementTest.ts", "src/lib/ko-placementTest.ts", "src/lib/it-placementTest.ts"];
+// lessons/zh/patch.ts: the small lesson-patching helpers the frames above share (the rest of lessons/zh is the app's own).
+const FILES = ["src/lib/lessons/zh/patch.ts", "src/lib/interests.ts", "src/lib/placementTest.ts", "src/lib/fr-placementTest.ts", "src/lib/de-placementTest.ts", "src/lib/pt-placementTest.ts", "src/lib/ko-placementTest.ts", "src/lib/it-placementTest.ts"];
 // Files above that the website may not have yet (the Italian course's placement test).
 const OPTIONAL_FILES = new Set(["src/lib/it-placementTest.ts"]);
 

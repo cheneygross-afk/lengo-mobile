@@ -87,7 +87,7 @@ export default function TopicScreen({ route, navigation }: Props) {
 
       <View style={s.tabs}>
         {TOPIC_LEVELS.map((l, i) => (
-          <Pressable key={l} accessibilityRole="tab" accessibilityState={{ selected: l === level }} onPress={() => pick(l)} style={[s.tab, l === level && s.tabOn]}>
+          <Pressable accessibilityLabel={`${TOPIC_LEVEL_LABEL[l]}`} key={l} accessibilityRole="tab" accessibilityState={{ selected: l === level }} onPress={() => pick(l)} style={[s.tab, l === level && s.tabOn]}>
             <View style={[s.dot, { backgroundColor: levelColor(i * 2) }]} />
             <Text style={[s.tabText, l === level && s.tabTextOn]}>{TOPIC_LEVEL_LABEL[l]}</Text>
           </Pressable>
@@ -140,7 +140,7 @@ export default function TopicScreen({ route, navigation }: Props) {
           submit={() => setWritten(true)}
         />
         {written && (
-          <Pressable
+          <Pressable accessibilityLabel={`${es ? "Escribir otra versión" : "Write it again"}`}
             accessibilityRole="button"
             style={s.again}
             onPress={() => {
@@ -162,7 +162,7 @@ export default function TopicScreen({ route, navigation }: Props) {
             <TapText text={p.talk.opener} lang={SPANISH_LANG} mode="target" style={s.bubbleText} />
           </View>
         </View>
-        <Pressable accessibilityRole="button" style={s.talkBtn} onPress={() => navigation.navigate("Talk", { topic: topic.slug })}>
+        <Pressable accessibilityLabel="Start chatting" accessibilityRole="button" style={s.talkBtn} onPress={() => navigation.navigate("Talk", { topic: topic.slug })}>
           <Text style={s.talkBtnText}>Start chatting</Text>
         </Pressable>
         <Text style={s.small}>Chat with Luz, your AI conversation partner, about {topic.name.toLowerCase()}. Included with the Spanish plan.</Text>
@@ -173,7 +173,7 @@ export default function TopicScreen({ route, navigation }: Props) {
         <>
           <Text style={s.section}>Keep going</Text>
           {topic.more.map((m) => (
-            <Pressable key={m.url} accessibilityRole="link" onPress={() => Linking.openURL(m.url)} style={s.moreRow}>
+            <Pressable accessibilityLabel={`🔗 ${m.label}, free, ${m.licence}`} key={m.url} accessibilityRole="link" onPress={() => Linking.openURL(m.url)} style={s.moreRow}>
               <Text style={s.moreText}>🔗 {m.label}</Text>
               <Text style={s.small}>free, {m.licence}</Text>
             </Pressable>
@@ -206,10 +206,10 @@ function Listening({ pack, es }: { pack: TopicPack["listen"]; es: boolean }) {
       </Text>
       <Text style={s.listenTitle}>{pack.title}</Text>
       <View style={s.row}>
-        <Pressable accessibilityRole="button" style={s.play} onPress={toggle}>
+        <Pressable accessibilityLabel={`${playing ? "Stop" : es ? "Escuchar" : "Play"}`} accessibilityRole="button" style={s.play} onPress={toggle}>
           <Text style={s.playText}>{playing ? "■ Stop" : es ? "▶ Escuchar" : "▶ Play"}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" style={s.ghost} onPress={() => setShow((v) => !v)}>
+        <Pressable accessibilityLabel={`${show ? (es ? "Ocultar el texto" : "Hide the text") : es ? "Mostrar el texto" : "Show the text"}`} accessibilityRole="button" style={s.ghost} onPress={() => setShow((v) => !v)}>
           <Text style={s.ghostText}>{show ? (es ? "Ocultar el texto" : "Hide the text") : es ? "Mostrar el texto" : "Show the text"}</Text>
         </Pressable>
       </View>

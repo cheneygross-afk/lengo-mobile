@@ -25,8 +25,13 @@ function load<T>(get: () => T): T | null {
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const apple = (): AppleModule | null => (Platform.OS === "ios" ? load(() => require("expo-apple-authentication") as AppleModule) : null);
+// Google needs its web client id on both phones (Supabase checks the sign-in
+// against it), and on iPhone the iOS client id too (its URL scheme is how
+// Google hands the sign-in back; without it the button would fail). Android's
+// own client id is matched by Google from the package name and signing key.
+const GOOGLE_READY = !!GOOGLE_WEB_CLIENT_ID && (Platform.OS === "android" || (Platform.OS === "ios" && !!GOOGLE_IOS_CLIENT_ID));
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const google = (): GoogleModule | null => (Platform.OS !== "web" && GOOGLE_WEB_CLIENT_ID ? load(() => require("@react-native-google-signin/google-signin") as GoogleModule) : null);
+const google = (): GoogleModule | null => (GOOGLE_READY ? load(() => require("@react-native-google-signin/google-signin") as GoogleModule) : null);
 
 export async function appleSignInAvailable(): Promise<boolean> {
   const m = apple();

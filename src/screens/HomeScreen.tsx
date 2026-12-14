@@ -529,7 +529,7 @@ export default function HomeScreen({ navigation }: Props) {
         </View>
 
         {!HAS_TAB_BAR && (
-          <Pressable accessibilityRole="button" style={styles.settingsLink} onPress={() => navigation.navigate("Settings")}>
+          <Pressable accessibilityLabel="Settings" accessibilityRole="button" style={styles.settingsLink} onPress={() => navigation.navigate("Settings")}>
             <Text style={styles.settingsLinkText}>Settings</Text>
           </Pressable>
         )}

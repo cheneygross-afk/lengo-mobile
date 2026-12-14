@@ -79,7 +79,7 @@ export default function WelcomeScreen({ navigation }: Props) {
           <Text style={s.pickSub}>Your first lesson is free, no account needed.</Text>
           <View style={s.pickList}>
             {APP_COURSES.map((c) => (
-              <Pressable
+              <Pressable accessibilityLabel={`${courseName(c)}`}
                 key={c}
                 style={({ pressed }) => [s.pick, pressed && authStyles.buttonPressed]}
                 onPress={() => void startCourse(c)}
@@ -93,7 +93,7 @@ export default function WelcomeScreen({ navigation }: Props) {
           </View>
           {opening ? <ActivityIndicator style={{ marginTop: 16 }} color={colors.foreground} /> : null}
           {failed ? <Text style={s.failed}>That lesson needs an internet connection the first time. Connect and try again.</Text> : null}
-          <Pressable onPress={() => setPicking(false)} hitSlop={8} accessibilityRole="button">
+          <Pressable accessibilityLabel="Back" onPress={() => setPicking(false)} hitSlop={8} accessibilityRole="button">
             <Text style={authStyles.footer}>Back</Text>
           </Pressable>
         </ScrollView>
@@ -125,7 +125,7 @@ export default function WelcomeScreen({ navigation }: Props) {
         </Pressable>
         {failed ? <Text style={s.failed}>Can&apos;t reach your lessons. Check your connection and try again.</Text> : null}
 
-        <Pressable
+        <Pressable accessibilityLabel="I already have an account"
           style={({ pressed }) => [s.loginBtn, pressed && authStyles.buttonPressed]}
           onPress={() => navigation.navigate("Login")}
           accessibilityRole="button"

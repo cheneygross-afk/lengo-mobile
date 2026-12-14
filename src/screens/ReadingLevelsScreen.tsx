@@ -27,7 +27,7 @@ function SpanishReadingLevels({ navigation }: Props) {
         Free original stories with comprehension questions, plus real Spanish books for every level.
       </Text>
       <View style={styles.cards}>
-        <Pressable accessibilityRole="button" style={[styles.card, styles.newsCard]} onPress={() => navigation.navigate("NewsList")}>
+        <Pressable accessibilityLabel="News, Free · new every 2 days, Real news stories, each at four levels from Beginner to the original, picked for what you're into." accessibilityRole="button" style={[styles.card, styles.newsCard]} onPress={() => navigation.navigate("NewsList")}>
           <View style={styles.cardTop}>
             <Text style={styles.cardCode}>News</Text>
             <Text style={styles.cardName}>Free · new every 2 days</Text>
@@ -37,7 +37,7 @@ function SpanishReadingLevels({ navigation }: Props) {
           </Text>
         </Pressable>
         {READING_LEVELS.map((lvl) => (
-          <Pressable accessibilityRole="button"
+          <Pressable accessibilityLabel={`${lvl.name}, ${lvl.description}, ${lvl.stories.length} stories · ${lvl.readings.length} books`} accessibilityRole="button"
             key={lvl.levelPath}
             style={styles.card}
             onPress={() => navigation.navigate("ReadingsList", { levelPath: lvl.levelPath })}
@@ -106,7 +106,7 @@ function CourseStoryLevels({ navigation, course }: Props & { course: StoryCourse
       </Text>
       <View style={styles.cards}>
         {data.levels.map((lvl) => (
-          <Pressable accessibilityRole="button"
+          <Pressable accessibilityLabel={`${config.namedLevels ? lvl.label : lvl.name}, ${lvl.stories.length} stories`} accessibilityRole="button"
             key={lvl.path}
             style={styles.card}
             onPress={() =>

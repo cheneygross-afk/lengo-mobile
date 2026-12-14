@@ -53,7 +53,7 @@ export default function SocialSignIn({ onError, mode }: { onError: (message: str
         />
       )}
       {google && (
-        <Pressable accessibilityRole="button" style={[s.google, busy && s.busy]} onPress={() => void run(signInWithGoogle)} disabled={busy}>
+        <Pressable accessibilityLabel="G, Continue with Google" accessibilityRole="button" style={[s.google, busy && s.busy]} onPress={() => void run(signInWithGoogle)} disabled={busy}>
           <Text style={s.gMark}>G</Text>
           <Text style={s.googleText}>Continue with Google</Text>
         </Pressable>

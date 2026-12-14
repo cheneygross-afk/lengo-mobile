@@ -40,7 +40,7 @@ export default function NewsListScreen({ navigation }: Props) {
     return (
       <View style={[s.container, s.center]}>
         {failed ? (
-          <Pressable accessibilityRole="button" onPress={load}>
+          <Pressable accessibilityLabel="Couldn't load the news. Tap to try again." accessibilityRole="button" onPress={load}>
             <Text style={s.subtitle}>Couldn't load the news. Tap to try again.</Text>
           </Pressable>
         ) : (
@@ -62,7 +62,7 @@ export default function NewsListScreen({ navigation }: Props) {
           const v = a.versions[level];
           const words = v.paragraphs.join(" ").split(/\s+/).length;
           return (
-            <Pressable accessibilityRole="button" key={a.slug} style={s.card} onPress={() => navigation.navigate("NewsReader", { slug: a.slug, level })}>
+            <Pressable accessibilityLabel={`${v.title}, ${newsDate(a.publishedAt)}, ${a.credit.sourceName}`} accessibilityRole="button" key={a.slug} style={s.card} onPress={() => navigation.navigate("NewsReader", { slug: a.slug, level })}>
               <View style={s.metaRow}>
                 {a.topics[0] && (
                   <Text style={s.chip}>

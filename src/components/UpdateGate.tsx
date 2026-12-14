@@ -64,7 +64,7 @@ export default function UpdateGate() {
         <Text style={{ fontSize: 16, color: "#333", textAlign: "center", lineHeight: 23, marginBottom: 28 }}>
           A new version is ready with fixes and improvements. Please update to keep learning.
         </Text>
-        <Pressable
+        <Pressable accessibilityLabel="Update"
           onPress={openStore}
           accessibilityRole="button"
           style={({ pressed }) => ({

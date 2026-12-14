@@ -84,7 +84,7 @@ function CourseWriting({ route, navigation }: Props) {
         and a check against what the task asks for.
       </Text>
 
-      <Pressable
+      <Pressable accessibilityLabel="📝 My writings, Everything you've written, with its prompt, newest first."
         onPress={() => navigation.navigate("MyWritings", { course: lang })}
         accessibilityRole="link"
         style={[styles.card, styles.mine]}
@@ -95,7 +95,7 @@ function CourseWriting({ route, navigation }: Props) {
 
       <View style={styles.levels}>
         {LEVELS.map((l) => (
-          <Pressable accessibilityRole="button"
+          <Pressable accessibilityLabel={`${l.label}`} accessibilityRole="button"
             key={l.level}
             onPress={() => {
               setLevel(l.level);
@@ -114,7 +114,7 @@ function CourseWriting({ route, navigation }: Props) {
           const isOpen = open === p.id;
           return (
             <View key={p.id} style={styles.card}>
-              <Pressable accessibilityRole="button" onPress={() => pick(isOpen ? null : p.id)}>
+              <Pressable accessibilityLabel={`${p.genre} · ${minWords}–${maxWords} ${unit}, ${p.prompt}`} accessibilityRole="button" onPress={() => pick(isOpen ? null : p.id)}>
                 <Text style={styles.meta}>
                   {p.genre} · {minWords}–{maxWords} {unit}
                 </Text>
@@ -124,7 +124,7 @@ function CourseWriting({ route, navigation }: Props) {
                 <View style={{ marginTop: 12 }}>
                   <Write key={attempt} exercise={exercise} lang={course.speech} level={gradeLevel} checked={done} submit={() => setDone(true)} />
                   {done && (
-                    <Pressable accessibilityRole="button"
+                    <Pressable accessibilityLabel="Write it again" accessibilityRole="button"
                       style={styles.again}
                       onPress={() => {
                         setDone(false);
@@ -194,7 +194,7 @@ function BetaWriting({ navigation, course: lang }: Props & { course: "ko" | "it"
     const isOpen = open === id;
     return (
       <View key={id} style={styles.card}>
-        <Pressable accessibilityRole="button" onPress={() => pick(isOpen ? null : id)}>
+        <Pressable accessibilityLabel={`${meta}${heading ? `, ${heading}` : ""}, ${isOpen ? "close" : "open"}`} accessibilityRole="button" onPress={() => pick(isOpen ? null : id)}>
           <Text style={styles.meta}>{meta}</Text>
           {heading ? <TapText text={heading} lang={speech} style={styles.cardHeading} /> : null}
           {!isOpen && <TapText text={exercise.prompt} lang={speech} style={styles.cardBody} />}
@@ -203,7 +203,7 @@ function BetaWriting({ navigation, course: lang }: Props & { course: "ko" | "it"
           <View style={{ marginTop: 12 }}>
             <Write key={attempt} exercise={exercise} lang={speech} level={gradeLevel} checked={done} submit={() => setDone(true)} />
             {done && (
-              <Pressable accessibilityRole="button"
+              <Pressable accessibilityLabel="Write it again" accessibilityRole="button"
                 style={styles.again}
                 onPress={() => {
                   setDone(false);
@@ -229,7 +229,7 @@ function BetaWriting({ navigation, course: lang }: Props & { course: "ko" | "it"
         with reasons, and a check against what the task asks for. {BETA_WRITING[lang].keyboard}
       </Text>
 
-      <Pressable
+      <Pressable accessibilityLabel="📝 My writings, Everything you've written, with its prompt, newest first."
         onPress={() => navigation.navigate("MyWritings", { course: lang })}
         accessibilityRole="link"
         style={[styles.card, styles.mine]}
@@ -240,7 +240,7 @@ function BetaWriting({ navigation, course: lang }: Props & { course: "ko" | "it"
 
       <View style={styles.levels}>
         {KO_LEVELS.map((l) => (
-          <Pressable accessibilityRole="button"
+          <Pressable accessibilityLabel={`${l.label}`} accessibilityRole="button"
             key={l.level}
             onPress={() => {
               setLevel(l.level);

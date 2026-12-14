@@ -1,11 +1,14 @@
 // Synced from cheneygross-afk/lengo:src/lib/lessons/ko-hangul.ts by scripts/sync-content.mjs -- edit it there, not here.
 import type { Lesson } from "./types";
+import { finishHangul } from "./ko/finish";
 
 // The Korean course's Hangul module (before Beginner): 18 lessons, ~6 h.
 // Romanization appears only in lessons 1-9, in English text, as a crutch;
 // from lesson 10 pronunciation is shown in Hangul brackets. Conventions:
 // docs/korean-course/authoring.md, syllabus: docs/korean-course/syllabus-hangul.md.
-export const KO_HANGUL_LESSONS: Lesson[] = [
+// The module as written; KO_HANGUL_LESSONS (below) is what is served, with
+// the audit fixes, goals and American English (ko/finish.ts).
+const HANGUL_LESSONS: Lesson[] = [
   {
     slug: "hangul-how-hangul-works",
     level: "KO-Hangul",
@@ -3036,3 +3039,5 @@ export const KO_HANGUL_LESSONS: Lesson[] = [
     ],
   },
 ];
+
+export const KO_HANGUL_LESSONS: Lesson[] = finishHangul(HANGUL_LESSONS);

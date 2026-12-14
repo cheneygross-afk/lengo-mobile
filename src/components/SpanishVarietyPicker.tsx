@@ -26,7 +26,7 @@ export default function SpanishVarietyPicker() {
         {SPANISH_VARIETIES.map((v) => {
           const active = variety === v.value;
           return (
-            <Pressable
+            <Pressable accessibilityLabel={`${v.label}`}
               key={v.value}
               disabled={saving}
               onPress={() => pick(v.value)}

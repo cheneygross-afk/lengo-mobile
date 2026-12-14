@@ -28,7 +28,7 @@ export default function PremiumSettings() {
           {open.length > 1 ? (
             <View style={s.chips}>
               {open.map((c) => (
-                <Pressable accessibilityRole="button" key={c} onPress={() => setPicked(c)} style={[s.chip, c === course && s.chipOn]}>
+                <Pressable accessibilityLabel={`${courseName(c)}`} accessibilityRole="button" key={c} onPress={() => setPicked(c)} style={[s.chip, c === course && s.chipOn]}>
                   <Text style={[s.chipText, c === course && s.chipTextOn]}>{courseName(c)}</Text>
                 </Pressable>
               ))}
@@ -39,7 +39,7 @@ export default function PremiumSettings() {
           </View>
         </>
       )}
-      <Pressable accessibilityRole="button" onPress={() => void manageAppleSubscriptions()} hitSlop={8} style={s.manage}>
+      <Pressable accessibilityLabel={`${GOOGLE_IAP ? "Manage Google Play subscription" : "Manage Apple subscription"}`} accessibilityRole="button" onPress={() => void manageAppleSubscriptions()} hitSlop={8} style={s.manage}>
         <Text style={s.link}>{GOOGLE_IAP ? "Manage Google Play subscription" : "Manage Apple subscription"}</Text>
       </Pressable>
     </View>

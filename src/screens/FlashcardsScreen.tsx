@@ -131,7 +131,7 @@ export default function FlashcardsScreen({ route, navigation }: Props) {
 
   const decksLink =
     lang === "es" ? (
-      <Pressable accessibilityRole="button" style={s.decksLink} onPress={() => navigation.navigate("FrequencyDecks")}>
+      <Pressable accessibilityLabel="Add a frequency deck ›" accessibilityRole="button" style={s.decksLink} onPress={() => navigation.navigate("FrequencyDecks")}>
         <Text style={s.decksLinkText}>Add a frequency deck ›</Text>
       </Pressable>
     ) : null;
@@ -171,7 +171,7 @@ export default function FlashcardsScreen({ route, navigation }: Props) {
       <Text style={s.progress}>
         {index + 1} of {due.length} due
       </Text>
-      <Pressable accessibilityRole="button" accessibilityHint={revealed ? "Hides the answer" : "Shows the answer"} style={s.card} onPress={() => setRevealed((r) => !r)}>
+      <Pressable accessibilityLabel={revealed ? `${card.es}, ${card.en}` : card.es} accessibilityRole="button" accessibilityHint={revealed ? "Hides the answer" : "Shows the answer"} style={s.card} onPress={() => setRevealed((r) => !r)}>
         <View style={s.esRow}>
           <Text style={s.es} accessibilityLanguage={accessibilityLang(langForLevelPath(card.levelPath))}>{card.es}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Hear it"
@@ -217,7 +217,7 @@ export default function FlashcardsScreen({ route, navigation }: Props) {
 
 function GradeButton({ label, color, onPress }: { label: string; color: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" style={[s.gradeButton, { borderColor: color }]} onPress={onPress}>
+    <Pressable accessibilityLabel={`${label}`} accessibilityRole="button" style={[s.gradeButton, { borderColor: color }]} onPress={onPress}>
       <Text style={[s.gradeButtonText, { color }]}>{label}</Text>
     </Pressable>
   );

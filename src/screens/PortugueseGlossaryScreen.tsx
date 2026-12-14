@@ -165,7 +165,7 @@ export default function PortugueseGlossaryScreen({ navigation }: Props) {
           />
           <View style={s.chips}>
             {["All", ...PT_VOCAB_LEVELS.map((l) => l.code)].map((lv) => (
-              <Pressable accessibilityRole="button"
+              <Pressable accessibilityLabel={`${lv === "All" ? "All levels" : lv}`} accessibilityRole="button"
                 key={lv}
                 onPress={() => {
                   setLevel(lv);
@@ -194,7 +194,7 @@ export default function PortugueseGlossaryScreen({ navigation }: Props) {
                 Add them to your Portuguese flashcards and spaced repetition brings them up a few a day.
                 {levelSaved > 0 ? ` ${levelSaved.toLocaleString()} of these are in your flashcards.` : ""}
               </Text>
-              <Pressable accessibilityRole="button"
+              <Pressable accessibilityLabel={`${levelSaved > 0 ? "Add missing words" : "Add to my flashcards"}`} accessibilityRole="button"
                 onPress={() => void saveLevel()}
                 disabled={levelSaved >= hits.length}
                 style={[s.levelBtn, levelSaved >= hits.length && { opacity: 0.5 }]}
@@ -222,18 +222,18 @@ export default function PortugueseGlossaryScreen({ navigation }: Props) {
             </View>
             <TapText text={e.row[1]} lang={PORTUGUESE_LANG} mode="english" style={[s.meaning, { marginTop: 4 }]} />
             {lesson && (
-              <Pressable accessibilityRole="button" onPress={() => navigation.navigate("LessonRunner", { slug: lesson[0], levelPath: `pt/${lesson[2]}` })}>
+              <Pressable accessibilityLabel={`${lesson[1]}`} accessibilityRole="button" onPress={() => navigation.navigate("LessonRunner", { slug: lesson[0], levelPath: `pt/${lesson[2]}` })}>
                 <Text style={s.source}>{lesson[1]}</Text>
               </Pressable>
             )}
             <View style={s.actions}>
               {lesson && (
-                <Pressable accessibilityRole="button" onPress={() => void save(e, lesson)} disabled={saved} style={[s.action, saved && { opacity: 0.6 }]}>
+                <Pressable accessibilityLabel={`${saved ? "Saved to flashcards" : "Save to flashcards"}`} accessibilityRole="button" onPress={() => void save(e, lesson)} disabled={saved} style={[s.action, saved && { opacity: 0.6 }]}>
                   <Text style={s.actionText}>{saved ? "Saved to flashcards" : "Save to flashcards"}</Text>
                 </Pressable>
               )}
               {verb && (
-                <Pressable accessibilityRole="button" onPress={() => navigation.navigate("PortugueseConjugation", { verb: verb.infinitive })} style={s.action}>
+                <Pressable accessibilityLabel="Conjugate" accessibilityRole="button" onPress={() => navigation.navigate("PortugueseConjugation", { verb: verb.infinitive })} style={s.action}>
                   <Text style={s.actionText}>Conjugate</Text>
                 </Pressable>
               )}

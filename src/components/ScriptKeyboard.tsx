@@ -95,11 +95,11 @@ export function useScriptKeyboard(
   const panel = (
     <View style={s.wrap}>
       <View style={s.toolRow}>
-        <Pressable onPress={toggle} style={[s.tool, open && s.toolOn]} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+        <Pressable accessibilityLabel={`${open ? `Hide ${label.toLowerCase()}` : `${label}`}`} onPress={toggle} style={[s.tool, open && s.toolOn]} accessibilityRole="button" accessibilityState={{ expanded: open }}>
           <Text style={[s.toolText, open && s.toolTextOn]}>{open ? `Hide ${label.toLowerCase()}` : `⌨ ${label}`}</Text>
         </Pressable>
         {script === "ja" && (
-          <Pressable
+          <Pressable accessibilityLabel={`${romaji ? "Romaji かな: on" : "Romaji かな: off"}`}
             onPress={() => setRomaji((r) => !r)}
             style={s.tool}
             accessibilityRole="switch"
@@ -175,11 +175,11 @@ function KanaKeys({ value, onChange }: { value: string; onChange: (v: string) =>
     <View style={s.board} accessibilityLabel="Kana keyboard">
       <View style={s.toolRow}>
         {KANA_PAGES.map((p, i) => (
-          <Pressable accessibilityRole="button" key={p.label} onPress={() => setPage(i)} style={[s.tool, page === i && s.toolOn]}>
+          <Pressable accessibilityLabel={`${katakana ? toKatakana(p.label) : p.label}`} accessibilityRole="button" key={p.label} onPress={() => setPage(i)} style={[s.tool, page === i && s.toolOn]}>
             <Text style={[s.toolText, page === i && s.toolTextOn]}>{katakana ? toKatakana(p.label) : p.label}</Text>
           </Pressable>
         ))}
-        <Pressable accessibilityRole="button" onPress={() => setKatakana((k) => !k)} style={[s.tool, katakana && s.toolOn]}>
+        <Pressable accessibilityLabel={`${katakana ? "カタカナ" : "ひらがな"}`} accessibilityRole="button" onPress={() => setKatakana((k) => !k)} style={[s.tool, katakana && s.toolOn]}>
           <Text style={[s.toolText, katakana && s.toolTextOn]}>{katakana ? "カタカナ" : "ひらがな"}</Text>
         </Pressable>
       </View>

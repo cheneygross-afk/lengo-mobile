@@ -106,6 +106,18 @@ export function stepsOf(u: NewUnit): NewStep[] {
   return out;
 }
 
+/** The website's page for a step ("/lessons/new/a1/greetings-pronouns-ser-1",
+ * ".../unit-check/a1/1", ".../read-write/a1/1"). The website records a free
+ * step's audio for a learner who isn't signed in when told the page they
+ * are on (lib/speech.ts setSpeechPage; the website's freeLessonAudio.ts). */
+export function stepPage(step: NewStep): string {
+  if (step.kind === "lesson") {
+    const [lesson, part] = step.key.split("/");
+    return `/lessons/new/${step.track}/${lesson}${Number(part) > 1 ? `?part=${part}` : ""}`;
+  }
+  return `/lessons/new/${step.kind === "check" ? "unit-check" : "read-write"}/${step.unit}`;
+}
+
 export function allSteps(c: NewCourse): NewStep[] {
   return c.units.flatMap(stepsOf);
 }

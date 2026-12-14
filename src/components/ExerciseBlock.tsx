@@ -173,7 +173,7 @@ export default function ExerciseBlock({
         <View style={s.listenRow}>
           <Text style={s.listenLabel}>🎧 Listen first</Text>
           <ListenButtons text={listenAudio} lang={lang} />
-          <Pressable accessibilityRole="button" style={s.linkButton} onPress={() => setRevealed(true)}>
+          <Pressable accessibilityLabel="Show text" accessibilityRole="button" style={s.linkButton} onPress={() => setRevealed(true)}>
             <Text style={s.linkButtonText}>Show text</Text>
           </Pressable>
         </View>
@@ -273,7 +273,7 @@ function MultipleChoice({
           const isSelected = selected === i;
           const showState = checked && isSelected;
           return (
-            <Pressable accessibilityRole="button"
+            <Pressable accessibilityLabel={plainJa(opt)} accessibilityRole="button"
               key={i}
               disabled={checked}
               // Screen readers: read a Spanish option in Spanish, and say which one is picked.
@@ -340,7 +340,7 @@ function MultiSelect({
           const isSelected = selected.has(i);
           const shouldBeSelected = exercise.correctIndexes.includes(i);
           return (
-            <Pressable accessibilityRole="checkbox"
+            <Pressable accessibilityLabel={plainJa(opt)} accessibilityRole="checkbox"
               key={i}
               disabled={checked}
               accessibilityLanguage={isTargetText(opt, lang) ? accessibilityLang(lang) : undefined}
@@ -605,7 +605,7 @@ function WordOrder({
         {shuffled.map((w, i) => {
           const isUsed = used.includes(i);
           return (
-            <Pressable accessibilityRole="button"
+            <Pressable accessibilityLabel={plainJa(w)} accessibilityRole="button"
               key={i}
               disabled={checked || isUsed}
               accessibilityLanguage={accessibilityLang(lang)}
@@ -622,7 +622,7 @@ function WordOrder({
         })}
       </View>
       {built.length > 0 && !checked && (
-        <Pressable accessibilityRole="button" style={s.linkButton} onPress={() => setUsed([])}>
+        <Pressable accessibilityLabel="Clear" accessibilityRole="button" style={s.linkButton} onPress={() => setUsed([])}>
           <Text style={s.linkButtonText}>Clear</Text>
         </Pressable>
       )}
@@ -679,7 +679,7 @@ function Matching({
             const isCorrect = checked && chosen !== undefined && rightsFor(pair.left).includes(chosen);
             const isWrong = checked && chosen !== undefined && !isCorrect;
             return (
-              <Pressable accessibilityRole="button"
+              <Pressable accessibilityLabel={`${plainJa(pair.left)}${chosen ? `, matched with ${plainJa(chosen)}` : ""}`} accessibilityRole="button"
                 key={i}
                 disabled={checked}
                 accessibilityLanguage={accessibilityLang(lang)}
@@ -724,7 +724,7 @@ function Matching({
         </View>
         <View style={s.matchingCol}>
           {rightShuffled.map((right, i) => (
-            <Pressable accessibilityRole="button"
+            <Pressable accessibilityLabel={`${plainJa(right)}`} accessibilityRole="button"
               key={i}
               disabled={checked || usedTiles.has(i)}
               accessibilityLanguage={isTargetText(right, lang) ? accessibilityLang(lang) : undefined}
@@ -766,7 +766,7 @@ function matchingAllCorrect(pairs: { left: string; right: string }[], chosen: (s
 
 function SubmitButton({ disabled, onPress, label }: { disabled: boolean; onPress: () => void; label?: string }) {
   return (
-    <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[s.submit, disabled && s.submitDisabled]}>
+    <Pressable accessibilityLabel={`${label ?? "Check"}`} accessibilityRole="button" disabled={disabled} onPress={onPress} style={[s.submit, disabled && s.submitDisabled]}>
       <Text style={s.submitText}>{label ?? "Check"}</Text>
     </Pressable>
   );

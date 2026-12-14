@@ -142,7 +142,7 @@ export default function NewCourseScreen({ navigation, route }: Props) {
     return (
       <View style={s.center}>
         <Text style={s.offline}>Can&apos;t reach your lessons. Check your connection and try again.</Text>
-        <Pressable accessibilityRole="button" style={({ pressed }) => [s.retry, pressed && s.pressed]} onPress={() => setRetry((n) => n + 1)}>
+        <Pressable accessibilityLabel="Try again" accessibilityRole="button" style={({ pressed }) => [s.retry, pressed && s.pressed]} onPress={() => setRetry((n) => n + 1)}>
           <Text style={s.retryText}>Try again</Text>
         </Pressable>
       </View>
@@ -157,7 +157,7 @@ export default function NewCourseScreen({ navigation, route }: Props) {
   return (
     <ScrollView style={s.container} contentContainerStyle={s.content}>
       {next ? (
-        <Pressable accessibilityRole="button" style={({ pressed }) => [s.next, pressed && s.pressed]} onPress={() => open(next)}>
+        <Pressable accessibilityLabel={`Up next: ${next.title}, ${timeLabel(next.minutes)}`} accessibilityRole="button" style={({ pressed }) => [s.next, pressed && s.pressed]} onPress={() => open(next)}>
           <Text style={s.nextKicker}>
             Up next · {course.levels.find((l) => l.levelPath === nextUnit?.level)?.label} · {nextUnit?.spanishScreens ? "Unidad" : "Unit"} {nextUnit?.unit}
           </Text>
@@ -174,7 +174,7 @@ export default function NewCourseScreen({ navigation, route }: Props) {
           const n = steps.filter(done).length;
           const on = l.levelPath === shownLevel;
           return (
-            <Pressable accessibilityRole="button"
+            <Pressable accessibilityLabel={`${l.label}, ${steps.length ? Math.round((100 * n) / steps.length) : 0}%`} accessibilityRole="button"
               key={l.levelPath}
               onPress={() => {
                 setLevel(l.levelPath);
@@ -267,7 +267,7 @@ function UnitTile({
   }
   return (
     <View style={[s.unit, { marginLeft: offset, borderTopColor: accent }]}>
-      <Pressable onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+      <Pressable accessibilityLabel={`${u.spanishScreens ? "Unidad" : "Unit"} ${u.unit}, ${u.look.word}, ${u.look.title}, ${n} of ${steps.length} done`} onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}>
         <Text style={s.unitNo}>{u.spanishScreens ? "Unidad" : "Unit"} {u.unit}</Text>
         <Text style={[s.unitWord, { color: accent }]}>{u.look.word}</Text>
         <Text style={s.unitTitle}>{u.look.title}</Text>

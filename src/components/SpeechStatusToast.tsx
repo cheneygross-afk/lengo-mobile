@@ -7,8 +7,8 @@ import { setSpeechStatus, subscribeSpeechStatus, type SpeechStatus } from "@/lib
  * A small prompt at the bottom of the screen for tap-to-hear audio: shows
  * "Loading audio..." while a brand-new phrase is being recorded, and
  * "Couldn't play the audio" with a Retry button when a clip can't be
- * played. There is no robotic stand-in voice, so this is what the learner
- * sees instead of silence (see lib/speech.ts).
+ * played at all: neither the recorded clip nor, as a last resort, the
+ * phone's own voice (see lib/speech.ts).
  */
 export default function SpeechStatusToast() {
   const insets = useSafeAreaInsets();
@@ -43,7 +43,7 @@ export default function SpeechStatusToast() {
         ) : (
           <>
             <Text style={{ color: "#fff", fontSize: 14 }}>Couldn't play the audio.</Text>
-            <Pressable
+            <Pressable accessibilityLabel="Retry"
               accessibilityRole="button"
               onPress={() => status.retry()}
               style={{ backgroundColor: "#fff", borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12 }}
