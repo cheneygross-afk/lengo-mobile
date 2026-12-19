@@ -1,22 +1,16 @@
 import { Platform, StyleSheet, Text, View, type ViewStyle } from "react-native";
-import { APP_NAME, IS_LANGUAGES_APP } from "@/lib/appVariant";
+import { APP_NAME } from "@/lib/appVariant";
 import { card, colors, mottoStyle, wordmarkText } from "@/ui/theme";
 
-// The top of the log-in and sign-up screens, set like the top of the
-// deependspanish.com homepage: a small white pill with a saffron dot, the
-// wordmark, the motto and one plain line (user, 2026-12-09).
-export default function AuthBrand({ tagline }: { tagline: string }) {
+// The top of the log-in and sign-up screens: the wordmark, the motto and,
+// where the screen needs one, a plain instruction (user, 2026-12-19: no
+// filler captions that only introduce things).
+export default function AuthBrand({ tagline }: { tagline?: string }) {
   return (
     <View style={styles.brand}>
-      <View style={styles.pill}>
-        <View style={styles.dot} />
-        <Text style={styles.pillText}>
-          {IS_LANGUAGES_APP ? "Your online language university" : "Your online Spanish university"}
-        </Text>
-      </View>
       <Text style={[styles.wordmark, APP_NAME.length > 10 && styles.wordmarkLong]}>{wordmarkText(APP_NAME)}</Text>
       <Text style={styles.motto}>Jump in.</Text>
-      <Text style={styles.tagline}>{tagline}</Text>
+      {tagline ? <Text style={styles.tagline}>{tagline}</Text> : null}
     </View>
   );
 }
@@ -56,20 +50,6 @@ export const authStyles = StyleSheet.create({
 
 const styles = StyleSheet.create({
   brand: { alignItems: "center", marginBottom: 32 },
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingVertical: 6,
-    paddingHorizontal: 14,
-    borderRadius: 999,
-    backgroundColor: "#FFFFFFCC",
-    borderWidth: 1,
-    borderColor: "#8B000022",
-    marginBottom: 8,
-  },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.saffron },
-  pillText: { fontSize: 11, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", color: colors.foreground },
   // Pacifico's script letters swing past the edges of the box iOS measures
   // for them, which clipped the tail of the final "d". The side padding and
   // taller line give the glyphs room to draw.

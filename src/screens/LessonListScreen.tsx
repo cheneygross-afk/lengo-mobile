@@ -276,7 +276,6 @@ export default function LessonListScreen({ navigation, route }: Props) {
             })
           }
         >
-          <Text style={styles.reviewCardKicker}>Time for a check-in</Text>
           <Text style={styles.reviewCardTitle}>Review what's due</Text>
           <Text style={styles.reviewCardBody}>Quick drill of questions you missed or flagged, spaced out over days.</Text>
         </Pressable>
@@ -409,8 +408,7 @@ const styles = StyleSheet.create({
   continueTitle: { fontFamily: fonts.display, fontSize: 19, lineHeight: 25, color: "#fff", marginTop: 6 },
   doneNote: { marginTop: 10, fontSize: 14, color: "#15803d", fontWeight: "600" },
   reviewCard: { marginTop: 12, backgroundColor: colors.sea, borderRadius: 20, padding: 18, ...cardShadow },
-  reviewCardKicker: { fontSize: 11, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", color: colors.seaSoft },
-  reviewCardTitle: { fontFamily: fonts.display, fontSize: 19, color: "#fff", marginTop: 6 },
+  reviewCardTitle: { fontFamily: fonts.display, fontSize: 19, color: "#fff" },
   reviewCardBody: { fontSize: 13.5, color: "#ffffffd9", marginTop: 4 },
   sectionHeader: {
     flexDirection: "row",

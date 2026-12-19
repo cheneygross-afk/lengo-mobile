@@ -136,7 +136,6 @@ export default function KoreanLevelsScreen({ navigation }: Props) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.kicker}>Hangul to TOPIK 6</Text>
       <Text style={styles.subtitle}>
         Bite-sized, self-paced Korean lessons organized by level and lined up with the TOPIK. Tap any Korean word to hear it.
       </Text>
@@ -193,7 +192,6 @@ export default function KoreanLevelsScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, paddingBottom: 40 },
-  kicker: { fontSize: 11, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", color: colors.sea, marginBottom: 6 },
   subtitle: { fontSize: 15, lineHeight: 21, color: colors.inkSoft, marginBottom: 20 },
   continueCard: { backgroundColor: colors.foreground, borderRadius: 20, padding: 18, marginBottom: 22, overflow: "hidden", ...cardShadow },
   continueKicker: { fontSize: 11, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", color: colors.saffronSoft },

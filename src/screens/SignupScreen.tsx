@@ -85,7 +85,7 @@ export default function SignupScreen({ navigation }: Props) {
     return (
       <View style={[styles.flex, styles.container]}>
         <GlowBackground />
-        <AuthBrand tagline="One more step." />
+        <AuthBrand />
         <Text style={styles.confirmTitle}>Check your email</Text>
         <Text style={styles.confirmBody}>
           We sent a confirmation link to {email}. Tap it, then come back and log in.
@@ -101,7 +101,7 @@ export default function SignupScreen({ navigation }: Props) {
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <GlowBackground />
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <AuthBrand tagline="Create an account to get started." />
+        <AuthBrand />
 
         <View style={styles.form}>
           <SocialSignIn mode="signup" onError={setError} />
