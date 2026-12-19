@@ -33,8 +33,9 @@ module.exports = ({ config: base }) => {
     ...config,
     // On the home screen simply "Deep End", like the Spanish app (user, 2026-12-06).
     name: "Deep End",
-    // 1.0.0 was the first release; 1.0.1 brings the name "Deep End".
-    version: "1.0.1",
+    // 1.0.0 was the first release; 1.0.1 brought the name "Deep End";
+    // 1.1.0 brings the bonus colloquial level (December 2026).
+    version: "1.1.0",
     icon: "./assets/languages/icon.png",
     ios: {
       ...config.ios,

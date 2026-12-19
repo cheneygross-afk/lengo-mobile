@@ -2662,6 +2662,7 @@
     "src/lib/de-placementTest.ts": "2e63256eaf067359f361f7476c7781fb4299b9201c841007fe567d94e6d1216a",
     "src/lib/pt-placementTest.ts": "53d459dd9afc6f3733a70c758948f99887f6e7aceb4b55033be517fbcdfae98a",
     "src/lib/ko-placementTest.ts": "24af89941eb42c107051fbc98a80c853d45f51142a29b68b24fb045b31d89329",
-    "src/lib/it-placementTest.ts": "10faeee6394f5df498f76c01fb5d5d66eed384dfae48824f7fa9f8023879462d"
+    "src/lib/it-placementTest.ts": "10faeee6394f5df498f76c01fb5d5d66eed384dfae48824f7fa9f8023879462d",
+    "src/lib/grammar/search.ts": "d8e605a7478098686cf68b47dab19468ed2baab03c9c7a0091bcb2f9701ed7a8"
   }
 }
