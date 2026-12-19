@@ -5,8 +5,13 @@ import type { AppStackParamList } from "@/navigation/types";
 import TapText from "@/components/TapText";
 import { FRENCH_LANG } from "@/lib/speech";
 import { FR_VOCAB_LEVELS, foldFrench, loadFrLessons, loadFrVocab, type FrLessonRow, type FrVocabRow } from "@/lib/fr-tools/data";
+import { isRetiredToolLevel, offeredToolLevels } from "@/lib/lessons/retiredLevels";
 import { frVerbPageFor } from "@/lib/fr-conjugation/lookup";
 import { buildFlashcardEntry, loadFlashcards, makeFlashcardId, saveFlashcards, type FlashcardEntry } from "@/lib/flashcards/store";
+
+// The levels the glossary lists: the course's older culture module is no
+// longer offered (lessons/retiredLevels.ts), so its words are left out.
+const VOCAB_LEVELS = offeredToolLevels("fr", FR_VOCAB_LEVELS);
 
 type Props = NativeStackScreenProps<AppStackParamList, "FrenchGlossary">;
 
@@ -60,11 +65,11 @@ export default function FrenchGlossaryScreen({ navigation }: Props) {
   useEffect(() => {
     let cancelled = false;
     void loadFlashcards().then((c) => !cancelled && setCards(c));
-    Promise.all([loadFrLessons(), ...FR_VOCAB_LEVELS.map((l) => loadFrVocab(l.path))])
+    Promise.all([loadFrLessons(), ...VOCAB_LEVELS.map((l) => loadFrVocab(l.path))])
       .then(([lessons, ...levels]) => {
         if (cancelled) return;
         const entries = (levels as FrVocabRow[][]).flatMap((rows, i) =>
-          rows.map((row) => ({ row, level: FR_VOCAB_LEVELS[i].code, fr: foldFrench(row[0]), en: row[1].toLowerCase() }))
+          rows.map((row) => ({ row, level: VOCAB_LEVELS[i].code, fr: foldFrench(row[0]), en: row[1].toLowerCase() }))
         );
         setData({ entries, lessons: lessons as FrLessonRow[] });
       })
@@ -115,7 +120,7 @@ export default function FrenchGlossaryScreen({ navigation }: Props) {
             style={s.input}
           />
           <View style={s.chips}>
-            {["All", ...FR_VOCAB_LEVELS.map((l) => l.code)].map((lv) => (
+            {["All", ...VOCAB_LEVELS.map((l) => l.code)].map((lv) => (
               <Pressable accessibilityLabel={`${lv === "All" ? "All levels" : lv}`} accessibilityRole="button" key={lv} onPress={() => setLevel(lv)} style={[s.chip, level === lv && s.chipOn]}>
                 <Text style={[s.chipText, level === lv && s.chipTextOn]}>{lv === "All" ? "All levels" : lv}</Text>
               </Pressable>
@@ -135,8 +140,9 @@ export default function FrenchGlossaryScreen({ navigation }: Props) {
       ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
       renderItem={({ item: e }) => {
         if (!data) return null;
-        const lesson = data.lessons[e.row[2]];
-        const levelName = FR_VOCAB_LEVELS.find((l) => l.code === e.level)?.name ?? e.level;
+        const row = data.lessons[e.row[2]];
+        const lesson = row && !isRetiredToolLevel("fr", row[2]) ? row : undefined;
+        const levelName = VOCAB_LEVELS.find((l) => l.code === e.level)?.name ?? e.level;
         const verb = /^(se |s')?[a-zàâçéèêëîïôûùüÿœ]+(er|ir|re)$/.test(e.row[0]) ? frVerbPageFor(e.row[0]) : undefined;
         const saved = !!lesson && !!cards[makeFlashcardId(lesson[0], e.row[0])];
         return (

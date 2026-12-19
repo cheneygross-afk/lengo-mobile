@@ -1,7 +1,7 @@
 // The level picker shared by the French, German and Brazilian Portuguese
 // courses (app review 2026-12-10: these were three copies of one screen).
 // It mirrors the website's /lessons/<course> page and SpanishLevelsScreen:
-// Beginner through Mastery (and a culture module where the course has
+// Beginner through Mastery (and the bonus level where the course has
 // one), with a "Continue" card for where the learner left off. Each
 // level's lessons load on demand, so counts come from the course's small
 // index (remoteLevels.ts) and fill in as they load.

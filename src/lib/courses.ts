@@ -1,6 +1,6 @@
 // Which course a levelPath belongs to: "ja-..." is the Japanese beta,
 // "zh-..." the Chinese beta, "fr/..." (or "fr", a custom French flashcard)
-// the French course -- the same "fr/a1" ... "fr/culture" paths the
+// the French course -- the same "fr/a1" ... "fr/colloquial" paths the
 // website uses, so completions, highlights and cards sync -- "en/..." the
 // English-for-Spanish-speakers beta (website-only for now; its cards still
 // arrive here through sync, so they must never be mistaken for Spanish),
@@ -25,13 +25,16 @@ export function courseOfLevelPath(levelPath: string): CourseId {
   return "es";
 }
 
-/** True for the French course's levelPaths: "fr/a1" ... "fr/culture", and
+/** True for the French course's levelPaths: "fr/a1" ... "fr/colloquial" (and
+ * "fr/culture", the older module the app no longer offers but whose saved
+ * cards and notes are still French), and
  * "fr" itself (flashcards written by hand in the French deck). */
 export function isFrenchLevelPath(levelPath: string): boolean {
   return levelPath === "fr" || levelPath.startsWith("fr/");
 }
 
-/** True for the German course's levelPaths: "de/a1" ... "de/culture", and
+/** True for the German course's levelPaths: "de/a1" ... "de/colloquial" (and
+ * "de/culture", the older module the app no longer offers), and
  * "de" itself (flashcards written by hand in the German deck). */
 export function isGermanLevelPath(levelPath: string): boolean {
   return levelPath === "de" || levelPath.startsWith("de/");
@@ -49,7 +52,8 @@ export function isKoreanLevelPath(levelPath: string): boolean {
   return levelPath === "ko" || levelPath.startsWith("ko/");
 }
 
-/** True for the Italian course's levelPaths: "it/a1" ... "it/c2", "it/culture",
+/** True for the Italian course's levelPaths: "it/a1" ... "it/c2", "it/colloquial"
+ * (and "it/culture", the older module the app no longer offers),
  * and "it" itself (flashcards written by hand in the Italian deck). */
 export function isItalianLevelPath(levelPath: string): boolean {
   return levelPath === "it" || levelPath.startsWith("it/");

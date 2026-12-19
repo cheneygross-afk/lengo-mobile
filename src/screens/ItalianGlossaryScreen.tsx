@@ -5,9 +5,14 @@ import type { AppStackParamList } from "@/navigation/types";
 import TapText from "@/components/TapText";
 import { ITALIAN_LANG, speak } from "@/lib/speech";
 import { IT_VOCAB_LEVELS, foldItalian, itLevelLabel, loadItLessons, loadItVocab, type ItLessonRow, type ItVocabRow } from "@/lib/it-tools/data";
+import { isRetiredToolLevel, offeredToolLevels } from "@/lib/lessons/retiredLevels";
 import { IT_FALSE_FRIENDS, IT_GRAMMAR_TERMS } from "@/lib/it-tools/glossaryTerms";
 import { buildFlashcardEntry, loadFlashcards, makeFlashcardId, saveFlashcards, type FlashcardEntry } from "@/lib/flashcards/store";
 import { loadPrefsLocal } from "@/lib/learnerPrefs";
+
+// The levels the glossary lists: the course's older culture module is no
+// longer offered (lessons/retiredLevels.ts), so its words are left out.
+const VOCAB_LEVELS = offeredToolLevels("it", IT_VOCAB_LEVELS);
 
 type Props = NativeStackScreenProps<AppStackParamList, "ItalianGlossary">;
 type Section = "words" | "terms" | "falseFriends";
@@ -57,14 +62,14 @@ function itVocabCard(row: ItVocabRow, lesson: ItLessonRow): FlashcardEntry {
   };
 }
 
-/** "Beginner · CILS A1", "Italian Culture & Everyday Life": levels by name, never by code. */
+/** "Beginner · CILS A1": levels by name, never by code. */
 const levelLabel = (path: string) => {
-  const l = IT_VOCAB_LEVELS.find((x) => x.path === path);
+  const l = VOCAB_LEVELS.find((x) => x.path === path);
   return l ? itLevelLabel(l) : path;
 };
 const levelName = (path: string) => {
-  const l = IT_VOCAB_LEVELS.find((x) => x.path === path);
-  return !l ? path : l.path === "culture" ? "Culture" : l.name;
+  const l = VOCAB_LEVELS.find((x) => x.path === path);
+  return l ? l.name : path;
 };
 
 const SECTIONS: { id: Section; label: string }[] = [
@@ -120,7 +125,8 @@ function Words({ navigation, initialLevel }: { navigation: Props["navigation"]; 
   const [data, setData] = useState<{ entries: Entry[]; lessons: ItLessonRow[] } | null>(null);
   const [error, setError] = useState(false);
   const [query, setQuery] = useState("");
-  const [level, setLevel] = useState(initialLevel);
+  // A level the glossary doesn't list (the older culture module) opens on all levels.
+  const [level, setLevel] = useState(() => (VOCAB_LEVELS.some((l) => l.path === initialLevel) ? initialLevel : "all"));
   const [cards, setCards] = useState<Record<string, FlashcardEntry>>({});
   const [message, setMessage] = useState<string | null>(null);
   const deferred = useDeferredValue(query);
@@ -128,11 +134,11 @@ function Words({ navigation, initialLevel }: { navigation: Props["navigation"]; 
   useEffect(() => {
     let cancelled = false;
     void loadFlashcards().then((c) => !cancelled && setCards(c));
-    Promise.all([loadItLessons(), ...IT_VOCAB_LEVELS.map((l) => loadItVocab(l.path))])
+    Promise.all([loadItLessons(), ...VOCAB_LEVELS.map((l) => loadItVocab(l.path))])
       .then(([lessons, ...levels]) => {
         if (cancelled) return;
         const entries = (levels as ItVocabRow[][]).flatMap((rows, i) =>
-          rows.map((row) => ({ row, level: IT_VOCAB_LEVELS[i].path, it: foldItalian(row[0]), en: row[1].toLowerCase() }))
+          rows.map((row) => ({ row, level: VOCAB_LEVELS[i].path, it: foldItalian(row[0]), en: row[1].toLowerCase() }))
         );
         setData({ entries, lessons: lessons as ItLessonRow[] });
       })
@@ -216,7 +222,7 @@ function Words({ navigation, initialLevel }: { navigation: Props["navigation"]; 
             style={s.input}
           />
           <View style={s.chips}>
-            {["all", ...IT_VOCAB_LEVELS.map((l) => l.path)].map((lv) => (
+            {["all", ...VOCAB_LEVELS.map((l) => l.path)].map((lv) => (
               <Pressable accessibilityLabel={`${lv === "all" ? "All levels" : levelName(lv)}`} accessibilityRole="button"
                 key={lv}
                 onPress={() => {
@@ -262,14 +268,15 @@ function Words({ navigation, initialLevel }: { navigation: Props["navigation"]; 
       ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
       renderItem={({ item: e }) => {
         if (!data) return null;
-        const lesson = data.lessons[e.row[2]];
+        const row = data.lessons[e.row[2]];
+        const lesson = row && !isRetiredToolLevel("it", row[2]) ? row : undefined;
         const verb = verbOf(e.row);
         const saved = !!lesson && !!cards[makeFlashcardId(lesson[0], e.row[0])];
         return (
           <View style={s.card}>
             <View style={s.headRow}>
               <TapText text={e.row[0]} lang={LANG} mode="target" style={s.it} />
-              {!browsing && <Text style={s.badge}>{e.level === "culture" ? "Culture module" : `First met: ${levelName(e.level)}`}</Text>}
+              {!browsing && <Text style={s.badge}>{`First met: ${levelName(e.level)}`}</Text>}
             </View>
             <TapText text={e.row[1]} lang={LANG} mode="english" style={[s.meaning, { marginTop: 4 }]} />
             {lesson && (

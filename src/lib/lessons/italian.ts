@@ -1,16 +1,22 @@
-// The Italian course in the app: Beginner ... Mastery and the optional
-// Culture module, loaded one level at a time the same way as the Korean
+// The Italian course in the app: Beginner ... Mastery and the bonus level
+// "Colloquial Italian & Culture", loaded one level at a time the same way as the Korean
 // course (lessons/korean.ts) and the Brazilian Portuguese course
 // (lessons/portuguese.ts). Open to every account, like French and German:
 // lessons are gated one by one (a plan covering Italian, or the free
 // opening in freeLessons.ts).
 //
+// The older "Italian Culture & Everyday Life" module ("it/culture") is no
+// longer offered: the bonus level ("it/colloquial") replaced it, as on the
+// website's course (/lessons/it/new). Progress, notes and flashcards saved
+// under the old path are kept as they are; the app just no longer lists or
+// opens it.
+//
 // The lesson files are synced from the website (it-a1.ts ... it-c2.ts,
-// it-culture.ts, assembled there into it-course.ts). Each level is a
+// assembled there into it-course.ts). Each level is a
 // dynamic import(), evaluated the first time a screen asks for it, so
 // nobody else's app ever builds an Italian lesson.
 //
-// levelPaths are the website's ("it/a1" ... "it/c2", "it/culture"), so
+// levelPaths are the website's ("it/a1" ... "it/c2", "it/colloquial"), so
 // completions, highlights, missed questions and flashcards line up across
 // both.
 import type { Lesson } from "./types";
@@ -19,7 +25,7 @@ import type { ModuleUnit } from "./registry";
 import { firstIncompleteRequired } from "./levels";
 import { loadRemoteLevel } from "./remoteLevels";
 
-export type ItalianLevelKey = "a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "culture" | "colloquial";
+export type ItalianLevelKey = "a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "colloquial";
 export type ItalianLevelPath = `it/${ItalianLevelKey}`;
 
 export type ItalianLevelInfo = {
@@ -27,10 +33,10 @@ export type ItalianLevelInfo = {
   levelPath: ItalianLevelPath;
   /** The learner-visible name: "Beginner" ... "Mastery". Never the CEFR code. */
   label: string;
-  /** The CILS exam shown beside the name ("CILS A1" ... "CILS QUATTRO"); null for Culture. */
+  /** The CILS exam shown beside the name ("CILS A1" ... "CILS QUATTRO"); null for the bonus level. */
   exam: string | null;
   description: string;
-  /** "level", or "bonus" (the optional Culture module). */
+  /** "level", or "bonus" (the colloquial module). */
   kind: "level" | "bonus";
   /** False while the level's lesson files haven't been synced into the app yet. */
   available: boolean;
@@ -100,17 +106,7 @@ export const ITALIAN_LEVELS: ItalianLevelInfo[] = [
     description:
       "Dante, Petrarca, Boccaccio and Leopardi, the questione della lingua, dialects and regional languages, fine shades of meaning, irony and humour, slang, legal, medical and financial Italian, philosophy, style and editing, translation, and near-native listening, speaking and writing.",
   },
-  {
-    key: "culture",
-    levelPath: "it/culture",
-    label: "Italian Culture & Everyday Life",
-    exam: null,
-    kind: "bonus",
-    available: true,
-    description:
-      "The regions and their rivalries, the rhythm of the Italian day, food by region, festivals and saints' days, gestures, art, music, cinema, calcio and the practical side of living in Italy. Opens from Intermediate.",
-  },
-  // The colloquial module, the course's other bonus card on the website
+  // The colloquial module, the course's bonus card on the website
   // (/lessons/it/new, badge "Bonus"): three units of four lessons and a check.
   // Title and description as the website's colloquial/it.ts has them.
   {
@@ -125,10 +121,10 @@ export const ITALIAN_LEVELS: ItalianLevelInfo[] = [
   },
 ];
 
-/** The main path, Beginner through Mastery, in course order (Culture is a bonus outside it). */
+/** The main path, Beginner through Mastery, in course order (the bonus level is outside it). */
 export const ITALIAN_PATH_LEVELS: ItalianLevelInfo[] = ITALIAN_LEVELS.filter((l) => l.kind !== "bonus" && l.available);
 
-/** Every Italian levelPath the app has, in course order (Culture included). */
+/** Every Italian levelPath the app has, in course order (the bonus level included). */
 export const ITALIAN_LEVEL_PATHS: ItalianLevelPath[] = ITALIAN_LEVELS.filter((l) => l.available).map((l) => l.levelPath);
 
 /** "it/a1" -> "a1"; null for anything that isn't an Italian level the app has. */

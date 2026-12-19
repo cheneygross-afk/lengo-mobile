@@ -85,7 +85,7 @@ export async function getKoreanReviewCounts(now: number = Date.now()): Promise<T
 
 /** The Italian course's own Today's review, the same way (/lessons/it/review
  * on the website): the questions missed in its lessons, Beginner through
- * Mastery and the Culture module, then its flashcards. */
+ * Mastery and the bonus level, then its flashcards. */
 export async function getItalianReviewCounts(now: number = Date.now()): Promise<TodaysReviewCounts> {
   const missedLists = await Promise.all(ITALIAN_LEVEL_PATHS.map((lp) => getDueMissedQuestions(lp, now)));
   const cards = Object.values(await loadFlashcards()).filter((c) => courseOfLevelPath(c.levelPath) === "it");

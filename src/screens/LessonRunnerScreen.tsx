@@ -89,6 +89,7 @@ import { exerciseForLatam, isVosotrosOnlyLesson, scrubTitle, teachingForLatam } 
 import { VOSOTROS_ONLY_LESSONS } from "@/lib/vosotrosOnlyLessons";
 import { setListenFirst, useListenFirst } from "@/lib/listenFirstPref";
 import { isLazyLevelPath, lazyLevelIfLoaded, loadLazyLevel, type LazyLevelData } from "@/lib/lessons/lazyLevels";
+import { isRetiredLevelPath } from "@/lib/lessons/retiredLevels";
 import LevelDownload from "@/components/LevelDownload";
 import JustForYou from "@/components/JustForYou";
 import { findStep, isOpeningStep, lessonOfStep, loadNewCourse, loadNewUnit, stepAfter, stepPage, unitOf as newUnitOf, type NewCourse, type NewStep, type NewUnit, type NewUnitData } from "@/lib/lessons/newCourse";
@@ -874,9 +875,12 @@ export default function LessonRunnerScreen({ route, navigation }: Props) {
   // A Spanish lesson opened by its slug stays on the spinner until its step of the course opens.
   if (bySlug) return <LevelDownload failed={bySlugFailed} onRetry={() => setBySlugRetry((n) => n + 1)} />;
   if (!lesson) {
+    // A lesson of a module the app no longer offers (the older French, German
+    // and Italian culture modules: lessons/retiredLevels.ts), opened from a
+    // note or a link kept from before, says so instead of loading anything.
     return (
       <View style={s.center}>
-        <Text>Lesson not found.</Text>
+        <Text>{isRetiredLevelPath(route.params.levelPath) ? "This lesson is no longer part of the course." : "Lesson not found."}</Text>
       </View>
     );
   }

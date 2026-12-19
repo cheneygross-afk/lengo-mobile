@@ -1,7 +1,12 @@
-// The French course in the app: its levels (A1-C2, then the Colloquial
-// French & Culture module), loaded one level at a time.
+// The French course in the app: its levels (A1-C2, then the bonus level
+// "Colloquial French & Culture"), loaded one level at a time.
 //
-// The lesson files are synced from the website (fr-a1.ts ... fr-culture.ts,
+// The older culture module ("fr/culture") is no longer offered: the bonus
+// level ("fr/colloquial") replaced it, as on the website's course
+// (/lessons/fr/new). Progress, notes and flashcards saved under the old
+// path are kept as they are; the app just no longer lists or opens it.
+//
+// The lesson files are synced from the website (fr-a1.ts ... fr-c2.ts,
 // assembled there into fr-course.ts) and come to about 20 MB of source, more
 // than the whole Spanish course. Importing them at startup, the way
 // registry.ts imports Spanish, would build every French lesson before Home
@@ -11,7 +16,7 @@
 // show French lessons await loadFrenchLevel(); code that only needs to know
 // whether a lesson is loaded can use frenchLevelIfLoaded().
 //
-// levelPaths are the website's ("fr/a1" ... "fr/culture", "fr/colloquial"), so completions,
+// levelPaths are the website's ("fr/a1" ... "fr/c2", "fr/colloquial"), so completions,
 // highlights, missed questions and flashcards line up across both.
 import type { Lesson } from "./types";
 import type { UnitOutline } from "./units";
@@ -19,13 +24,13 @@ import type { ModuleUnit } from "./registry";
 import { firstIncompleteRequired } from "./levels";
 import { loadRemoteLevel } from "./remoteLevels";
 
-export type FrenchLevelKey = "a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "culture" | "colloquial";
+export type FrenchLevelKey = "a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "colloquial";
 export type FrenchLevelPath = `fr/${FrenchLevelKey}`;
 
 export type FrenchLevelInfo = {
   key: FrenchLevelKey;
   levelPath: FrenchLevelPath;
-  /** "A1" ... "C2", "Culture". */
+  /** "A1" ... "C2", "Colloquial". */
   code: string;
   name: string;
   /** What the level cards show: "Beginner". */
@@ -100,16 +105,6 @@ export const FRENCH_LEVELS: FrenchLevelInfo[] = [
     description:
       "Legal, medical and business French, idioms and proverbs, humour and wordplay, rhetoric, debate and negotiation, and writing about history, science, art and ideas.",
   },
-  {
-    key: "culture",
-    levelPath: "fr/culture",
-    code: "Culture",
-    name: "Colloquial French & Culture",
-    label: "Colloquial French & Culture",
-    exam: null,
-    description:
-      "Festivals and food culture, football, cinema and chanson, la bise, tu and vous etiquette, superstitions and the unwritten rules of French social life.",
-  },
   // The course's bonus level on the website (/lessons/fr/new, badge
   // "Bonus"): the colloquial module, three units of four lessons and a
   // check. Title and description as the website's colloquial/fr.ts has them.
@@ -139,7 +134,7 @@ export function frenchLevelInfo(key: FrenchLevelKey): FrenchLevelInfo {
   return FRENCH_LEVELS.find((l) => l.key === key) ?? FRENCH_LEVELS[0];
 }
 
-/** A lesson's own level ("FR-A1", "FR-Culture") -> its level key. */
+/** A lesson's own level ("FR-A1") -> its level key; null for a level the app doesn't list. */
 export function frenchKeyForLessonLevel(level: string): FrenchLevelKey | null {
   if (!level.startsWith("FR-")) return null;
   const key = level.slice(3).toLowerCase();
@@ -213,12 +208,12 @@ export async function findFrenchLesson(levelPath: string, slug: string): Promise
 /** Where to pick up in the French course, the way the Spanish levels do it
  * (levels.ts pickFurthestNext): in the furthest level with anything done,
  * its first unfinished required lesson; that level finished, the next
- * one's. The Culture module and the bonus level are separate, as on the website. Loads only the
+ * one's. The bonus level is separate, as on the website. Loads only the
  * levels it looks in. null once A1-C2 are done. */
 export async function nextFrenchLesson(
   completedByLevel: Partial<Record<FrenchLevelPath, Record<string, boolean>>>
 ): Promise<{ level: FrenchLevelInfo; lesson: Lesson; unit: ModuleUnit | undefined } | null> {
-  const levels = FRENCH_LEVELS.filter((l) => l.key !== "culture" && !l.bonus);
+  const levels = FRENCH_LEVELS.filter((l) => !l.bonus);
   let start = 0;
   for (let i = levels.length - 1; i >= 0; i--) {
     if (Object.values(completedByLevel[levels[i].levelPath] ?? {}).some(Boolean)) {
