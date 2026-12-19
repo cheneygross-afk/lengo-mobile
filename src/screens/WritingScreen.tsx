@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet, ScrollView, ActivityIndicator } from
 import TapText from "@/components/TapText";
 import { loadKoWriting, type KoWritingLevel } from "@/lib/ko-tools/data";
 import { loadItWriting } from "@/lib/it-tools/data";
+import { isRetiredToolLevel } from "@/lib/lessons/retiredLevels";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { AppStackParamList } from "@/navigation/types";
 import { Write } from "@/components/SkillExercises";
@@ -147,7 +148,9 @@ function CourseWriting({ route, navigation }: Props) {
 // The Korean and Italian courses' writing practice (the website's
 // /lessons/ko/tools/writing and /lessons/it/tools/writing): the open tasks
 // every course shares, by level (Beginner ... Mastery), and every writing
-// task from the course's lessons, unit by unit, Culture included
+// task from the course's lessons, unit by unit, Korean's Culture module
+// included (the Italian course's older culture module is no longer offered:
+// lessons/retiredLevels.ts)
 // (src/lib/ko-tools/data/writing.json, src/lib/it-tools/data/writing.json,
 // loaded when the screen opens; the two have the same shape). Marked by the
 // AI writing feedback at the "KO-" / "IT-" level; the course language in a
@@ -239,7 +242,7 @@ function BetaWriting({ navigation, course: lang }: Props & { course: "ko" | "it"
       </Pressable>
 
       <View style={styles.levels}>
-        {KO_LEVELS.map((l) => (
+        {KO_LEVELS.filter((l) => !isRetiredToolLevel(lang, l.level)).map((l) => (
           <Pressable accessibilityLabel={`${l.label}`} accessibilityRole="button"
             key={l.level}
             onPress={() => {

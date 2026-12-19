@@ -15,6 +15,7 @@ import {
 import type { ItalianLevelKey } from "@/lib/lessons/italian";
 import { ITALIAN_LANG } from "@/lib/speech";
 import { loadItLessons } from "@/lib/it-tools/data";
+import { isRetiredToolLevel } from "@/lib/lessons/retiredLevels";
 import CoursePlacementTest, {
   GAPS_TEXT,
   STANDARD_LEVEL_KEY,
@@ -48,7 +49,7 @@ const KIT: PlacementKit<ItPlacementLevel, ItPlacementQuestion> = {
     `${total} questions, about 10 minutes. The first ${router} cover every level from beginner to mastery, lined up with the CILS exams; the rest focus on the two levels closest to yours. Some questions are spoken, so turn your sound on, and some ask you to type the Italian. The test is optional: you can start at any level without it.`,
   // Lessons are still being written: a missed question whose lesson isn't
   // there yet links to its level (src/lib/it-tools/data/lessons.json).
-  loadLessonSlugs: async () => new Set((await loadItLessons()).map((r) => r[0])),
+  loadLessonSlugs: async () => new Set((await loadItLessons()).filter((r) => !isRetiredToolLevel("it", r[2])).map((r) => r[0])),
   progressKey: IT_PLACEMENT_PROGRESS_KEY,
   total: IT_PLACEMENT_TOTAL,
   routerQuestions: IT_ROUTER_QUESTIONS,

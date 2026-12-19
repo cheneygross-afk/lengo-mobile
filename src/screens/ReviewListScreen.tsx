@@ -36,7 +36,7 @@ async function loadSaved(lang: string): Promise<Saved[]> {
             ? PORTUGUESE_LEVEL_PATHS
             : lang === "ko"
               ? KOREAN_LEVEL_PATHS // Hangul ... Mastery and the Culture module
-              : ITALIAN_LEVEL_PATHS; // Beginner ... Mastery and the Culture module
+              : ITALIAN_LEVEL_PATHS; // Beginner ... Mastery and the bonus level
     const lists = await Promise.all(levelPaths.map((lp) => getReviewSlugs(lp)));
     const out: Saved[] = [];
     for (const [i, levelPath] of levelPaths.entries()) {

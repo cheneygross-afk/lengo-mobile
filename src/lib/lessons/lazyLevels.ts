@@ -17,7 +17,8 @@ import { loadRemoteCourseLevel, remoteCourseLevelIfLoaded, remoteLevelInfo } fro
 
 export type LazyLevelData = { levelPath: string; lessons: Lesson[]; units: ModuleUnit[] };
 
-/** True for a French, German, Portuguese, Korean or Italian level's levelPath ("fr/a1", "de/culture", "pt/b1", "ko/hangul", "it/a1"). */
+/** True for a French, German, Portuguese, Korean or Italian level's levelPath ("fr/a1", "de/b2", "pt/b1", "ko/hangul", "it/a1").
+ * False for a module the app no longer offers ("fr/culture", "de/culture", "it/culture": lessons/retiredLevels.ts). */
 export function isLazyLevelPath(levelPath: string | undefined | null): levelPath is string {
   return (
     !!levelPath &&

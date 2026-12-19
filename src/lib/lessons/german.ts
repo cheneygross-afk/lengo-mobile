@@ -1,7 +1,12 @@
-// The German course in the app: its levels (A1-C2, then the Colloquial
-// German & Culture module), loaded one level at a time.
+// The German course in the app: its levels (A1-C2, then the bonus level
+// "Colloquial German & Culture"), loaded one level at a time.
 //
-// The lesson files are synced from the website (de-a1.ts ... de-culture.ts,
+// The older culture module ("de/culture") is no longer offered: the bonus
+// level ("de/colloquial") replaced it, as on the website's course
+// (/lessons/de/new). Progress, notes and flashcards saved under the old
+// path are kept as they are; the app just no longer lists or opens it.
+//
+// The lesson files are synced from the website (de-a1.ts ... de-c2.ts,
 // assembled there into de-course.ts) and come to about 23 MB of source, more
 // than the whole Spanish course. Importing them at startup, the way
 // registry.ts imports Spanish, would build every German lesson before Home
@@ -11,7 +16,7 @@
 // show German lessons await loadGermanLevel(); code that only needs to know
 // whether a lesson is loaded can use germanLevelIfLoaded().
 //
-// levelPaths are the website's ("de/a1" ... "de/culture", "de/colloquial"), so completions,
+// levelPaths are the website's ("de/a1" ... "de/c2", "de/colloquial"), so completions,
 // highlights, missed questions and flashcards line up across both.
 import type { Lesson } from "./types";
 import type { UnitOutline } from "./units";
@@ -19,13 +24,13 @@ import type { ModuleUnit } from "./registry";
 import { firstIncompleteRequired } from "./levels";
 import { loadRemoteLevel } from "./remoteLevels";
 
-export type GermanLevelKey = "a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "culture" | "colloquial";
+export type GermanLevelKey = "a1" | "a2" | "b1" | "b2" | "c1" | "c2" | "colloquial";
 export type GermanLevelPath = `de/${GermanLevelKey}`;
 
 export type GermanLevelInfo = {
   key: GermanLevelKey;
   levelPath: GermanLevelPath;
-  /** "A1" ... "C2", "Culture". */
+  /** "A1" ... "C2", "Colloquial". */
   code: string;
   name: string;
   /** What the level cards show: "Beginner". */
@@ -100,16 +105,6 @@ export const GERMAN_LEVELS: GermanLevelInfo[] = [
     description:
       "Legal, medical and business German, idioms and proverbs, humour and wordplay, rhetoric, debate and negotiation, and writing about history, science, art and ideas.",
   },
-  {
-    key: "culture",
-    levelPath: "de/culture",
-    code: "Culture",
-    name: "Colloquial German & Culture",
-    label: "Colloquial German & Culture",
-    exam: null,
-    description:
-      "Festivals and food culture, football, film and music, du and Sie etiquette, punctuality, Sunday quiet and the unwritten rules of German social life.",
-  },
   // The course's bonus level on the website (/lessons/de/new, badge
   // "Bonus"): the colloquial module, three units of four lessons and a
   // check. Title and description as the website's colloquial/de.ts has them.
@@ -139,7 +134,7 @@ export function germanLevelInfo(key: GermanLevelKey): GermanLevelInfo {
   return GERMAN_LEVELS.find((l) => l.key === key) ?? GERMAN_LEVELS[0];
 }
 
-/** A lesson's own level ("DE-A1", "DE-Culture") -> its level key. */
+/** A lesson's own level ("DE-A1") -> its level key; null for a level the app doesn't list. */
 export function germanKeyForLessonLevel(level: string): GermanLevelKey | null {
   if (!level.startsWith("DE-")) return null;
   const key = level.slice(3).toLowerCase();
@@ -213,12 +208,12 @@ export async function findGermanLesson(levelPath: string, slug: string): Promise
 /** Where to pick up in the German course, the way the Spanish levels do it
  * (levels.ts pickFurthestNext): in the furthest level with anything done,
  * its first unfinished required lesson; that level finished, the next
- * one's. The Culture module and the bonus level are separate, as on the website. Loads only the
+ * one's. The bonus level is separate, as on the website. Loads only the
  * levels it looks in. null once A1-C2 are done. */
 export async function nextGermanLesson(
   completedByLevel: Partial<Record<GermanLevelPath, Record<string, boolean>>>
 ): Promise<{ level: GermanLevelInfo; lesson: Lesson; unit: ModuleUnit | undefined } | null> {
-  const levels = GERMAN_LEVELS.filter((l) => l.key !== "culture" && !l.bonus);
+  const levels = GERMAN_LEVELS.filter((l) => !l.bonus);
   let start = 0;
   for (let i = levels.length - 1; i >= 0; i--) {
     if (Object.values(completedByLevel[levels[i].levelPath] ?? {}).some(Boolean)) {

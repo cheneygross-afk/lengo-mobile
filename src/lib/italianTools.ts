@@ -67,7 +67,7 @@ export const ITALIAN_TOOLS: ItalianTool[] = [
   },
   {
     title: "Vocabulary by Level",
-    body: "Every word and phrase the course teaches, Beginner to Mastery and the culture lessons, with audio, meanings and the lesson each comes from. Add a whole level to your flashcards.",
+    body: "Every word and phrase the course teaches, Beginner to Mastery, with audio, meanings and the lesson each comes from. Add a whole level to your flashcards.",
     summary: "vocabulary by level",
     open: (n) => n.navigate("ItalianGlossary", { level: "a1" }),
   },

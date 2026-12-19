@@ -33,11 +33,11 @@ export type ToolsLangBeta = ToolsLangKo | "it";
 
 export type AppStackParamList = {
   Home: undefined;
-  // The French course's level picker (A1-C2 + Colloquial French &
-  // Culture) -- see FrenchLevelsScreen. Open to every account, like Spanish.
+  // The French course's level picker (A1-C2 + the bonus level Colloquial
+  // French & Culture) -- see FrenchLevelsScreen. Open to every account, like Spanish.
   FrenchLevels: undefined;
-  // The German course's level picker (A1-C2 + Colloquial German &
-  // Culture) -- see GermanLevelsScreen. Open to every account, like French.
+  // The German course's level picker (A1-C2 + the bonus level Colloquial
+  // German & Culture) -- see GermanLevelsScreen. Open to every account, like French.
   GermanLevels: undefined;
   // The Brazilian Portuguese course's level picker (A1-C2) -- see
   // PortugueseLevelsScreen. Open to every account, like German.
@@ -46,8 +46,8 @@ export type AppStackParamList = {
   // Culture bonus) -- see KoreanLevelsScreen. Open to every account, like
   // Portuguese.
   KoreanLevels: undefined;
-  // The Italian course's level picker (Beginner ... Mastery, and the Culture
-  // bonus) -- see ItalianLevelsScreen. Open to every account, like German.
+  // The Italian course's level picker (Beginner ... Mastery, and the bonus
+  // level) -- see ItalianLevelsScreen. Open to every account, like German.
   ItalianLevels: undefined;
   // A Spanish/Japanese/Chinese module by moduleKey, a French level by
   // frenchLevel or a German level by germanLevel (French and German lessons
@@ -202,7 +202,7 @@ export type AppStackParamList = {
   KoreanRootsLevel: { level: "a1" | "a2" | "b1" | "b2" | "c1" | "c2" };
   // The Italian course's counterparts (src/lib/it-conjugation, src/lib/it-tools):
   // the conjugator and drills, and the glossary, which also lists a level's
-  // vocabulary (level: "a1" ... "c2", "culture"; opened that way it's
+  // vocabulary (level: "a1" ... "c2"; opened that way it's
   // "Vocabulary by Level") and has the grammar terms and false friends as
   // its other sections.
   ItalianConjugation: { verb?: string } | undefined;

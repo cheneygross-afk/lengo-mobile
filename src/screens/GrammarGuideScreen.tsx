@@ -18,6 +18,7 @@ import type { GermanLevelKey } from "@/lib/lessons/german";
 import type { PortugueseLevelKey } from "@/lib/lessons/portuguese";
 import type { ItalianLevelKey } from "@/lib/lessons/italian";
 import { loadItLessons } from "@/lib/it-tools/data";
+import { isRetiredToolLevel } from "@/lib/lessons/retiredLevels";
 import type { FrenchStoryLevel } from "@/lib/stories/fr";
 import type { GermanStoryLevel } from "@/lib/stories/de";
 import type { PortugueseStoryLevel } from "@/lib/stories/pt";
@@ -147,7 +148,8 @@ function CourseGrammarGuideScreen({ route, navigation, course }: Props & { cours
     });
     if (course === "it") {
       loadItLessons()
-        .then((rows) => !cancelled && setItLessons(new Map(rows.map((r) => [r[0], r[2]]))))
+        // (the older culture module's lessons are no longer offered: lessons/retiredLevels.ts)
+        .then((rows) => !cancelled && setItLessons(new Map(rows.filter((r) => !isRetiredToolLevel("it", r[2])).map((r) => [r[0], r[2]]))))
         .catch(() => !cancelled && setItLessons(new Map()));
     }
     return () => {
