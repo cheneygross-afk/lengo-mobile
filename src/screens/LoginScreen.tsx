@@ -107,7 +107,7 @@ export default function LoginScreen({ navigation }: Props) {
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <GlowBackground />
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <AuthBrand tagline={school ? "Log in with your class code." : "Log in to keep going."} />
+        <AuthBrand tagline={school ? "Log in with your class code." : undefined} />
 
         {school ? (
           <View style={styles.form}>

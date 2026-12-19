@@ -105,7 +105,7 @@ export default function WelcomeScreen({ navigation }: Props) {
     <View style={authStyles.flex}>
       <GlowBackground />
       <ScrollView contentContainerStyle={authStyles.container}>
-        <AuthBrand tagline={IS_LANGUAGES_APP ? "Learn a language for real." : "Learn Spanish for real."} />
+        <AuthBrand />
 
         <Pressable
           style={({ pressed }) => [s.startCard, pressed && authStyles.buttonPressed]}
@@ -115,7 +115,6 @@ export default function WelcomeScreen({ navigation }: Props) {
         >
           <View pointerEvents="none" style={s.glowA} />
           <View pointerEvents="none" style={s.glowB} />
-          <Text style={s.kicker}>{IS_LANGUAGES_APP ? "New here?" : "New to Spanish?"}</Text>
           <Text style={s.title}>Start your first lesson</Text>
           <Text style={s.sub}>{IS_LANGUAGES_APP ? "Pick a language. No account needed." : "About 5 minutes. No account needed."}</Text>
           <View style={s.cta}>
@@ -147,8 +146,7 @@ const s = StyleSheet.create({
   },
   glowA: { position: "absolute", width: 200, height: 200, borderRadius: 100, right: -70, top: -80, backgroundColor: colors.saffron, opacity: 0.22 },
   glowB: { position: "absolute", width: 120, height: 120, borderRadius: 60, right: 60, bottom: -80, backgroundColor: "#fff", opacity: 0.06 },
-  kicker: { fontSize: 12, fontWeight: "700", letterSpacing: 1, textTransform: "uppercase", color: colors.saffronSoft, opacity: 0.9 },
-  title: { fontFamily: fonts.display, fontSize: 26, lineHeight: 32, color: "#fff", marginTop: 6 },
+  title: { fontFamily: fonts.display, fontSize: 26, lineHeight: 32, color: "#fff" },
   sub: { fontSize: 14.5, color: "#FFFFFFCC", marginTop: 6 },
   cta: {
     flexDirection: "row",
