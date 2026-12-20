@@ -65,7 +65,8 @@ function join(stem: string, end: string, c: Ctx): string {
     if (s.endsWith("gu")) s = s.slice(0, -2) + "g";
     else if (s.endsWith("qu")) s = s.slice(0, -2) + "c";
     else if (s.endsWith("g")) s = s.slice(0, -1) + "j";
-    else if (s.endsWith("c")) s = s.slice(0, -1) + (c.zc && isVowel(s[s.length - 2]) ? "zc" : "z");
+    // -scer keeps its c: evanescer -> evanesco, evanesca (the RAE's tables).
+    else if (s.endsWith("c") && !s.endsWith("sc")) s = s.slice(0, -1) + (c.zc && isVowel(s[s.length - 2]) ? "zc" : "z");
   }
   const last = s[s.length - 1] ?? "";
   if (e0 === "i" && isVowel(e[1])) {
@@ -169,7 +170,8 @@ function simpleForms(spec: VerbSpec, mode: Mode): Simple {
   const acc = !!spec.acc && mode !== "plain";
   const changed = changeStem(stem, sc);
   const stressedStem = acc ? accentStem(changed) : changed;
-  const second = ending === "ir" ? secondaryStem(stem, sc) : stem;
+  // Discernir, cernir, concernir and hendir keep the e (discernió, hendamos).
+  const second = ending === "ir" && !/(ern|hend)$/.test(stem) ? secondaryStem(stem, sc) : stem;
   const over = full ? spec.over ?? {} : {};
   const mono = (s: string) => fixMonosyllable(s);
 
@@ -301,7 +303,9 @@ function prefixTable<T extends Partial<Record<Person, string | null>>>(prefix: s
 
 function derivedSimple(spec: VerbSpec): Simple {
   const [prefix, baseInf] = spec.from!;
-  const b = simpleForms(specFor(baseInf)!, "full");
+  const baseSpec = specFor(baseInf)!;
+  // A compound of a compound (desavenir = des + avenir = des + a + venir).
+  const b = baseSpec.from ? derivedSimple(baseSpec) : simpleForms(baseSpec, "full");
   const s: Simple = {
     pres: prefixTable(prefix, b.pres),
     pret: prefixTable(prefix, b.pret),
@@ -337,6 +341,51 @@ export function specFor(infinitive: string): (VerbSpec & { rank?: number }) | un
 
 const INFINITIVE = /^[a-zñ]*[aeiouáéíóú][a-zñ]*(ar|er|ir|ír)$/;
 
+// ---- Compounds not in the list ------------------------------------------
+// A verb that isn't listed but is a prefix plus one of these verbs is
+// conjugated like it: entretraer like traer, predisponer like disponer.
+// Only verbs whose compounds all keep their irregularities are here: tentar
+// (intentar), sentar (presentar), mentar (comentar), rogar (derogar), negar
+// (anegar), sonar (personar), colar (percolar), pensar (compensar) and andar
+// (comandar) are left out because some regular verbs only look like their
+// compounds. Listed compounds (mantener, disponer...) also serve as bases.
+const COMPOUND_BASES = new Set([
+  "tener", "poner", "venir", "hacer", "traer", "caer", "salir", "valer", "querer", "oír", "ver", "volver",
+  "mover", "seguir", "asir", "sentir", "mentir", "herir", "hervir", "pedir", "medir", "vestir",
+  "servir", "reír", "freír", "teñir", "ceñir", "elegir", "dormir", "morir", "tender", "perder", "verter",
+  "contar", "costar", "probar", "mostrar", "forzar", "cerrar", "calentar", "comenzar", "plegar",
+  "fregar", "colgar", "soltar", "torcer", "cocer", "morder", "doler", "moler", "poblar", "acordar",
+  "sembrar", "helar", "gobernar", "volcar", "tostar", "concebir",
+]);
+const PREFIXES = new Set([
+  "a", "ab", "abs", "ad", "ante", "auto", "bien", "circun", "co", "com", "con", "contra", "cor", "de", "des",
+  "dis", "e", "em", "en", "entre", "equi", "es", "ex", "im", "in", "inter", "mal", "man", "o", "ob", "per",
+  "pos", "pre", "pro", "re", "retro", "so", "sobre", "sos", "su", "sub", "subs", "super", "sus", "tras", "trans", "yuxta",
+  "foto", "micro", "tele",
+]);
+
+const isPrefix = (p: string) =>
+  PREFIXES.has(p) || [...PREFIXES].some((a) => p.startsWith(a) && PREFIXES.has(p.slice(a.length)));
+
+/** For a verb not in the list that is a prefix + a listed irregular verb, the [prefix, base] to build it from. */
+export function compoundOf(infinitive: string): [prefix: string, base: string] | null {
+  if (specFor(infinitive) || !INFINITIVE.test(infinitive)) return null;
+  for (let i = 1; i < infinitive.length - 2; i++) {
+    const base = infinitive.slice(i);
+    const spec = specFor(base);
+    if (!spec || !(COMPOUND_BASES.has(base) || (spec.from && COMPOUND_BASES.has(rootOf(spec))))) continue;
+    const prefix = infinitive.slice(0, i);
+    if (isPrefix(prefix)) return [prefix, base];
+  }
+  return null;
+}
+
+function rootOf(spec: VerbSpec): string {
+  let s = spec;
+  while (s.from) s = specFor(s.from[1]) ?? { ...s, from: undefined };
+  return s.inf;
+}
+
 /** Splits "levantarse" into ["levantar", true]. */
 export function splitPronominal(inf: string): [string, boolean] {
   const w = inf.trim().toLowerCase();
@@ -369,24 +418,42 @@ function pronominalCommand(form: string, person: Person): string {
 
 // ---- Public API -----------------------------------------------------------
 
+/**
+ * A verb that isn't listed and isn't a compound: the regular pattern, except
+ * that -uar verbs (other than -cuar/-guar) stress the u like continuar,
+ * -grafiar verbs stress the i like fotografiar, and compounds of escribir,
+ * abrir, cubrir and imprimir keep their participles (reabierto, adscrito).
+ */
+function regularSpec(base: string): VerbSpec {
+  const spec: VerbSpec = { inf: base, en: "" };
+  if (/([^cg]uar|grafiar)$/.test(base)) spec.acc = true;
+  if (base.endsWith("scribir")) spec.part = base.slice(0, -3) + "to";
+  else if (/(abrir|cubrir)$/.test(base)) spec.part = base.slice(0, -3) + "ierto";
+  else if (base.endsWith("imprimir")) spec.part = `${base.slice(0, -4)}eso / ${base.slice(0, -2)}ido`;
+  return spec;
+}
+
 const cache = new Map<string, Conjugation>();
 let haberForms: Simple | null = null;
 
 /**
  * Conjugates a verb ("hablar", "levantarse", "reír"). Verbs not in the
- * verb list are conjugated with the regular pattern and the automatic
- * spelling rules, and flagged `known: false`. Returns null for anything
+ * verb list are flagged `known: false`: a compound of an irregular verb
+ * (entretener) is conjugated like it and names it in `like`; anything else
+ * gets the regular pattern and the automatic spelling rules. Returns null for anything
  * that doesn't look like a Spanish infinitive.
  */
-export function conjugate(input: string): (Conjugation & { known: boolean; en: string; enSe?: string; rank?: number }) | null {
+export function conjugate(input: string): (Conjugation & { known: boolean; like?: string; en: string; enSe?: string; rank?: number }) | null {
   const [base, pronominal] = splitPronominal(input);
   const key = `${base}${pronominal ? "+se" : ""}`;
   const hit = cache.get(key);
-  if (hit) return hit as Conjugation & { known: boolean; en: string };
+  if (hit) return hit as Conjugation & { known: boolean; like?: string; en: string };
   const found = specFor(base);
   if (!found && !INFINITIVE.test(base)) return null;
-  // Not in the list: -uar verbs (other than -cuar/-guar) stress the u like continuar.
-  const spec: VerbSpec & { rank?: number } = found ?? { inf: base, en: "", acc: /[^cg]uar$/.test(base) || undefined };
+  // Not in the list: a compound of an irregular verb is conjugated like it,
+  // anything else with the regular pattern (see regularSpec).
+  const parts = found ? null : compoundOf(base);
+  const spec: VerbSpec & { rank?: number } = found ?? (parts ? { inf: base, en: "", from: parts } : regularSpec(base));
   const real = spec.from ? derivedSimple(spec) : simpleForms(spec, "full");
   const spelled = simpleForms(spec, "spelling");
   const plain = simpleForms(spec, "plain");
@@ -481,6 +548,7 @@ export function conjugate(input: string): (Conjugation & { known: boolean; en: s
     irregular,
     notes,
     known: !!found,
+    like: parts ? rootOf(spec) : undefined,
     en: pronominal && spec.enSe ? spec.enSe : spec.en,
     enSe: spec.enSe,
     rank: spec.rank,

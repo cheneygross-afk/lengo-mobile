@@ -4,7 +4,7 @@
 // grader as the lessons (src/lib/grading.ts).
 
 import { gradeFreeText, type GradeResult } from "../grading";
-import { conjugate, specFor } from "./conjugate";
+import { conjugate } from "./conjugate";
 import { verbList } from "./lookup";
 import { personsOf, tenseInfo, type Person, type TenseId } from "./types";
 
@@ -97,7 +97,7 @@ export function makeDrill(opts: DrillOptions): DrillQuestion[] {
   const pool: { inf: string; tense: TenseId; person: Person }[] = [];
   for (const inf of opts.verbs) {
     const base = inf.replace(/se$/, "");
-    if (!specFor(base) && !specFor(inf)) continue;
+    if (!conjugate(inf)) continue;
     for (const tense of opts.tenses) {
       if (ONLY_TENSES[base] && !ONLY_TENSES[base].includes(tense)) continue;
       for (const person of opts.persons) {

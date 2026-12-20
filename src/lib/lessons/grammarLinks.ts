@@ -7,7 +7,10 @@ import type { SpanishLevelPath } from "./levels";
 // of any lesson on that topic offers "Review this grammar". Kept here with
 // the lesson content (not next to the guides) so it syncs to the mobile app
 // with the lessons it names; `npm run check-content` fails if a slug here
-// stops matching a lesson.
+// stops matching a lesson of the Spanish course (es-redesign). A lesson is
+// named by the level path its progress is kept under (the course outline's
+// `home`) and its slug. A guide whose lessons all went with the old course
+// (retired 2026-12-13) has an empty list and no lesson button.
 //
 // A guide's level is where the topic is first introduced in the grammar
 // literature, which doesn't always match where this course teaches it
@@ -53,7 +56,6 @@ export const GUIDE_LESSON_LINKS: GuideLessonLink[] = [
     guide: "saber-vs-conocer",
     lessons: [
       ...at("a1", "saber-vs-conocer", "saber-vs-conocer-mastery-check"),
-      ...at("a2", "a2d-minimal-pairs-meaning-shift", "preterite-vs-imperfect-drill-3"),
     ],
   },
   {
@@ -72,12 +74,10 @@ export const GUIDE_LESSON_LINKS: GuideLessonLink[] = [
       ...at(
         "a2",
         "direct-object-pronouns-1",
-        "direct-object-pronouns-2",
-        "indirect-object-pronouns-1",
-        "indirect-object-pronouns-2"
+        "direct-object-pronouns-2"
       ),
       ...at("a2", "a2-double-pronouns-me-lo", "a2-double-pronouns-infinitive-command"),
-      ...at("b1", "combined-object-pronouns-1", "combined-object-pronouns-2"),
+      ...at("b1", "combined-object-pronouns-2"),
     ],
     practice: {
       a2: /object-pronoun|-dop$|-iop$|replace-object|me-te-nos-direct|double-pronoun|se-lo/,
@@ -86,24 +86,24 @@ export const GUIDE_LESSON_LINKS: GuideLessonLink[] = [
   },
   {
     guide: "por-vs-para",
-    lessons: at("a2", "por-vs-para-1", "por-vs-para-2", "por-vs-para-mastery-check"),
+    lessons: at("a2", "por-vs-para-1", "por-vs-para-2"),
     practice: { a2: /por-para|por-vs-para|para-four-uses|por-four-uses/ },
   },
   {
     guide: "spanish-future-tense",
-    lessons: [...at("a2", "future-tense-1", "future-tense-2"), ...at("a1", "a1r-mission-weekend-plans")],
+    lessons: [...at("a2", "future-tense-1", "future-tense-2")],
     practice: { a2: /future-tense|future-endings|future-stems|ir-a-vs-future|future-probability/ },
   },
   {
     guide: "imperfect-subjunctive",
-    lessons: at("b2", "imperfect-subjunctive-sequence-1", "imperfect-subjunctive-sequence-2"),
+    lessons: at("b2", "imperfect-subjunctive-sequence-1"),
     practice: { b2: /imperfect-subjunctive|imperfecto-subjuntivo|imperfecto-deseos|imperfecto-formas|imperfecto-dictado|irregulares-imperfecto|como-si/ },
   },
   {
     guide: "si-clauses",
     lessons: [
       ...at("b1", "si-clauses-simple-1", "si-clauses-simple-2"),
-      ...at("b2", "hypothetical-si-clauses-1", "hypothetical-si-clauses-2"),
+      ...at("b2", "hypothetical-si-clauses-1"),
     ],
     practice: { b1: /si-clauses|-si-presente|-si-futuro|-si-cuando|-si-mandato|-si-imperativo/, b2: /si-clauses|-si-corrige/ },
   },
@@ -111,7 +111,7 @@ export const GUIDE_LESSON_LINKS: GuideLessonLink[] = [
     guide: "spanish-commands",
     lessons: [
       ...at("a2", "a2g-tu-commands-regular", "a2g-tu-commands-irregular"),
-      ...at("b1", "commands-imperative-1", "commands-imperative-2"),
+      ...at("b1", "commands-imperative-1"),
     ],
     practice: { b1: /commands|imperativo|mandatos/ },
   },
@@ -149,7 +149,7 @@ export const GUIDE_LESSON_LINKS: GuideLessonLink[] = [
   },
   {
     guide: "irregular-present-tense-verbs",
-    lessons: at("a1", "tener-ir-hacer-hay-1", "tener-ir-hacer-hay-2"),
+    lessons: at("a1", "es-tener-and-its-phrases", "es-ir-and-going-to"),
     practice: { a1: /tener-ir-hacer-hay/ },
   },
   {
@@ -220,13 +220,13 @@ export const GUIDE_LESSON_LINKS: GuideLessonLink[] = [
     guide: "present-perfect",
     lessons: [
       ...at("a2", "a2-perfect-he-comido", "a2-perfect-irregular-participles", "a2-perfect-ya-todavia-alguna-vez", "a2-perfect-vs-preterite"),
-      ...at("b1", "present-perfect-1", "present-perfect-2"),
+      ...at("b1", "present-perfect-2"),
     ],
     practice: { a2: /a2-perfect/, b1: /present-perfect|present-past-perfect|perfecto|perfects|perfect-preterite|participi|he-has-ha|ya-todavia|alguna-vez|have-you-ever/ },
   },
   {
     guide: "spanish-pluperfect",
-    lessons: at("b1", "past-perfect-1", "past-perfect-2"),
+    lessons: at("b1", "past-perfect-1"),
     practice: { b1: /pluscuam|habia|past-perfect|pluperfect|tres-pasados|three-pasts|past-before-past/ },
   },
   {
@@ -265,13 +265,13 @@ export const GUIDE_LESSON_LINKS: GuideLessonLink[] = [
   },
   {
     guide: "verbs-with-prepositions",
-    lessons: at("c1", "prepositional-verbs-part-1-1", "prepositional-verbs-part-1-2", "prepositional-verbs-part-2-1", "prepositional-verbs-part-2-2"),
+    lessons: [],
     practice: { c1: /prepositional-verbs|verbos-preposicionales|prep-verbs/ },
   },
   {
     guide: "spanish-verb-periphrases",
     lessons: [
-      ...at("b1", "b1g-periphrases-infinitive", "b1g-periphrases-gerund"),
+      ...at("b1", "b1g-periphrases-infinitive"),
       ...at("c1", "c1r-extra-periphrasis-aspect", "c1r-contrast-progressive-periphrases", "c1r-contrast-seguir-dejar"),
     ],
   },
@@ -279,7 +279,6 @@ export const GUIDE_LESSON_LINKS: GuideLessonLink[] = [
   {
     guide: "subjunctive-adjective-clauses",
     lessons: [
-      ...at("b1", "b1g-subjunctive-relative-clauses"),
       ...at("b2", "subjunctive-adjective-clauses-1", "subjunctive-adjective-clauses-2"),
     ],
     practice: {
@@ -288,14 +287,14 @@ export const GUIDE_LESSON_LINKS: GuideLessonLink[] = [
   },
   {
     guide: "subjunctive-adverbial-clauses",
-    lessons: at("b2", "subjunctive-adverbial-clauses-1", "subjunctive-adverbial-clauses-2"),
+    lessons: at("b2", "subjunctive-adverbial-clauses-1"),
     practice: {
       b2: /adverbial|adverbiales|cuando|antes-de-que|para-que|conjunciones|time-conjunctions|sin-que|por-si|infinitive-que|unir-oraciones|plan-event/,
     },
   },
   {
     guide: "sequence-of-tenses",
-    lessons: at("b2", "b2r-transform-sequence-of-tenses", "b2d-corrige-secuencia", "b2d-linea-secuencia-completa"),
+    lessons: at("b2", "b2r-transform-sequence-of-tenses", "b2d-corrige-secuencia"),
     practice: { b2: /secuencia|presente-pasado|quiero-queria/ },
   },
   {
@@ -309,9 +308,7 @@ export const GUIDE_LESSON_LINKS: GuideLessonLink[] = [
     guide: "pluperfect-subjunctive-and-conditional-perfect",
     lessons: at(
       "b2",
-      "conditional-perfect-pluperfect-subjunctive-1",
-      "conditional-perfect-pluperfect-subjunctive-2",
-      "conditional-perfect-pluperfect-subjunctive-mastery-check"
+      "conditional-perfect-pluperfect-subjunctive-1"
     ),
     practice: {
       b2: /conditional-perfect|condicional-perfecto|hubiera|habria|irreal-pasado|reproches|reproaches|regrets|arrepentimientos|type-three|alternative|mixtas|otra-epoca/,
@@ -321,18 +318,17 @@ export const GUIDE_LESSON_LINKS: GuideLessonLink[] = [
     guide: "ser-and-estar-with-adjectives",
     lessons: [
       ...at("b2", "b2d-pares-ser-estar-adjetivos", "b2r-contrast-meaning-adjectives"),
-      ...at("c1", "c1r-extra-ser-estar-adjective-meaning"),
     ],
     practice: { b2: /ser-estar-participle|ser-estar-participio/ },
   },
   {
     guide: "verbs-of-change",
-    lessons: at("b2", "verbs-of-change-1", "verbs-of-change-2", "verbs-of-change-mastery-check"),
+    lessons: at("b2", "verbs-of-change-1"),
     practice: { b2: /verbs-of-change|verbos-cambio|ponerse|volverse|hacerse|adjective-to-change|adjetivo-cambio|cambio|biograph|before-after|old-classmates/ },
   },
   {
     guide: "cuyo-and-el-cual",
-    lessons: at("b2", "cuyo-el-cual-1", "cuyo-el-cual-2"),
+    lessons: at("b2", "cuyo-el-cual-1"),
     practice: { b2: /cuyo|el-cual|formal-text|texto-formal/ },
   },
   {
@@ -346,7 +342,6 @@ export const GUIDE_LESSON_LINKS: GuideLessonLink[] = [
     guide: "emphasis-and-word-order",
     lessons: [
       ...at("b2", "emphasis-word-order-1", "emphasis-word-order-2"),
-      ...at("c1", "emphatic-structures-1", "emphatic-structures-2"),
     ],
     practice: { b2: /emphasis|enfasis|enfatico|emphatic|hendidas|cleft|anteposicion|lo-adjetivo/, c1: /emphatic|enfatic/ },
   },
@@ -358,39 +353,38 @@ export const GUIDE_LESSON_LINKS: GuideLessonLink[] = [
   },
   {
     guide: "gerund-vs-infinitive",
-    lessons: at("c1", "gerund-infinitive-advanced-part-1-1", "gerund-infinitive-advanced-part-2-1"),
+    lessons: [],
     practice: { b1: /gerundio/, c1: /gerund|gerundio/ },
   },
   {
     guide: "future-and-conditional-of-probability",
     lessons: [
       ...at("b1", "b1g-probability-future-conditional", "b1g-future-perfect"),
-      ...at("c1", "future-conditional-conjecture-1", "future-conditional-conjecture-2"),
     ],
     practice: { c1: /conjecture|probability/ },
   },
   {
     guide: "discourse-markers",
-    lessons: at("c1", "advanced-discourse-markers-1", "advanced-discourse-markers-2"),
+    lessons: [],
     practice: { c1: /discourse-markers|markers|marcadores/ },
   },
   {
     guide: "spanish-punctuation",
-    lessons: at("c1", "c1r-sort-greetings-closings", "formal-correspondence-1"),
+    lessons: [],
   },
   {
     guide: "register-and-politeness",
-    lessons: at("c1", "formal-informal-register-1", "formal-informal-register-2"),
+    lessons: at("c1", "formal-informal-register-1"),
     practice: { c1: /register|registro|formal-correspondence|softening|neutral-vs-colloquial/ },
   },
   {
     guide: "voseo",
-    lessons: [...at("a2", "a2g-vos-vosotros"), ...at("c1", "voseo-part-1-1", "voseo-part-2-1")],
+    lessons: [...at("a2", "a2g-vos-vosotros"), ...at("c1", "voseo-part-1-1")],
     practice: { c1: /voseo/ },
   },
   {
     guide: "leismo-laismo-loismo",
-    lessons: at("c1", "c1g-leismo", "c1g-laismo-loismo"),
+    lessons: [],
   },
   {
     guide: "nominalization",
@@ -400,50 +394,48 @@ export const GUIDE_LESSON_LINKS: GuideLessonLink[] = [
   // C2
   {
     guide: "diminutives-and-augmentatives",
-    lessons: [...at("a2", "a2g-diminutives"), ...at("c2", "diminutives-augmentatives-1", "diminutives-augmentatives-2")],
+    lessons: [...at("a2", "a2g-diminutives"), ...at("c2", "diminutives-augmentatives-1")],
     practice: { c2: /diminutive|augmentative/ },
   },
   {
     guide: "future-subjunctive",
-    lessons: at("c2", "c2r-spiral-legal-subjunctive-participle", "espanol-juridico-administrativo-drill-2", "refranes-dichos-populares-drill-2", "c2r-extra-proverbs-rhythm"),
+    lessons: at("c2", "espanol-juridico-administrativo-drill-2"),
     practice: { c2: /legal-subjunctive/ },
   },
   {
     guide: "narrative-tenses-and-historical-present",
-    lessons: at("c2", "historical-narrative-1", "c2r-history-historical-present"),
+    lessons: [],
     practice: { c2: /historical-narrative|historical-present|history-/ },
   },
   {
     guide: "indicative-vs-subjunctive-meaning-contrasts",
-    lessons: [
-      ...at("c2", "c2r-debate-spiral-subjunctive", "c2r-conflict-spiral-subjunctive", "registro-argumentacion-debate-negociacion-drill-2"),
-    ],
+    lessons: [],
   },
   {
     guide: "formal-written-spanish",
-    lessons: at("c2", "c2r-strategy-register-shifts", "c2r-translate-legalese-plain", "c2r-extra-register-shift-debate", "c2r-challenge-register-chameleon"),
+    lessons: [],
     practice: { c2: /register-shift|register-chameleon|register-synonyms/ },
   },
   {
     guide: "free-indirect-style",
-    lessons: [...at("c1", "free-indirect-style-part-1-1", "c1r-text-detective-free-indirect", "c1r-workshop-write-free-indirect"), ...at("c2", "historical-narrative-5")],
+    lessons: [...at("c1", "c1r-text-detective-free-indirect"), ...at("c2", "historical-narrative-5")],
     practice: { c1: /free-indirect/ },
   },
   {
     guide: "passive-and-impersonal-variants",
-    lessons: [...at("c1", "c1r-transform-three-passives"), ...at("c2", "c2r-politics-spiral-grammar", "c2r-euphemism-corporate-rewrite")],
+    lessons: [...at("c1", "c1r-transform-three-passives")],
   },
   {
     guide: "regional-grammar-variation",
-    lessons: [...at("c1", "c1r-contrast-ustedeo-regions", "voseo-part-1-1", "c1g-leismo"), ...at("c2", "c2r-diminutive-regional-lexicalized")],
+    lessons: [...at("c1", "voseo-part-1-1")],
   },
   {
     guide: "dequeismo-and-queismo",
-    lessons: at("c1", "c1r-transform-queismo-dequeismo", "c1r-challenge-big-error-hunt"),
+    lessons: at("c1", "c1r-transform-queismo-dequeismo"),
   },
   {
     guide: "modal-uses-of-tenses",
-    lessons: at("c2", "historical-narrative-7", "c2r-history-error-hunt-tenses", "c2r-negotiation-spiral-register"),
+    lessons: at("c2", "c2r-history-error-hunt-tenses"),
   },
   // The general subjunctive guide goes last so the topic-specific
   // subjunctive guides above claim their lessons first.
