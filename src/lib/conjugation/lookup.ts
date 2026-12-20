@@ -112,10 +112,28 @@ export function findByForm(query: string): FormHit[] {
     .map((h) => (reflexive && !h.infinitive.endsWith("se") ? { ...h, infinitive: `${h.infinitive}se` } : h));
 }
 
+/**
+ * A verb not in the list, as typed. Without its accent, an -eír/-oír
+ * compound (entreoir) is read as one (entreoír).
+ */
+function unlistedVerb(query: string) {
+  const typed = query.trim().toLowerCase().replace(/\s+/g, "");
+  const accented = typed.replace(/([eo])ir(se)?$/, "$1ír$2");
+  if (accented !== typed) {
+    const a = conjugate(accented);
+    if (a?.known) return null;
+    if (a?.like) return a;
+  }
+  const c = conjugate(typed);
+  return c && !c.known ? c : null;
+}
+
 export type VerbSearchResult = {
   infinitive: string;
   en: string;
   known: boolean;
+  /** For a verb not in the list that is a compound of one (entretraer), that verb (traer). */
+  like?: string;
   /** How it matched. */
   via: "infinitive" | "form" | "english";
   hits?: FormHit[];
@@ -141,6 +159,14 @@ export function searchVerbs(query: string, limit = 12): VerbSearchResult[] {
     else if (compact === `${f}se`) inf = `${spec.inf}se`;
     if (inf) push({ infinitive: inf, en: conjugate(inf)!.en, known: true, via: "infinitive" });
   }
+  // Any other infinitive (a compound like entretraer, or a regular verb
+  // not in the list), unless the letters typed so far start a listed verb.
+  if (!q.startsWith("to ")) {
+    const c = unlistedVerb(query);
+    if (c && !verbs.some((v) => foldForSearch(v.infinitive).startsWith(compact))) {
+      push({ infinitive: c.infinitive, en: "", known: false, like: c.like, via: "infinitive" });
+    }
+  }
   const byForm = new Map<string, FormHit[]>();
   for (const h of findByForm(query)) {
     if (h.tense === "infinitive") continue;
@@ -160,10 +186,10 @@ export function searchVerbs(query: string, limit = 12): VerbSearchResult[] {
     const wordRe = new RegExp(`(^|[^a-z])${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^a-z])`);
     for (const v of verbs) if (wordRe.test(foldForSearch(v.en))) push({ infinitive: v.infinitive, en: v.en, known: true, via: "english" });
   }
-  // A regular-looking infinitive that isn't in the verb list.
+  // A verb not in the list whose letters also start a listed verb.
   if (out.length === 0) {
-    const c = conjugate(q.replace(/\s+/g, ""));
-    if (c && !c.known) push({ infinitive: c.infinitive, en: "", known: false, via: "infinitive" });
+    const c = unlistedVerb(query);
+    if (c) push({ infinitive: c.infinitive, en: "", known: false, like: c.like, via: "infinitive" });
   }
   return out;
 }

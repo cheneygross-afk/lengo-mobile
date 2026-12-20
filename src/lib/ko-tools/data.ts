@@ -9,7 +9,7 @@
 
 import type { WriteExercise } from "@/lib/lessons/types";
 
-/** [slug, title, level path ("hangul", "a1" ... "c2", "culture"), lesson level ("KO-Hangul", "KO-A1" ... "KO-Culture")]. */
+/** [slug, title, level path ("hangul", "a1" ... "c2", "culture", "colloquial"), lesson level ("KO-Hangul", "KO-A1" ... "KO-Culture")]. */
 export type KoLessonRow = [slug: string, title: string, path: string, level: string];
 
 export type KoLevelInfo = {
@@ -22,7 +22,7 @@ export type KoLevelInfo = {
   topik: string | null;
 };
 
-/** The course's modules and levels, in course order: Hangul, A1-C2, then the optional Culture module. */
+/** The course's modules and levels, in course order: Hangul, A1-C2, then the optional Culture module and the bonus colloquial module. */
 export const KO_TOOL_LEVELS: KoLevelInfo[] = [
   { path: "hangul", code: "Hangul", name: "Hangul", topik: null },
   { path: "a1", code: "A1", name: "Beginner", topik: "TOPIK 1" },
@@ -32,6 +32,7 @@ export const KO_TOOL_LEVELS: KoLevelInfo[] = [
   { path: "c1", code: "C1", name: "Advanced", topik: "TOPIK 5" },
   { path: "c2", code: "C2", name: "Mastery", topik: "TOPIK 6" },
   { path: "culture", code: "Culture", name: "Culture & Everyday Life", topik: null },
+  { path: "colloquial", code: "Colloquial", name: "Colloquial", topik: null },
 ];
 
 export function koToolLevel(path: string): KoLevelInfo | undefined {
@@ -81,6 +82,8 @@ export async function loadKoVocab(path: string): Promise<KoVocabRow[]> {
       return (await import("./data/vocab-c2.json")).default as KoVocabRow[];
     case "culture":
       return (await import("./data/vocab-culture.json")).default as KoVocabRow[];
+    case "colloquial":
+      return (await import("./data/vocab-colloquial.json")).default as KoVocabRow[];
     default:
       return [];
   }

@@ -25,7 +25,6 @@ import TroubleSpots from "@/components/TroubleSpots";
 import type { BuildStep, Exercise, Lesson, LessonSection, LessonTable } from "@/lib/lessons/types";
 import type { SpeechLang } from "@/lib/speech";
 import { displayTitle } from "@/lib/lessons/levels";
-import { LEVEL_EXIT_SLUGS } from "@/lib/lessons/level-exits";
 import { authoredQuestions, buildReviewQuestions } from "@/lib/lessons/drill";
 import { helpOf, lessonFlow, lessonTables, RETEACH_AFTER, RETEACH_FOLLOW, stageOf, type BodyPiece, type Stage } from "@/lib/lessons/lessonFlow";
 import { FIRST_UNIT_MAX, OPENING_LESSON_MAX, capLesson, coreQuestions, practiceRound } from "@/lib/lessons/practiceCap";
@@ -104,7 +103,18 @@ const isColloquialLevelPath = (levelPath: string) => levelPath.endsWith("/colloq
 
 type Props = NativeStackScreenProps<AppStackParamList, "LessonRunner">;
 
-const LEVEL_TEST_SLUGS = new Set<string>(Object.values(LEVEL_EXIT_SLUGS));
+// The older Spanish course's level exit tests (its last lesson of each
+// level). The website deleted that course and its level-exits.ts (lengo
+// #1108), so the slugs live here now; they only match if one of those
+// lessons is ever opened again.
+const LEVEL_TEST_SLUGS = new Set<string>([
+  "a1r-exit-ticket",
+  "a2r-exit-ticket",
+  "b1r-exit-ticket",
+  "b2r-exit-ticket",
+  "c1r-challenge-exit-ticket",
+  "c2r-challenge-exit-ticket",
+]);
 
 const MIN_DRILL_QUESTIONS = 15;
 // The up-front audio wait (see audioReady): "Start now" after a few

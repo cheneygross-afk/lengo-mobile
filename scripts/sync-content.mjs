@@ -39,6 +39,15 @@ const DIRS = {
     "units.ts",
     "unit-reviews.ts",
     "courseTiles.ts", // the website's course home tiles (reads the new Spanish course's web-only files)
+    // The website's English and Korean course lists and level loaders: they
+    // import its colloquial modules (src/lib/lessons/colloquial, ~1MB, not
+    // synced). The app downloads those courses' levels and bonus modules
+    // instead (remoteCourses.ts, remoteLevels.ts) and imports none of these.
+    "en-course.ts",
+    "ko-course.ts",
+    "en-level-load.ts",
+    "ja-level-load.ts",
+    "ko-colloquial.ts",
   ],
   // The frame the English, Japanese and Korean lessons are served in (goals,
   // heard and said questions, warm-ups, the audit fixes): en-units.ts,

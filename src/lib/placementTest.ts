@@ -19,7 +19,7 @@ import type { Exercise } from "./lessons/types";
 // Every level's questions mix grammar, vocabulary, a short reading, a
 // listening item (played with the course's text-to-speech) and typed
 // answers, and test only what the course teaches at that level -- see
-// src/lib/lessons/units.ts for each level's units. A1/A2 questions are
+// data/es-new-course.json for each level's units. A1/A2 questions are
 // asked in English, B1 and up in Spanish, as in the lessons.
 //
 // Progress is saved after every answer (PLACEMENT_PROGRESS_KEY: localStorage
