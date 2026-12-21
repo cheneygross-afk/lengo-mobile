@@ -14,7 +14,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.deependspanish.app",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryUsageDescription": "Deep End does not open your photo library. Apple asks every app to describe this permission because a built-in component could use it."
       },
       "usesAppleSignIn": true
     },
