@@ -1,6 +1,6 @@
 {
   "source": "cheneygross-afk/lengo",
-  "commit": "977d6fba3412574d2726959bca25c12300d7db13",
+  "commit": "25874136adcd462183410796aaee641cbc2aa065",
   "files": {
     "src/lib/lessons/americanEnglish.ts": "6c73e6d4f42e20ad518eb77d4b74f91fdedfc1c69fc78f60745154c7cbbab513",
     "src/lib/lessons/canDo.ts": "970591427611def825ba83eddc92fbd5023cd773a0fe11435f81f53f886cabdf",
@@ -2666,6 +2666,13 @@
     "src/lib/grammar/ko-guides-hangul.ts": "bc17d91c36a8dce2ebe498188ce220fe5a1b060e587b94edf9fd3a29f29392ee",
     "src/lib/grammar/ko-guides.ts": "7482b4624f98f78ff5949ce088437b198bea515037f424e3293950cfb459cfc6",
     "src/lib/grammar/ko-types.ts": "7c7ee1747fcca1a8a144f8dafcb92e1337fbfef8aa56a74f3cec95ecb346b08c",
+    "src/lib/grammar/pt-drills-a1.ts": "fdb19d71508529585f2ebf573a2b16f09dae28a7f0b3ae256b38bd761cde1950",
+    "src/lib/grammar/pt-drills-a2.ts": "ecbea0c44aec137499bb8e466e42e2c536858080ffa4e2df31bf151db0991bf1",
+    "src/lib/grammar/pt-drills-b1.ts": "6737bb7150d83c29989ef22ca4c5bf5afedee90c50bc68f0e722753b10de979b",
+    "src/lib/grammar/pt-drills-b2.ts": "819ba08df8a550dd7d5a18ce95508f916372c64e0405d904d4cfd5289af56de6",
+    "src/lib/grammar/pt-drills-c1.ts": "dcad949040e3025a9fa0039c5ca0532846463f422ee23f93382aeb33503d3c5a",
+    "src/lib/grammar/pt-drills-c2.ts": "077bf8be72d78fb916cd7e942c8b329b9ec5343ba054bd7b6c6c2199ee8db86e",
+    "src/lib/grammar/pt-drills.ts": "039aef135a47dfb6a30363d9390f284e8e198a12d2ce25f264e50dcaba98085c",
     "src/lib/grammar/pt-guides-a1.ts": "aef469e22e46d11ac1707af8347e721c5c307bcbf857dcbbfa2de370f6225a98",
     "src/lib/grammar/pt-guides-a2.ts": "226d91403ab5f28e08d7cf4e54007f502642b4d5ad84621fdd11e3b2ff9a4997",
     "src/lib/grammar/pt-guides-b1.ts": "eb915f4e64689f55f12e236c6c37e5c3749ca0b78591542255810b81aec204d4",
