@@ -255,6 +255,7 @@ function KoreanGrammarGuideScreen({ route, navigation }: Props) {
       cancelled = true;
     };
   }, []);
+  const drills = useCourseDrills("ko");
   if (!data) {
     return (
       <View style={[s.screen, s.loading]}>
@@ -295,6 +296,7 @@ function KoreanGrammarGuideScreen({ route, navigation }: Props) {
       onStory={() => navigation.navigate("ReadingsList", { koreanLevel: levelKey as KoreanStoryLevel["path"] })}
       related={related}
       onRelated={(slug) => navigation.push("GrammarGuide", { slug, lang: "ko" })}
+      drill={drills[guide.slug]}
     />
   );
 }
