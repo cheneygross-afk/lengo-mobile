@@ -1,6 +1,6 @@
 {
   "source": "cheneygross-afk/lengo",
-  "commit": "25874136adcd462183410796aaee641cbc2aa065",
+  "commit": "dc1f6c589ee4dd97a8b07ff56ab44a7a3c1e2beb",
   "files": {
     "src/lib/lessons/americanEnglish.ts": "6c73e6d4f42e20ad518eb77d4b74f91fdedfc1c69fc78f60745154c7cbbab513",
     "src/lib/lessons/canDo.ts": "970591427611def825ba83eddc92fbd5023cd773a0fe11435f81f53f886cabdf",
@@ -2603,6 +2603,13 @@
     "src/lib/pt-placementTest.ts": "53d459dd9afc6f3733a70c758948f99887f6e7aceb4b55033be517fbcdfae98a",
     "src/lib/ko-placementTest.ts": "24af89941eb42c107051fbc98a80c853d45f51142a29b68b24fb045b31d89329",
     "src/lib/it-placementTest.ts": "10faeee6394f5df498f76c01fb5d5d66eed384dfae48824f7fa9f8023879462d",
+    "src/lib/grammar/de-drills-a1.ts": "c7ce341c3a62f8797d58fffde395ee9783e54f96c8dc51b5fb57c4f9718af854",
+    "src/lib/grammar/de-drills-a2.ts": "4690e7ed6f2e969a5dbdc718c659ab71a21c792b2f2f7d33475acb53719915f4",
+    "src/lib/grammar/de-drills-b1.ts": "fe80e9417d04aebbe77fc6da3d6712be86e1590506a701a9c6f9e4a71ae4fd38",
+    "src/lib/grammar/de-drills-b2.ts": "e7b2dfdee529a583de35856ad54557bcaace928d238b2a86308a071508a3cf20",
+    "src/lib/grammar/de-drills-c1.ts": "74f5890acdfdbc31d145c53811bfc9ae84e27efc934a34e3fb52a761ff8e2f1f",
+    "src/lib/grammar/de-drills-c2.ts": "da670b0dc7a1ead7f2e6c6bab0f67f9adf7f49e600cdfb0e52a7e237dbb6b45a",
+    "src/lib/grammar/de-drills.ts": "c6eda3fe8ce0992e5d803d9a246dcd8d6c3ab399bb3a7f5b665188a42706ca10",
     "src/lib/grammar/de-guides-a1.ts": "d1ca042950c6d21ae0e29fb32d743d64df31698adc010c7062540e4d08629fa5",
     "src/lib/grammar/de-guides-a2.ts": "78ff4bfcd858909756ac1a10dc9ddc0a7f86b65ca63a724e0f4587abb6b82664",
     "src/lib/grammar/de-guides-b1.ts": "52e616e01ef6ad61035fb192a0ff11557c2c6de845713c86f98d1e47504dd5e1",
