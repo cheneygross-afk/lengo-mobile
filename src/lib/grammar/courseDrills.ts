@@ -4,13 +4,14 @@
 // imported directly by the Spanish guide screen.
 import type { DrillSet } from "./drill-types";
 
-export type DrillCourse = "fr" | "it" | "pt" | "de";
+export type DrillCourse = "fr" | "it" | "pt" | "de" | "ko";
 
 const LOADERS: Record<DrillCourse, () => Promise<DrillSet>> = {
   fr: () => import("./fr-drills").then((m) => m.FR_DRILLS),
   it: () => import("./it-drills").then((m) => m.IT_DRILLS),
   pt: () => import("./pt-drills").then((m) => m.PT_DRILLS),
   de: () => import("./de-drills").then((m) => m.DE_DRILLS),
+  ko: () => import("./ko-drills").then((m) => m.KO_DRILLS),
 };
 
 const cache = new Map<DrillCourse, Promise<DrillSet>>();
