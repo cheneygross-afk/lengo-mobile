@@ -32,7 +32,8 @@ import { loadKoLessons, koToolLevel, type KoLessonRow } from "@/lib/ko-tools/dat
 import { koGuideLevelLabel } from "./GrammarListScreen";
 import GrammarDrill from "@/components/GrammarDrill";
 import { SPANISH_DRILLS } from "@/lib/grammar/drills";
-import type { DrillQuestion } from "@/lib/grammar/drill-types";
+import type { DrillQuestion, DrillSet } from "@/lib/grammar/drill-types";
+import { loadCourseDrills } from "@/lib/grammar/courseDrills";
 
 type Props = NativeStackScreenProps<AppStackParamList, "GrammarGuide">;
 
@@ -149,6 +150,7 @@ function CourseGrammarGuideScreen({ route, navigation, course }: Props & { cours
   const [guides, setGuides] = useState<CourseGuide[] | null>(null);
   // Italian only: the lessons written so far, slug -> level path ("a1").
   const [itLessons, setItLessons] = useState<Map<string, string> | null>(null);
+  const drills = useCourseDrills(course);
   useEffect(() => {
     let cancelled = false;
     config.load().then((g) => {
@@ -232,6 +234,7 @@ function CourseGrammarGuideScreen({ route, navigation, course }: Props & { cours
       }
       related={related}
       onRelated={(slug) => navigation.push("GrammarGuide", { slug, lang: course })}
+      drill={drills[guide.slug]}
     />
   );
 }
@@ -294,6 +297,21 @@ function KoreanGrammarGuideScreen({ route, navigation }: Props) {
       onRelated={(slug) => navigation.push("GrammarGuide", { slug, lang: "ko" })}
     />
   );
+}
+
+/** A course's practice drills (lib/grammar/courseDrills.ts), empty until loaded. */
+function useCourseDrills(course: string): DrillSet {
+  const [drills, setDrills] = useState<DrillSet>({});
+  useEffect(() => {
+    let cancelled = false;
+    loadCourseDrills(course)
+      .then((d) => !cancelled && setDrills(d))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [course]);
+  return drills;
 }
 
 function GuideLayout({
