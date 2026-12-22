@@ -30,6 +30,9 @@ import type { KoGrammarGuide } from "@/lib/grammar/ko-types";
 import { KOREAN_LANG } from "@/lib/speech";
 import { loadKoLessons, koToolLevel, type KoLessonRow } from "@/lib/ko-tools/data";
 import { koGuideLevelLabel } from "./GrammarListScreen";
+import GrammarDrill from "@/components/GrammarDrill";
+import { SPANISH_DRILLS } from "@/lib/grammar/drills";
+import type { DrillQuestion } from "@/lib/grammar/drill-types";
 
 type Props = NativeStackScreenProps<AppStackParamList, "GrammarGuide">;
 
@@ -111,10 +114,15 @@ function SpanishGrammarGuideScreen({ route, navigation }: Props) {
   const related = guide.related
     .map((slug) => GRAMMAR_GUIDES.find((g) => g.slug === slug))
     .filter((g): g is (typeof GRAMMAR_GUIDES)[number] => !!g);
+  // The guide's practice drill; a learner who picked Latin America never sees vosotros.
+  const drill = (SPANISH_DRILLS[guide.slug] ?? []).filter(
+    (q) => !latam || ![q.ask, q.text, q.why, ...(q.kind === "pick" ? q.options : q.answers)].some((t) => touchesVosotros(t)),
+  );
 
   return (
     <GuideLayout
       guide={guide}
+      drill={drill}
       lang={SPANISH_LANG}
       practiceLabel={firstLesson ? "Practice this in lessons" : `Practice with the ${levelName(guide.level)} lessons`}
       onPractice={() =>
@@ -298,8 +306,11 @@ function GuideLayout({
   onStory,
   related,
   onRelated,
+  drill,
 }: {
   guide: GuideBody;
+  /** The guide's practice drill (lib/grammar/drill-types.ts), when it has one. */
+  drill?: DrillQuestion[];
   /** The level line; "Level A1" when not given. */
   kicker?: string;
   lang: SpeechLang;
@@ -387,6 +398,8 @@ function GuideLayout({
           ))}
         </View>
       )}
+
+      {drill && drill.length > 0 ? <GrammarDrill questions={drill} lang={lang} /> : null}
 
       <Pressable accessibilityLabel={`${practiceLabel}`} accessibilityRole="button" style={s.bigBtn} onPress={onPractice}>
         <Text style={s.bigBtnText}>{practiceLabel}</Text>
